@@ -10,10 +10,12 @@ from pathlib import Path
 
 # The graph side of a request: the event_registry auxiliary lane, which appends a curated event
 # anchor AFTER the finished top-k (never competes for a slot); graph_walk (utils.retrieval.graph_walk),
-# whose passages join the candidate pool before ranking; and kin_card (utils.kg.kin_card), a kinship
-# card for the prompt. The last two read the build's graph in Neo4j, so they do nothing on a build
-# without one.
-GraphStrategyName = Literal["event_registry", "graph_walk", "kin_card"]
+# whose passages join the candidate pool before ranking; kin_card (utils.kg.kin_card), a kinship
+# card for the prompt; and kin_read (utils.kg.kin_read), which asks the generator's model whom a
+# kinship question is about when it describes its people instead of naming them, and has the card
+# conclude what its path makes two people to each other. The last three read the build's graph in
+# Neo4j, so they do nothing on a build without one.
+GraphStrategyName = Literal["event_registry", "graph_walk", "kin_card", "kin_read"]
 
 
 class Settings(BaseSettings):
@@ -100,9 +102,9 @@ class Settings(BaseSettings):
     # request via `use_graph`.
     rag_use_graph: bool = True
 
-    # Graph strategies in effect when use_graph is on: any of the three names, [] for none.
+    # Graph strategies in effect when use_graph is on: any of the four names, [] for none.
     # Env value is a JSON array.
-    rag_graph_strategies: list[GraphStrategyName] = ["event_registry", "graph_walk", "kin_card"]
+    rag_graph_strategies: list[GraphStrategyName] = ["event_registry", "graph_walk", "kin_card", "kin_read"]
 
     # Graph walk (utils.retrieval.graph_walk). Its seeds: this many of the dense arm's passages.
     walk_seed_passages: int = 10
@@ -123,6 +125,14 @@ class Settings(BaseSettings):
     kin_card_max_rows: int = 12
     kin_card_max_chars: int = 700
     kin_evidence_weight: float = 0.75
+    # The reading step (utils.kg.kin_read): one call to the generator's model, thinking on (without
+    # the thought it named the wrong people on the development questions), the thought and the reply
+    # within this many tokens.
+    kin_read_thinking: bool = True
+    kin_read_max_tokens: int = 4000
+    # the step is one the answer can do without: on the development questions it took 8 s at the median and
+    # 15 s at most, and a request must not wait for it as long as it waits for its answer
+    kin_read_timeout_s: float = 45.0
 
     # Chronology card (utils.regnal): on dynasty-chronology questions the generator gets the
     # regnal layer's derivation card (Kay 2026-10-19: on by default). Needs a build with

@@ -60,8 +60,9 @@ def test_graph_strategies_unknown_or_repeated_are_422(client, strategies):
 
 @pytest.mark.parametrize("strategies", [
     [], ["event_registry"], ["graph_walk"], ["kin_card"], ["event_registry", "graph_walk"],
-    ["kin_card", "event_registry"], ["graph_walk", "kin_card"], ["event_registry", "graph_walk", "kin_card"], None])
-def test_any_subset_of_the_three_strategies_is_accepted(client, serving, fake_pipeline, strategies):
+    ["kin_card", "event_registry"], ["graph_walk", "kin_card"], ["event_registry", "graph_walk", "kin_card"],
+    ["kin_read"], ["event_registry", "graph_walk", "kin_card", "kin_read"], None])
+def test_any_subset_of_the_strategies_is_accepted(client, serving, fake_pipeline, strategies):
     response = client.post("/api/v1/query", json={"question": "q", "retrieval_only": True,
                                                   "graph_strategies": strategies})
 

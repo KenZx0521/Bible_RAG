@@ -21,7 +21,7 @@ class QueryRequest(BaseModel):
     )
     graph_strategies: list[GraphStrategyName] | None = Field(
         default=None,
-        description="覆寫 RAG_GRAPH_STRATEGIES:event_registry、graph_walk、kin_card 的任意子集,[] 表示都不跑;None 沿用 backend 設定",
+        description="覆寫 RAG_GRAPH_STRATEGIES:event_registry、graph_walk、kin_card、kin_read 的任意子集,[] 表示都不跑;None 沿用 backend 設定",
     )
     use_regnal_card: bool | None = Field(
         default=None,

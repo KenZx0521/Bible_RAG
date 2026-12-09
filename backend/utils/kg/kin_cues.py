@@ -78,7 +78,8 @@ def word_at(text: str, at: int) -> Cue | None:
     return next((cue for word, cue in _WORDS if text.startswith(word, at)), None)
 
 
-def _word_length(text: str, at: int) -> int:
+def word_length(text: str, at: int) -> int:
+    """The length of the kinship word ``word_at`` reads at ``at``."""
     return next(len(word) for word, _ in _WORDS if text.startswith(word, at))
 
 
@@ -98,7 +99,7 @@ def _words_after(text: str, at: int) -> tuple[Cue | None, int]:
     found: list[Cue] = []
     while (cue := word_at(text, at)) is not None:
         found.append(cue)
-        at = _NOUN_REST.match(text, at + _word_length(text, at)).end()
+        at = _NOUN_REST.match(text, at + word_length(text, at)).end()
         joined = _AND.match(text, at)
         if not joined or word_at(text, joined.end()) is None:
             break
