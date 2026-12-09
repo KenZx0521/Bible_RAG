@@ -1,6 +1,6 @@
 # Bible RAG 系統架構
 
-> **文件日期**：2026-10-08，2026-11-11 更新線上現況（prod 與 staging 都是映像 r14＋`b20261103_615c1ceb`）。
+> **文件日期**：2026-10-08，2026-12-09 更新線上現況（prod 是映像 r15＋`b20261103_615c1ceb`，staging 是同一個映像；2026-11-11 到 12-09 是 r14）。
 > **數字來源**：store `/mnt/ollama-data/bible_rag_store/` 的層檔案與 release 逐檔計數，每個數字都標明出自哪個 build 或哪一層版本。R1 build 是 `b20261008_6daa4f31`；R2 build 是 `b20261008_e05d3e55`（2026-10-08 建置、載入並通過 verify）。
 > **相關文件**：操作手冊 [rebuild_pipeline.md](rebuild_pipeline.md)；現況與交接 [records/2026-10-08_rebuild_handoff.md](records/2026-10-08_rebuild_handoff.md)；設計書與稽核報告在 store 的 `reference/DESIGN.md`（v1.1）、`reference/REPORT.md`。
 
@@ -286,7 +286,7 @@ flowchart TD
 
 - 路由是 R4 或 R5；
 - top-k 已滿；
-- `use_graph` 開啟，且 `graph_strategies` 含 `"event_registry"`（預設 `["event_registry", "graph_walk", "kin_card", "kin_read"]`；`kin_read` 見 §7.2，prod 的 r14 沒有這一項）；
+- `use_graph` 開啟，且 `graph_strategies` 含 `"event_registry"`（預設 `["event_registry", "graph_walk", "kin_card", "kin_read"]`；`kin_read` 見 §7.2，r15 起才有）；
 - 問題原文（遮掉書名後）含有註冊表的觸發詞：先比 `pdf_terms`，再比外部別名。
 
 行為：
@@ -353,13 +353,13 @@ Kay 2026-10-08 決定：**P5 取消**，KG 只到 L0 與 L1。舊的身分層與
 - 實體 9,124 個、MENTIONS、37 型語意邊、CROSS_REFERENCES 250,418 條（多數是 TSK 串珠），以及實體向量（`bible_entities`）。
 - 稽核（REPORT G37、G50）指出：沒有身分層；語意邊的精確率約 0.25。
 
-**prod 現況（2026-11-11 起 r14＋`b20261103_615c1ceb`）**：
+**prod 現況（2026-12-09 起 r15＋`b20261103_615c1ceb`；2026-11-11 到 12-09 是 r14）**：
 - 服務端透過 Neo4j 走圖與查親屬（§7.1），`/api/v1/entity` 仍回 410（D-08）。
 - 舊的 Neo4j 容器、volume 與 compose 服務已在 R1 上線後刪除（2026-10-08）；現在的 Neo4j 是 2026-11-02 新建的，只存 `ragdata kg-project` 的投影。
 
 ### 7.1 圖譜線（2026-11-03 上 staging，2026-11-11 上 prod）
 
-Kay 2026-11-02 定的架構是一條直線：PDF → 階層 chunking → 知識圖譜＋metadata＋向量庫 → 路由＋走圖＋semantic → 生成。只用 PDF，不用外部人物資料。現況：build `b20261103_615c1ceb`（多一層 `graph`，節點 42,504、邊 95,573，其中 Person 1,888、PARENT_OF 1,494），prod 與 staging 都是映像 r14（r12 加關鍵字留一格是 r13，見 §6.5.1；r13 再加問句引用解析、拿掉意圖 LLM 是 r14），Neo4j 5.26 存圖（`ragdata kg-project` 投影，只綁 loopback）。下面的量測都在 r12，r14 的答案層還沒量。
+Kay 2026-11-02 定的架構是一條直線：PDF → 階層 chunking → 知識圖譜＋metadata＋向量庫 → 路由＋走圖＋semantic → 生成。只用 PDF，不用外部人物資料。現況：build `b20261103_615c1ceb`（多一層 `graph`，節點 42,504、邊 95,573，其中 Person 1,888、PARENT_OF 1,494），prod 與 staging 都是映像 r15（r12 加關鍵字留一格是 r13，見 §6.5.1；r13 再加問句引用解析、拿掉意圖 LLM 是 r14；r14 再加親屬題讀題是 r15，見 §7.2），Neo4j 5.26 存圖（`ragdata kg-project` 投影，只綁 loopback）。下面的量測都在 r12；r14、r15 的一般題答案層還沒量（清單見 §7.2 末）。
 
 查詢時在 R3–R6 與 fallback、排序之前跑兩件事；`use_graph=false`、`semantic_only`、R1、R2、不帶圖譜的 build 都送 0 條 Cypher。Neo4j 不可用時照常回答，`retrieval_stats` 記下 `skip_reason`。
 
@@ -382,9 +382,9 @@ Kay 2026-11-02 定的架構是一條直線：PDF → 階層 chunking → 知識�
 
 321 題全部走到圖、沒有跳過，197 題走圖段落進了前 k。節召回 G−N −.0132（CI −.022～−.006，12 升 32 降）；走圖段落進前 k 的 197 題中 26 題下降、7 題上升（例：「好撒馬利亞人」排第 5 的 `luk.10.25` 被換成 `1ki.21.1`，答案變拒答）。所以對 semantic 的勝出來自明寫引用的路由，不是走圖；走圖那一格只在複雜關係題有增益，對一般題檢索有小幅傷害。輸入相同的 232 題 G−N +.0035（CI −.011～+.018）。
 
-### 7.2 親屬題讀題（`kin_read`，2026-12-07 在 staging，prod 的 r14 沒有）
+### 7.2 親屬題讀題（`kin_read`，映像 r15，2026-12-09 上 prod）
 
-§7.1 的親屬卡只認「親屬線索緊接問題寫出的人名」。題目用描述指人（「那位造方舟的人，和……那個人，是什麼親屬關係」）時規則讀不到任何人，不出卡。`kin_read` 是 `graph_strategies` 的第四個策略（預設開），補這一段；分支 `feat/kin-line`，映像 r15c6。不給 `kin_read` 時行為與 r14 逐筆相同（開發題 181 張、樣板題 5,613 張規則卡在真圖譜上比對，0 差異）。
+§7.1 的親屬卡只認「親屬線索緊接問題寫出的人名」。題目用描述指人（「那位造方舟的人，和……那個人，是什麼親屬關係」）時規則讀不到任何人，不出卡。`kin_read` 是 `graph_strategies` 的第四個策略（預設開），補這一段；映像 r15（量測時的標籤是 r15c6，同一個映像）。只關這一項：`RAG_GRAPH_STRATEGIES` 不列 `kin_read`。不給 `kin_read` 時行為與 r14 逐筆相同（開發題 181 張、樣板題 5,613 張規則卡在真圖譜上比對，0 差異）。
 
 流程是一條線，模型只負責讀，關係一律從圖上算：
 
@@ -453,9 +453,9 @@ flowchart TB
 | 三套環境 | `backend/`（容器）、`scripts/`（ragdata 的執行環境）、`evaluation/` 各有 pyproject.toml |
 | staging | `docker-compose.staging.yml` 的 `backend-stg`：:8002，映像由 `STG_IMAGE` 指定（預設 r9），restart `"no"`，握手不符就停在 exited |
 
-2026-11-11 起的容器：
+2026-12-09 起的容器：
 
-- :8000 是線上 prod：映像 `bible_rag-backend:r14`，服務 `b20261103_615c1ceb`；
+- :8000 是線上 prod：映像 `bible_rag-backend:r15`，服務 `b20261103_615c1ceb`（2026-11-11 到 12-09 是 r14，仍由 `bible_rag_backend_r14_pin` 釘住供回滾）；
 - staging（`backend-stg`，:8002）目前是同一配對，要驗下一個 build 時再換。
 
 legacy 的容器、映像、`public` 舊表、舊 Qdrant collection 與 Neo4j 已在 R1 上線、20 題 smoke 通過後刪除（Kay 的決定）。要回到 legacy 只能從 `/mnt/ollama-data/bible_rag_bak/20261007/` 還原。
@@ -511,13 +511,13 @@ E0b 修正了 embedder 查詢端與 reranker 的 tokenizer。500 題配對比較
 
 ## 11. 版本現況
 
-| 版本 | 內容 | 狀態（2026-11-11） |
+| 版本 | 內容 | 狀態（2026-12-09） |
 |---|---|---|
 | legacy（`legacy-20261004`） | 舊轉換器語料、`public` schema、`bible_embeddings*`、`bible_entities`、Neo4j | 2026-10-08 R1 上線後刪除；備份在 bak/20261007 |
 | R1 `b20261008_6daa4f31` | 全部資料從 PDF 重建；路由詞表是 legacy 凍結版；事件註冊表是機械轉換版（33 事件）；sparse 退役；embedder 查詢端與 reranker 的 tokenizer 已修正；不讀 Neo4j | 2026-10-08 22:40 至 2026-10-09 上 prod，現為 R2 的回滾配對（保留 build 與映像）；評估見下，C2 經 Kay 依揭露值接受 |
 | R2 `b20261008_e05d3e55` | 事件註冊表修正版（31 事件）；路由詞表改為 PDF 版加查詢別名（契約 v2）；其餘五層與 R1 相同 | 2026-10-09 至 2026-10-19 上 prod（映像 r2）；評估見下，G-HELDOUT 經 Kay 簽核；prod 20 題 smoke 20/20 |
 | `b20261021_dfa1e3e3` | R2 各層加 relations 層（王朝年表卡、GEN 卡）；中間的 `b20261019_*` 見 [rebuild_pipeline.md §6](rebuild_pipeline.md) | 2026-10-21 至 2026-11-11 上 prod（映像 r5 到 r9）；現為回滾配對（映像 r9） |
-| `b20261103_615c1ceb` | 上一版各層加 graph 層（節點 42,504、邊 95,573），其餘各層相同 | **線上 prod（:8000，映像 r14），2026-11-11 起**；staging 同一配對；量測見 §7.1 |
+| `b20261103_615c1ceb` | 上一版各層加 graph 層（節點 42,504、邊 95,573），其餘各層相同 | **線上 prod（:8000）**：2026-11-11 起映像 r14，2026-12-09 起映像 r15（加親屬題讀題，build 不變）；staging 同一配對；量測見 §7.1、§7.2 |
 
 R1 評估結果（2026-10-08，store `reports/r1eval/`）：
 

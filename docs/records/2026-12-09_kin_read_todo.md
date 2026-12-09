@@ -4,7 +4,7 @@
 >
 > **規則（Kay 2026-12-09）：之後要再動這條線或圖譜線的實作，先把本檔「待辦」清完。** 清完一項就在該項後面寫日期與結果的位置；全部清完再開新的實作。
 
-機制與不下結論的規則見 [ARCHITECTURE.md §7.2](../ARCHITECTURE.md#72-親屬題讀題kin_read)。
+機制與不下結論的規則見 [ARCHITECTURE.md](../ARCHITECTURE.md) §7.2。
 
 ## 1. 上線的是什麼
 
@@ -17,7 +17,20 @@
 | 回滾 | `docker-compose.yml` 的 `image` 改回 `bible_rag-backend:r14`（由 `bible_rag_backend_r14_pin` 釘住），build 不變；程序見 [rebuild_pipeline.md §6](../rebuild_pipeline.md) |
 | 凍結紀錄 | store `reports/complex_v3_20261206/frozen/`（工作樹差異、新檔、映像 id、題檔雜湊） |
 
-上線時**已經知道、但還沒查完**的事在 §2；**還沒量**的在 §3。
+**上線紀錄（2026-12-09 10:49，+0800）**：`ragdata promote --env prod` 登記新配對，`docker-compose.yml` 的 `image` 改 r15，只重建 backend 容器，中斷約 11 秒。程式已併入 main（`c4d4ddf`），映像內的 backend 與 ragcommon 和它逐檔相同（86 檔）。
+
+| 檢查（對 prod） | 結果 |
+|---|---|
+| health | `status ok`、握手通過、圖譜 ready、LLM 連得上 |
+| smoke20 | 20／20；完整回答中位 17.5 秒（r14 上線時 16.8 秒） |
+| answer_check | 20／20 |
+| 讀題實際運作（4 題開發題，預設設定） | 4 題都由讀題步驟讀過，3 題出卡；讀題多 8–10 秒，整題 25–29 秒 |
+| GEN 卡與王朝卡對等（`a4_g.py prod-check`） | 卡片 58／58、GEN 卡 48，與 r14 上線時相同 |
+| `a4_g.py gt-check` | `pass: false`，原因與 r14 相同：PERSON_QUESTION_001–003 帶規則親屬卡（設計行為）；沒有 gen／regnal 卡，也沒有多出讀題卡 |
+
+報告在 store `reports/prod_r15_20261209/` 與 `reports/gen_card_20261021/{gt,prod}_check_r15_20261209/`。
+
+上線時**已經知道、但還沒查完**的事在 §2；**待辦**在 §3，**還沒量**的在 §4。
 
 ## 2. 已有的結果，以及為什麼還不能下結論
 
