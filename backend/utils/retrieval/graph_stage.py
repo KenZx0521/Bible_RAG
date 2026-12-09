@@ -5,6 +5,13 @@ to look up (R3-R6 and fallback), with the graph on and the strategy allowed, on 
 Everywhere else it sends no Cypher. Nothing here can fail a request: Neo4j not answering, and any bug
 below, becomes a ``skip_reason`` in the stats and the question goes on without the graph.
 
+After ranking, and only when an answer is to be generated, ``read_kin`` may add the kinship card the rule
+could not make: the question has a kinship word but names no one the rule can read, so the generator's
+model is asked whom it is about (``kin_read``, the strategy of that name) and the graph says how they are
+related. It reads the passages the answer will be generated from, so it comes after the keyword slot.
+Where the rule read two written names and 關係 and found no one or no path, the model could only name the
+same two: it is not asked (on 500 general questions that was eight of the ten the rule found nothing for).
+
 The kinship card leaves a question to the chronology and Genesis cards when their own rule claims it,
 whether or not they then give a card: the regnal trigger fired (its card can still abstain), or the
 Genesis rule found its chain pair (a fired trigger, or one abstaining after that, from step 6 on; its
@@ -15,14 +22,15 @@ run later, and only when generating.
 from __future__ import annotations
 
 import logging
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
+from typing import Any, Mapping
 
 from config import settings
 from database import neo4j_db
 from serving import context
 from serving import graph as serving_graph
 from utils import gencard
-from utils.kg import kin_card
+from utils.kg import kin_card, kin_people, kin_read
 from utils.kg.kin_card import KinCard
 from utils.regnal.trigger import trigger as regnal_trigger
 from utils.retrieval import graph_walk
@@ -31,9 +39,11 @@ from utils.retrieval.graph_walk import Walk
 logger = logging.getLogger(__name__)
 
 ROUTES = frozenset({"R3", "R4", "R5", "R6", "fallback"})
-WALK, KIN = "graph_walk", "kin_card"
+WALK, KIN, KIN_READ = "graph_walk", "kin_card", "kin_read"
 KIN_EVIDENCE = "kin_evidence"
 ERROR = "error"
+# the rule's card when the reading step may still try: none, or one that found no person or no edge
+_FOUND_NOTHING = frozenset({None, kin_card.NO_PERSON, kin_card.NO_EDGE})
 _GEN_CHAIN_STEP = 6     # gencard's step 6 on read a question with exactly one chain pair
 
 
@@ -70,9 +80,9 @@ async def _walk(query: str, pool: list[dict], strategies: list[str], errors: dic
 
 
 async def _kin(query: str, pool: list[dict], strategies: list[str], errors: dict[str, str],
-               active: context.Active) -> KinCard:
+               active: context.Active, conclude: bool) -> KinCard:
     try:
-        card = await kin_card.build(query, pool, active.lexicon, active.build.build_id)
+        card = await kin_card.build(query, pool, active.lexicon, active.build.build_id, conclude)
     except Exception as exc:  # noqa: BLE001 — the question goes on without the card
         logger.warning("kin_card failed: %r", exc)
         return kin_card.skipped(ERROR)
@@ -116,4 +126,59 @@ async def _run(query: str, pool: list[dict], strategies: list[str], errors: dict
         return GraphSide(walk)
     if walk is not None and walk.skip_reason == neo4j_db.TIMEOUT:      # one timeout skips the whole question
         return GraphSide(walk, kin_card.skipped(neo4j_db.TIMEOUT))
-    return GraphSide(walk, await _kin(query, pool, strategies, errors, active))
+    return GraphSide(walk, await _kin(query, pool, strategies, errors, active, KIN_READ in allowed))
+
+
+def _already_asked(query: str, rule: Mapping[str, Any], active: context.Active) -> bool:
+    """Whether the rule's card already asked the graph all the reading step could: it read 關係 and the
+    names written with it, and found no person or no path for them."""
+    if rule.get("skip_reason") is None:
+        return False
+    cue = kin_people.read_question(query, active.lexicon).reading.cue
+    return cue is not None and cue.only_relation
+
+
+# the walk's skip reasons that say Neo4j did not answer it
+_NO_ANSWER = frozenset({neo4j_db.TIMEOUT, neo4j_db.UNAVAILABLE, neo4j_db.SKIPPING, neo4j_db.AUTH, neo4j_db.ERROR,
+                        neo4j_db.NOT_CONFIGURED})
+
+
+def _reads_kin(query: str, stats: Mapping[str, Any], active: context.Active) -> bool:
+    rule = stats.get("kin_card") or {}
+    walk = stats.get("graph_walk") or {}
+    return (active.kg is not None and KIN_READ in (stats.get("graph_strategies") or ())
+            and stats.get("route_used") in ROUTES and walk.get("skip_reason") not in _NO_ANSWER
+            and rule.get("skip_reason") in _FOUND_NOTHING and not rule.get("text")
+            and kin_read.wants(query, active.lexicon) and not _already_asked(query, rule, active)
+            and not other_card_claims(query, active))
+
+
+def reads_kin(query: str, stats: Mapping[str, Any], active: context.Active) -> bool:
+    """Whether the reading step is for this question: the build has a graph, the strategy is on, the route
+    has no written reference, the question has a kinship word, no other card's rule claims it, and the
+    rule's own card found nothing it has not already asked the graph (a graph that timed out or did not
+    answer is not asked again). No model, no Neo4j. Never raises."""
+    try:
+        return _reads_kin(query, stats, active)
+    except Exception as exc:  # noqa: BLE001 — the question goes on without the card
+        logger.warning("kin_read check failed: %r", exc)
+        return False
+
+
+async def read_kin(query: str, results: list[dict], active: context.Active) -> KinCard:
+    """The card of the people the model reads the question to be about, or why there is none. Never raises."""
+    try:
+        not_ready = await _ready_or_skip()
+        if not_ready:
+            return replace(kin_card.skipped(not_ready), read_by=kin_card.MODEL)
+        reading = await kin_read.read(query, results, active.lexicon)
+        said = {"read_by": kin_card.MODEL, "read_ms": reading.ms, "read_dropped": reading.dropped,
+                "read": tuple((p.surface, p.unit) for p in reading.people)}
+        if not reading.found:
+            return KinCard(skip_reason=reading.skip_reason, **said)
+        card = await kin_card.build_read(query, reading.people, reading.cue, reading.maternal, results,
+                                         active.lexicon, active.build.build_id)
+        return replace(card, **said)
+    except Exception as exc:  # noqa: BLE001 — the question goes on without the card
+        logger.warning("kin_read side failed: %r", exc)
+        return replace(kin_card.skipped(ERROR), read_by=kin_card.MODEL)

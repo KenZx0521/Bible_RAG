@@ -43,6 +43,36 @@ class VLLMClient(LLMClient):
             # content is null when the thought used up max_tokens
             return data["choices"][0]["message"].get("content") or ""
 
+    async def chat_json(
+        self,
+        messages: list[dict],
+        schema: dict,
+        max_tokens: int = 512,
+        thinking: bool = True,
+        timeout: float = 120.0,
+    ) -> str:
+        """A reply held to ``schema`` by the server's structured output, at temperature 0; the thought, when
+        asked for, comes out of ``max_tokens`` too and stays out of the reply."""
+        async with httpx.AsyncClient(timeout=timeout) as client:
+            try:
+                resp = await client.post(
+                    f"{self._base_url}/v1/chat/completions",
+                    json={
+                        "model": self._model,
+                        "messages": messages,
+                        "temperature": 0,
+                        "max_tokens": max_tokens,
+                        "chat_template_kwargs": {"enable_thinking": thinking},
+                        "response_format": {"type": "json_schema",
+                                            "json_schema": {"name": "reply", "schema": schema}},
+                    },
+                )
+            except httpx.ReadTimeout as exc:
+                # the server took the request and was still writing: not a server that cannot be reached
+                raise TimeoutError(f"no reply within {timeout} s") from exc
+            resp.raise_for_status()
+            return resp.json()["choices"][0]["message"].get("content") or ""
+
     async def health_check(self) -> bool:
         try:
             async with httpx.AsyncClient(timeout=10.0) as client:

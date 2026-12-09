@@ -14,7 +14,7 @@ from utils.kg import kin_card, kin_cues
 ABE, ISAAC, JACOB, SARAH, ESAU = "e000001", "e000002", "e000003", "e000004", "e000005"
 JOSEPH1, JOSEPH2 = "e000006", "e000007"
 NAMES = ["亞伯拉罕", "以撒", "雅各", "撒拉", "以掃", "約瑟", "伯特利", "撒母耳", "猶大", "以色列", "希西家", "亞哈", "便雅憫",
-         "掃羅", "利未", "摩西", "亞倫", "哥亞", "約翰", "所羅門", "大衛", "羅波安", "彼得", "馬利亞", "瑪拿西"]
+         "掃羅", "利未", "摩西", "亞倫", "哥亞", "約翰", "所羅門", "大衛", "羅波安", "彼得", "馬利亞", "瑪拿西", "亞利馬太"]
 LEXICON = routing.parse_lexicon(document(
     names=[name(n, f"nm:5a{i:010d}", "Person") for i, n in enumerate(NAMES)],
     books=[*BOOK_TERMS]))

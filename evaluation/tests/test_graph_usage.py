@@ -263,3 +263,51 @@ def test_a_few_skips_are_listed_but_do_not_warn():
 
 def test_a_control_arm_is_not_warned_about_skips():
     assert not any("沒跑成" in line for line in graph_usage.report_lines(_usage_skipping(50), "no_graph"))
+
+
+def test_a_card_the_question_had_nothing_for_is_not_a_graph_that_was_off():
+    """The reading step is asked about every question with a kinship word, and most of them ask of no one."""
+    usage = {**_usage_skipping(0), "skipped": {"kin_card": {
+        "read_not_kinship": 40, "read_verse_unheld": 6, "read_not_borne_out": 6, "read_no_word": 6,
+        "read_relation_not_asked": 6, "no_person": 5, "no_edge": 4, "no_cue": 4, "timeout": 2, "read_error": 3}}}
+
+    lines = graph_usage.report_lines(usage, "main")
+
+    assert not any("沒跑成" in line for line in lines)
+    assert any("read_not_kinship 40 題" in line for line in lines)
+
+
+def test_a_card_neo4j_did_not_answer_for_many_questions_is_warned_of():
+    usage = {**_usage_skipping(0), "skipped": {"kin_card": {"read_not_kinship": 40, "unavailable": 6}}}
+
+    assert any("kin_card 有 6/100 題沒跑成" in line for line in graph_usage.report_lines(usage, "main"))
+
+
+@pytest.mark.parametrize("reason", ["read_error", "read_unsupported", "read_no_json"])
+def test_a_reading_step_that_did_not_run_for_many_questions_is_warned_of(reason):
+    """The model not answering, or answering no JSON, is not a question with nothing to ask."""
+    usage = {**_usage_skipping(0), "skipped": {"kin_card": {"read_not_kinship": 40, reason: 6}}}
+
+    assert any("kin_card 有 6/100 題沒跑成" in line for line in graph_usage.report_lines(usage, "main"))
+
+
+@pytest.mark.parametrize("reason", ["error", "skipping", "auth", "not_configured", "a_reason_added_later"])
+def test_any_reason_but_nothing_for_the_card_is_a_card_that_did_not_run(reason):
+    usage = {**_usage_skipping(0), "skipped": {"kin_card": {"read_not_kinship": 40, reason: 6}}}
+
+    assert any("kin_card 有 6/100 題沒跑成" in line for line in graph_usage.report_lines(usage, "main"))
+
+
+@pytest.mark.parametrize("reason", sorted(graph_usage.NOTHING_FOR_THE_CARD))
+def test_each_reason_of_nothing_for_the_card_does_not_warn(reason):
+    usage = {**_usage_skipping(0), "skipped": {"kin_card": {reason: 60}}}
+
+    assert not any("沒跑成" in line for line in graph_usage.report_lines(usage, "main"))
+
+
+def test_the_share_that_did_not_run_is_of_the_questions_that_had_the_operation():
+    """A walk skipped for 4 of the 40 questions whose route walks is one in ten, not 4 of 100."""
+    usage = {**_usage_skipping(0), "skipped": {"graph_walk": {"timeout": 4}},
+             "by_op": {"graph_walk": {"n_questions": 40, "n_injected": 30, "max_hops": 2}}}
+
+    assert any("graph_walk 有 4/40 題沒跑成" in line for line in graph_usage.report_lines(usage, "main"))

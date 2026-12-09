@@ -47,6 +47,67 @@ def test_chat_asks_for_thinking_and_returns_only_the_answer(monkeypatch):
         "chat_template_kwargs": {"enable_thinking": True}}
 
 
+def test_chat_json_asks_for_the_schema_at_temperature_zero(monkeypatch):
+    seen = _serve(monkeypatch, lambda r: _completion('{"kind": "none"}'))
+    messages = [{"role": "user", "content": "這題問的是誰？"}]
+    schema = {"type": "object", "properties": {"kind": {"type": "string"}}, "required": ["kind"]}
+
+    reply = asyncio.run(VLLMClient("http://vllm:8000/", MODEL).chat_json(messages, schema, max_tokens=900,
+                                                                         thinking=False))
+
+    assert reply == '{"kind": "none"}'
+    assert json.loads(seen[0].content) == {
+        "model": MODEL, "messages": messages, "temperature": 0, "max_tokens": 900,
+        "chat_template_kwargs": {"enable_thinking": False},
+        "response_format": {"type": "json_schema", "json_schema": {"name": "reply", "schema": schema}}}
+
+
+@pytest.mark.parametrize("given, waited", [({}, 120.0), ({"timeout": 45.0}, 45.0)])
+def test_chat_json_waits_as_long_as_it_is_told(monkeypatch, given, waited):
+    seen = _serve(monkeypatch, lambda r: _completion("{}"))
+
+    asyncio.run(VLLMClient("http://vllm:8000", MODEL).chat_json([], {}, **given))
+
+    assert seen[0].extensions["timeout"]["read"] == waited
+
+
+def _late(request):
+    raise httpx.ReadTimeout("", request=request)
+
+
+def _unreachable(request):
+    raise httpx.ConnectTimeout("", request=request)
+
+
+@pytest.mark.parametrize("server, raised, said", [
+    (_late, TimeoutError, "no reply within 45.0 s"), (_unreachable, httpx.ConnectTimeout, None),
+    (lambda r: httpx.Response(500, request=r), httpx.HTTPStatusError, "500")])
+def test_chat_json_says_a_reply_that_did_not_come_in_time_apart_from_a_server_that_failed(monkeypatch, server, raised, said):
+    """The reading step keeps the two apart: one is its own time running out, the other a provider that failed."""
+    _serve(monkeypatch, server)
+
+    with pytest.raises(raised, match=said):
+        asyncio.run(VLLMClient("http://vllm:8000", MODEL).chat_json([], {}, timeout=45.0))
+
+
+def test_a_provider_without_structured_output_says_so():
+    from utils.llm.base import LLMClient
+
+    class Plain(LLMClient):
+        async def chat(self, messages, temperature=0.3, max_tokens=1024):
+            return ""
+
+        async def health_check(self):
+            return True
+
+        @property
+        def provider_name(self):
+            return "plain"
+
+    with pytest.raises(NotImplementedError):
+        asyncio.run(Plain().chat_json([], {}))
+
+
 def test_a_thought_that_used_up_max_tokens_answers_empty(monkeypatch):
     _serve(monkeypatch, lambda r: _completion(None))
 

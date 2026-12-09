@@ -45,7 +45,7 @@ from utils.verse_parser import VerseRef
 
 logger = logging.getLogger(__name__)
 
-AUXILIARY_STRATEGIES = frozenset({"event_registry", graph_stage.WALK, graph_stage.KIN})
+AUXILIARY_STRATEGIES = frozenset({"event_registry", graph_stage.WALK, graph_stage.KIN, graph_stage.KIN_READ})
 # R1's verse records and the passages they belong to: ahead of every ranked candidate
 _VERSE_LEAD = (verse_retriever.SOURCE, verse_retriever.OWNER)
 _EVENT_REGISTRY_ROUTES = ("R4", "R5")

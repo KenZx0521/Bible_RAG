@@ -3,6 +3,7 @@ Main RAG query endpoint.
 """
 
 import logging
+from dataclasses import replace
 
 from fastapi import APIRouter
 
@@ -19,7 +20,7 @@ from utils.kg import kin_card
 from utils.kg.kin_card import KinCard
 from utils.regnal.card import Card, chronology_card
 from utils.regnal.trigger import trigger as regnal_trigger
-from utils.retrieval import keyword_slot
+from utils.retrieval import graph_stage, keyword_slot
 from utils.retrieval.router import retrieve_and_rerank
 from utils.generator import build_context, build_context_blocks, generate_answer
 
@@ -71,7 +72,7 @@ def _aux_card(card: AnyCard | None) -> AuxCard | None:
     if isinstance(card, KinCard):
         return AuxCard(kind="kin", text=card.text, seeds=list(card.seeds), kings=list(card.persons),
                        lines=card.lines, evidence=list(card.evidence),
-                       layer_sha256=context.active().kg.sha256, seed_source="rule")
+                       layer_sha256=context.active().kg.sha256, seed_source=card.read_by)
     if isinstance(card, gen_card.Card):
         gen = context.active().gen
         return AuxCard(kind="gen", text=card.g_block, seeds=[gen.name[x] for x in card.seeds],
@@ -142,6 +143,22 @@ def _keyword_slot_on(req: QueryRequest) -> bool:
     return settings.rag_keyword_slot and not req.semantic_only
 
 
+async def _with_kin_read(req: QueryRequest, results: list[dict], stats: dict, card: AnyCard | None
+                         ) -> tuple[AnyCard | None, dict]:
+    """The kinship card of a question that describes its people, when no card was made and an answer is to
+    be generated (utils.kg.kin_read): the card, and the stats with what the reading did in ``kin_card``
+    (its Cypher and its time on top of what the rule's card, which found nothing, had spent)."""
+    if card is not None or req.retrieval_only or not results:
+        return card, stats
+    active = context.active()
+    if not graph_stage.reads_kin(req.question, stats, active):
+        return card, stats
+    read = await graph_stage.read_kin(req.question, results, active)
+    rule = stats.get("kin_card") or {}
+    said = replace(read, n_cypher=read.n_cypher + rule.get("n_cypher", 0), ms=round(read.ms + rule.get("ms", 0.0), 2))
+    return (read if read.text else None), {**stats, "kin_card": said.to_stats()}
+
+
 async def _with_keyword_slot(req: QueryRequest, results: list[dict], stats: dict
                              ) -> tuple[list[dict], dict]:
     """The results with the keyword slot's passage last, when it is on (utils.retrieval.keyword_slot)."""
@@ -162,7 +179,8 @@ async def rag_query(req: QueryRequest):
 
     流程: 經文引用偵測 → 路由檢索 →（無明寫引用的路由）走圖與親屬卡 → 去重 → 重排序 →
     上下文組裝 →（王朝年代題）年表卡,（其餘的創世記年歲題）年歲卡,（親屬題）親屬卡 →（開啟時）
-    關鍵字留一格 → 回答生成 → 段號誤當章號的引用改正。
+    關鍵字留一格 →（有親屬詞但規則讀不出人的題）小模型讀題指認人物、圖上算關係的親屬卡 →
+    回答生成 → 段號誤當章號的引用改正。
     """
     context.active()  # 503 before any work when no build is served
     if req.semantic_only:
@@ -183,6 +201,8 @@ async def rag_query(req: QueryRequest):
     # does the graph trace (a walked passage the slot brought in is no passage the walk confirmed)
     retrieved = results
     results, stats = await _with_keyword_slot(req, results, stats)
+    # after the keyword slot: the reading step reads the passages the generator will read
+    card, stats = await _with_kin_read(req, results, stats, card)
     answer = await _answer(req, results, card)
     return QueryResponse(
         answer=answer,

@@ -14,6 +14,12 @@ from .validity import GENERATION_ERROR_PREFIX
 # D3 (evaluation/experiments/2026-10-18_kg_cards/prereg.md): one edge is a lookup, not a graph walk
 WALK_MIN_HOPS = 2
 MAX_SKIPPED_SHARE = 0.05
+# the kinship card's reasons that say the question had nothing for it, not that the graph was off
+# the question had nothing for the card; any other reason (Neo4j not answering, the reading step failing:
+# read_error, read_no_json, read_timeout, read_unsupported) is a card that did not run
+NOTHING_FOR_THE_CARD = frozenset({
+    "no_cue", "no_person", "no_edge",
+    "read_not_kinship", "read_not_borne_out", "read_no_word", "read_relation_not_asked", "read_verse_unheld"})
 
 
 def _read_back(record: Mapping[str, Any]) -> list[dict[str, Any]]:
@@ -126,9 +132,12 @@ def _skip_warnings(usage: Mapping[str, Any], mode: str, n: int) -> list[str]:
     """A main arm whose graph was off for many questions measures something else (2026-11-03: 81 of 112)."""
     if mode != "main":
         return []
-    skipped = {name: sum(reasons.values()) for name, reasons in usage["skipped"].items()}
-    return [f"[bold red]{name} 有 {count}/{n} 題沒跑成，這輪數字低估圖譜，先查原因再看結果。[/bold red]"
-            for name, count in skipped.items() if count / n > MAX_SKIPPED_SHARE]
+    skipped = {name: sum(count for reason, count in reasons.items()
+                         if reason not in NOTHING_FOR_THE_CARD)
+               for name, reasons in usage["skipped"].items()}
+    asked = {name: (usage["by_op"].get(name) or {}).get("n_questions") or n for name in skipped}
+    return [f"[bold red]{name} 有 {count}/{asked[name]} 題沒跑成，這輪數字低估圖譜，先查原因再看結果。[/bold red]"
+            for name, count in skipped.items() if count / asked[name] > MAX_SKIPPED_SHARE]
 
 
 def csv_columns(trace: list[dict[str, Any]] | None) -> tuple[str, int | str]:

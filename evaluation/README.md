@@ -105,7 +105,7 @@ uv run python run_eval.py --semantic
 > `--ids-file`、`--graph-strategies` 收的是子集或變體,必須帶 `--results-dir`,否則會蓋掉該臂的完整結果。
 > `--graph` 旗標已移除(2026-11-02)。主架構的請求內容和舊 `--graph` 相同,只是輸出改到 `results/`、臂標記改為 `main`;`results_graph/` 留作舊存檔,要讀它用 `--results-dir results_graph`。
 
-> 圖譜側目前的策略:backend 預設 `RAG_GRAPH_STRATEGIES=["event_registry","graph_walk","kin_card"]`(r10 起;`event_registry` 只在 top-k 後附加 curated 事件錨點)。附加軌會讓部分題的 sources 多一段,檢索指標要用 `--metric-k 6` 並以 `ab_compare.py --control-ext` 對 k 對齊的 dense 比較。
+> 圖譜側目前的策略:backend 預設 `RAG_GRAPH_STRATEGIES=["event_registry","graph_walk","kin_card"]`(r10 起;`event_registry` 只在 top-k 後附加 curated 事件錨點)。r15 候選映像(2026-12,只在 staging)多一個 `kin_read`(親屬題讀題:規則卡沒出卡時,請生成模型指認題目問的人,圖譜算關係);要量 r14 的行為就明寫前三個。附加軌會讓部分題的 sources 多一段,檢索指標要用 `--metric-k 6` 並以 `ab_compare.py --control-ext` 對 k 對齊的 dense 比較。
 > R1/R2 的 backend 只有 `event_registry` 這一條圖譜策略:`--graph-strategies event_registry` 指定它,只寫 `--graph-strategies` 不帶值 = 全關;`all`、`graph_event` 等舊策略會被拒絕。Round 3 的三組態存檔(全開,2026-09)已搬到 `archive/round3_2026-09/`,只能用 legacy 映像重現。
 > 輸出目錄裡若有 2026-10 前的存檔(記錄沒有 `graph_strategies` 欄位),collector 會拒絕覆寫,請先移走或 commit。
 > 每筆 `raw_responses.json` 記錄另帶 `graph_strategies`(backend 實際生效的策略;缺欄位 = 舊版全開)。

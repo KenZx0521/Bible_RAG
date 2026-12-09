@@ -21,6 +21,7 @@ from routers import query
 from serving import context
 from test_regnal_card import _layer_doc
 from utils import gen_card, generator
+from utils.kg import kin_read
 from utils.regnal.layer import parse_layer
 from utils.retrieval import graph_stage, graph_walk, router, routes
 from utils.signal_detector import QuerySignals
@@ -333,7 +334,8 @@ def test_a_graph_that_is_not_ready_is_not_walked(served, monkeypatch, state, rea
 
 @pytest.fixture
 def http(served, monkeypatch):
-    seen = {"chats": []}
+    """``seen["reading"]``: what the model answers the reading step (a dict, or an exception to raise)."""
+    seen = {"chats": [], "reads": [], "reading": {"kind": "none", "relative_word": "", "people": []}}
 
     def intent(question):
         return {"type": "person", "verse_refs": [], "rejected_refs": []}
@@ -343,8 +345,15 @@ def http(served, monkeypatch):
             seen["chats"].append(messages)
             return "答案：基士"
 
+        async def chat_json(self, messages, schema, max_tokens, thinking, timeout):
+            seen["reads"].append(messages)
+            if isinstance(seen["reading"], Exception):
+                raise seen["reading"]
+            return json.dumps(seen["reading"], ensure_ascii=False)
+
     monkeypatch.setattr(query, "classify_intent", intent)
     monkeypatch.setattr(generator, "get_llm_client", lambda: FakeLlm())
+    monkeypatch.setattr(kin_read, "get_llm_client", lambda: FakeLlm())
     _forced(monkeypatch, "R3")
     return TestClient(main.app), seen
 
@@ -428,6 +437,7 @@ def test_neo4j_down_answers_200_with_the_ordinary_prompt(http, monkeypatch):
     ops = {op["op"]: op for op in body["graph_trace"]}
     assert ops["graph_walk"]["skip_reason"] == neo4j_db.UNAVAILABLE and ops["graph_walk"]["injected"] == "none"
     assert ops["kin_card"]["skip_reason"] == neo4j_db.SKIPPING and ops["kin_card"]["injected"] == "none"
+    assert seen["reads"] == []        # a graph that did not answer the rule is not asked again
 
 
 def test_a_real_driver_on_a_closed_port_answers_200(http, monkeypatch):
@@ -443,7 +453,6 @@ def test_a_real_driver_on_a_closed_port_answers_200(http, monkeypatch):
     body = response.json()
     assert response.status_code == 200 and body["aux_card"] is None
     assert [op["skip_reason"] for op in body["graph_trace"] if op["op"] == "graph_walk"] == ["unavailable"]
-
 
 
 # --- the walk's place in the top-k --------------------------------------------------------------

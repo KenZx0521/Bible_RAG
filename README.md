@@ -333,8 +333,8 @@ Bible_RAG/
 
 | 變數 | 說明 | 預設值 |
 |------|------|--------|
-| `RAG_USE_GRAPH` | 事件附加槽與王朝、GEN 兩張卡的總開關（可逐請求以 `use_graph` 覆寫） | `true` |
-| `RAG_GRAPH_STRATEGIES` | JSON 陣列：`["event_registry"]` 或 `[]` | `["event_registry"]` |
+| `RAG_USE_GRAPH` | 事件附加槽、走圖、親屬卡與王朝、GEN 兩張卡的總開關（可逐請求以 `use_graph` 覆寫） | `true` |
+| `RAG_GRAPH_STRATEGIES` | JSON 陣列：`event_registry`、`graph_walk`、`kin_card`、`kin_read` 的任意子集，或 `[]` | 四個全開（prod 的 r14 沒有 `kin_read`） |
 | `RAG_EVENT_REGISTRY_SLOTS` | 附加槽最多附加幾段 | `1` |
 | `RAG_RANK_FUSION_ENABLED`／`RAG_RANK_FUSION_ALPHA` | 排序融合 | `true`／`0.3` |
 
