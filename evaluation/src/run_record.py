@@ -58,6 +58,8 @@ ENV_ALLOWLIST = frozenset({
     "RAG_KEYWORD_SLOT",
     # retrieval switches the README's ablation tables name
     "HYBRID_SEARCH_ENABLED", "HYBRID_FUSION_METHOD", "HYBRID_PREFETCH_LIMIT",
+    # what the kinship line's reading step is given (backend/config.py): two runs that differ in one are two arms
+    "KIN_READ_THINKING", "KIN_READ_MAX_TOKENS", "KIN_READ_TIMEOUT_S",
 })
 # Other RAG_* variables are recorded unless their (upper-cased) name says they may hold a secret.
 _RAG_PREFIX = "RAG_"

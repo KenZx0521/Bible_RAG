@@ -104,7 +104,7 @@ def _parse_args() -> argparse.Namespace:
         nargs="*",
         default=None,
         help="Graph strategies the backend may run: any of event_registry, graph_walk, "
-             "kin_card, or no values = none. "
+             "kin_card, kin_read, or no values = none. "
              "Omit = backend RAG_GRAPH_STRATEGIES default.",
     )
     parser.add_argument(
