@@ -1,0 +1,41 @@
+[
+  {
+    "question": "猶大王亞們的母親叫什麼名字？她是誰的女兒？",
+    "mother": "米舒利密",
+    "parent": "哈魯斯",
+    "units": [
+      "2ki.21.19"
+    ],
+    "method": "checked",
+    "baseline_sha256": "a7291d169516a4f3cff02178fdb487219b62428e2eeff66465a0d1e2d47f5e0e",
+    "baseline_correct": 1,
+    "answer_sha256": "c1303d23e2fc115cb6f5235308b8662a581ccedbcc03d59f1e4bf291dab75c0b",
+    "answer_correct": 1
+  },
+  {
+    "question": "猶大王約哈斯的母親叫什麼名字？她是誰的女兒？",
+    "mother": "哈慕她",
+    "parent": "耶利米",
+    "units": [
+      "2ki.23.31"
+    ],
+    "method": "checked",
+    "baseline_sha256": "5b6d9d8b36672b053b52a19a85741f57b1a902e50997265bd8fcd6ddb779e7ff",
+    "baseline_correct": 1,
+    "answer_sha256": "12e936a9c295b33c884ce0bc0c839b315e27e193580a115f34dac12b569cc8a1",
+    "answer_correct": 1
+  },
+  {
+    "question": "猶大王西底家的母親叫什麼名字？她是誰的女兒？",
+    "mother": "哈慕她",
+    "parent": "耶利米",
+    "units": [
+      "2ki.24.18"
+    ],
+    "method": "checked",
+    "baseline_sha256": "a1ee4764ba0c5c476eaa380967464c0de67f9e80afb618e6e02115a2b2c1b681",
+    "baseline_correct": 1,
+    "answer_sha256": "7e5c98fcd0b43b45a7d405d5365982ac8fcfc8212ee923022c8321f82d20892d",
+    "answer_correct": 1
+  }
+]

@@ -1,0 +1,17 @@
+--- a/ragdata/src/ragdata/kg/kin_evidence.py
++++ b/ragdata/src/ragdata/kg/kin_evidence.py
+@@ -62,7 +62,13 @@
+             continue
+         targets = {(row.head_unit, row.head_index): a, (row.tail_unit, row.tail_index): b}
+         units = tuple(dict.fromkeys((row.unit, row.head_unit, row.tail_unit)))
+-        for sex, mentions in zip(("女", "男"), sexes([row], c)):
++        women, men = sexes([row], c)
++        # The identity builder recognises 女兒 followed directly by a name,
++        # but not 女兒是. Keep this additional cue local to the evidence view.
++        if (row.rel == "PARENT_OF" and row.head_unit == row.tail_unit and row.tail_index == row.head_index + 1
++                and c.verse(row.head_unit).gap(row.head_index, row.tail_index) in ("的女兒是", "的長女是", "的次女是")):
++            women = women | {(row.tail_unit, row.tail_index)}
++        for sex, mentions in (("女", women), ("男", men)):
+             for token in mentions:
+                 found = by_person[targets[token]]
+                 if sex not in found or len(units) < len(found[sex]):

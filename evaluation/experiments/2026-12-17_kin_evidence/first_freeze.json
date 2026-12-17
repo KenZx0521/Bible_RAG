@@ -1,0 +1,11 @@
+{
+  "design.md": "d1a801ef69c1d8dc2a879cf0403c5280d9637460dcaa9026cd0fb9fe9d8cac0e",
+  "evidence.py": "0b3c5ca9d8bcfd26026f5ef97cdc68e477657d072b87b236268a0a8262badb83",
+  "run.py": "ca7bc34f26a95e71907874d8f57c105dc5c0718a9ebf846c21e44cd225ee93d4",
+  "challenge.py": "ddecfcf1200351d0e236803787ef345869e0a69f6a9817c244e65bb89bc3970d",
+  "kin_evidence.py": "d2bbdfe79aa5fd482d6e11742f8dabc6e84e19a5c431df52900e2ea9f8cb6d1f",
+  "family.py": "dcfbbfc478b4b4f734cd6ef1ec03ea3a3c625e5cbfe0a3c8e07018350017711d",
+  "reader.py": "6f3579acbbbb2a474e76d8159be8da87baa238b542cddeeaf57fd955a650a8ec",
+  "solve.py": "88128676d968cea07bd87ccf36f7e1f343a34f56165dde0c4c696b4a7473dd59",
+  "generate.py": "5806ecaa60c6724fe97f909d1f499dea14a3e24e84a6b7276557823b3dadcda0"
+}

@@ -1,0 +1,36 @@
+qid	status	missing_or_count_or_reason	example_ids	evidence
+V3_KIN_A01	match	1	e000257 e000259 e001324 e000260 e000276	exo.2.22,jdg.18.30,1ch.23.15,1ch.26.24 1ch.23.15 exo.4.14,exo.7.1 exo.6.23,exo.6.25,num.3.32,num.4.16,num.16.37,num.25.7,num.25.11,num.26.1,num.26.60,jos.24.33,jdg.20.27-28,1ch.6.3,1ch.6.50,1ch.24.1
+V3_KIN_A02	match	1	e000597 e000604 e000584	1ki.15.27,1ki.15.33,1ki.21.22,2ki.9.9 1ki.16.8
+V3_KIN_A03	match	1	e000146 e000727 e000120 e000121 e000131	1ch.1.36 gen.36.4,gen.36.10,gen.36.12,gen.36.15,1ch.1.35 gen.27.6,gen.35.1,mal.1.2 gen.35.23,gen.46.8,num.26.5,1ch.2.1
+V3_KIN_A04	missing	亞比該~大衛	-	-
+V3_KIN_A05	match	1	e000110 e000093 e000121	e000084(1ch.1.32+gen.21.3,gen.25.19,1ch.1.28,1ch.1.34) 1ch.1.34
+V3_KIN_A06	match	1	e000663 e000674 e001490 e000650	1ch.3.13,jer.15.4,mat.1.10 2ch.29.1 2ch.29.1
+V3_KIN_A07	missing	耶拉篾>蘭:2	-	-
+V3_KIN_A09	match	1	e000454 e000496 e000458 e000433	2sa.4.4,2sa.9.6,2sa.21.7 e000453(1sa.14.1,1sa.14.49,1sa.19.1,1sa.23.16,1sa.31.2,2sa.4.4,2sa.9.6,2sa.21.7,1ch.8.33,1ch.9.39,1ch.10.2+1sa.18.20,2sa.3.13,2sa.6.16,2sa.6.20,2sa.6.23,2sa.21.8,1ch.15.29) 1sa.18.27,1sa.19.11,1sa.25.44
+V3_KIN_A10	missing	洗魯阿>耶羅波安	-	-
+V3_KIN_A11	missing	該隱>以諾	-	-
+V3_KIN_A12	skip	未具名的孩子	-	-
+V3_KIN_A13	match	1	e000260 e000257 e000259 e000427	exo.4.14,exo.7.1 exo.2.22,jdg.18.30,1ch.23.15,1ch.26.24 jdg.18.30
+V3_KIN_A14	split	-	-	-
+V3_KIN_A15	missing	非尼哈>以迦博	-	-
+V3_KIN_A16	missing	細利斯=哈曼	-	-
+V3_KIN_A17	match	1	e000631 e000626 e000637 e000640	2ki.11.1,2ch.22.2,2ch.22.10 2ki.11.2,2ki.13.1,2ki.14.13,1ch.3.11,2ch.22.11 2ki.14.1,2ki.14.13,2ki.14.17,2ki.14.23,1ch.3.12,2ch.25.25
+V3_KIN_A18	match	1	e000401 e000402 e000331 e000908	jos.15.17,jdg.1.13,jdg.3.9,jdg.3.11,1ch.4.13 jos.15.17,jdg.1.13,jdg.3.9 1ch.4.15
+V3_KIN_A19	match	1	e000126 e000105 e000127 e000133	gen.28.5 gen.29.10,gen.29.16 gen.30.25,gen.35.24,gen.46.19
+V3_KIN_A20	missing	利百加>以掃	-	-
+V3_KIN_A21	split	-	-	-
+V3_KIN_A22	match	1	e000466 e000468 e000509	1sa.22.20,1sa.23.6,1sa.30.7 2sa.8.17,1ch.18.16,1ch.24.6
+V3_KIN_A23	missing	亞得列=米拉	-	-
+V3_KIN_A24	match	1	e001483 e000654 e000651 e000662	2ch.26.3 2ki.15.30,2ki.15.32,isa.7.1 2ki.16.1,1ch.3.13,mat.1.9
+V3_KIN_B01	missing	夏娃>塞特	-	-
+V3_KIN_B04	skip	未具名的母親	-	-
+V3_KIN_B08	match	2	e000305 e000291 e000285	1ch.7.27 exo.33.11,num.11.28,num.14.6,num.14.30,num.14.38,num.26.65,num.27.18,num.32.12,num.32.28,num.34.17,deu.1.38,deu.31.23,deu.32.44,deu.34.9,jos.1.1,jos.2.1,jos.2.23,jos.6.6,jos.14.1,jos.17.4,jos.19.49,jos.19.51,jos.21.1,jos.24.29,jdg.2.8,1ki.16.34,1ch.7.27,neh.8.17
+V3_KIN_B12	missing	亞比拿達>以利亞撒	-	-
+V3_KIN_B13	missing	約雅敬>約雅斤	-	-
+V3_KIN_B14	missing	毗尼拿=以利加拿	-	-
+V3_KIN_B16	missing	耶洗別>約蘭	-	-
+V3_KIN_B18	skip	參考答案直接用叔姪關係，未展開中間人	-	-
+V3_KIN_B19	match	1	e000561 e000661 e000651 e000662 e000663	2ki.15.33,2ch.27.1 2ch.27.1 2ki.16.1,1ch.3.13,mat.1.9 2ki.18.1,1ch.3.13,mat.1.9
+V3_KIN_B20	split	-	-	-
+V3_KIN_B21	missing	路得=瑪倫 瑪倫~基連	-	-
+V3_KIN_B22	skip	未具名的女兒和伯叔	-	-

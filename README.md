@@ -4,7 +4,19 @@
 
 所有資料都從 PDF 決定性地重建成版本化的 build，backend 只服務 `rag_meta.serving` 指定的 build。檢索以 BGE-M3 dense 檢索、cross-encoder 重排與 R1–R6 路由組合候選，沒有明寫引用的問題另外走知識圖譜，再由 LLM 依檢索到的經文回答。
 
-完整架構見 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)。
+## 論文主架構
+
+目前以 [D1 檢索、親屬核對與事件角色推理](docs/RESEARCH_ARCHITECTURE.md) 作為主要實驗架構。關係有明確依據時由程式逐步作答，其餘問題交由模型生成。2026-12-17 的 35 題親屬開發集兩輪分別答對 33、32 題。另測的 6 題出生敘事兩版均為 4/6。
+
+```bash
+bash evaluation/research.sh summary
+bash evaluation/research.sh check
+bash evaluation/research.sh ask '何弗尼是以迦博的甚麼人？'
+```
+
+前兩個指令可以離線核對。查詢需要[本機 staging 與模型](evaluation/experiments/2026-12-17_kin_events/README.md)。[55 題逐題分數](evaluation/experiments/2026-12-17_kin_events/baseline.csv)和[論文發現](paper/record/2026-12-17_kin_events_findings.md)記錄了實驗方法及限制。
+
+下列功能與部署說明對應[現行線上服務](docs/ARCHITECTURE.md)。論文實驗獨立執行。
 
 ## Features
 

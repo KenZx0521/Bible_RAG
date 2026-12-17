@@ -11,6 +11,7 @@
 
 | 日期 | 檔案 | 內容 |
 |---|---|---|
+| 2026-12-17 | [2026-12-17_kin_events_findings.md](2026-12-17_kin_events_findings.md) | F32–F35，論文主架構的走圖對照、親屬判向、事件角色與稱謂推導，含開發集與泛化限制 |
 | 2026-07-06 | [2026-07-06_kg_optimization_findings.md](2026-07-06_kg_optimization_findings.md) | KG 優化三輪證據鏈 F1–F9:粒度錯配體檢、P0 negative result、排序層診斷、融合修復與 α 消融、pin 退役、跨卷雙錨新發現、傳導衰減、benchmark 飽和與量尺依賴;含論文敘事骨架與主結論候選 |
 | 2026-10-02 | [2026-10-02_round3_expanded_benchmark_findings.md](2026-10-02_round3_expanded_benchmark_findings.md) | Round 3 F10–F18:500 題三組態消融(graph/no_graph/semantic)— 頭部 +0.16 重現但約 4/5 屬路由、擴充 400 題 graph 中性偏負、先驗壟斷機制、faithfulness 修判後無差、雜訊地板實測、intent classifier 在 Rounds 0–2 靜默失效(路由重放逐題驗證)、Round 2 路由分佈與 EVENT_005 舊論文小錯更正 |
 | 2026-10-18 | [2026-10-18_rebuilt_graph_findings.md](2026-10-18_rebuilt_graph_findings.md) | 重建系統圖譜檢索實驗 F19–F31(GD、realkg/iterq、QD+G、IT-GD、GN-41、事件查表槽、Round 3 Holm 校正、三類機制、引用陷阱)。**僅素材，論文未採用**：等架構確定後再決定論文寫法；改寫草稿在分支 `draft/paper-graph-chapter` |

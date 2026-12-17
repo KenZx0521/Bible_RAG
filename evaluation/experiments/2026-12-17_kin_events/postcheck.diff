@@ -1,0 +1,29 @@
+--- a/event_query.py
++++ b/event_query.py
+@@ -40,0 +41,2 @@
++        if not hit:
++            hit = re.search(r"(?:女人|婦人)[和與跟]([一-鿿‧]{2,8}?)的?(?:親屬)?關係為何$", q)
+@@ -46 +48,3 @@
+-        if hit and event.context in q and "祭司" in q:
++        # Distinguish a hired youth from the householder's own son.
++        employed = re.search("利未(?:人|少年)", q) and not re.search("親生|(?:自己|本人|他)的兒子", q)
++        if hit and event.context in q and "祭司" in q and employed:
+@@ -58 +62,4 @@
+-        if hit and event.context in q:
++        # Illness alone cannot identify a deceased older sibling.
++        death = re.search("死了|離世|夭折|病逝|過世|不治身亡", q)
++        contrary = re.search("康復|痊癒|存活|救活|甦醒|復活|(?:沒[有]?|未|不)(?:死|離世|夭折|過世)", q)
++        if hit and event.context in q and death and not contrary:
+@@ -62 +69,2 @@
+-        hit = re.search(r"婦女當中，哪一位是十二使徒中" + PERSON + r"的親人[？?]她是\1" + WHICH + "$", q)
++        hit = re.search(r"婦女(?:當)?中，(?:哪一位|誰)是(?:十二)?使徒中?" + PERSON +
++                        r"的(?:親人|親屬)[？?](?:她是\1" + WHICH + "|兩人" + KIN + ")$", q)
+@@ -67 +75,4 @@
+-        if re.search(r"那個人，?[和與].+那些人，?" + KIN + "$", q):
++        # The daughter greets the returning parent. The person being
++        # greeted would lead to a different kinship question.
++        hit = re.search(r"迎接他(?:的)?那(?:個人|一位)，?[和與跟](.+?)(?:那些人|幾個人)，?[是有][什甚]麼親屬關係$", q)
++        if hit and re.search("趕走|趕逐|趕出", hit[1]):
+@@ -139 +150 @@
+-    if re.search(r"是否|何時|為何|為什麼|還有|幾歲|分別|哪裏人|哪裡人|不是|並且|姓名|叫[什甚]麼|活下來|病好了|沒死|沒有死", q):
++    if re.search(r"是否|何時|(?<!關係)為何|為什麼|還有|幾歲|分別|哪裏人|哪裡人|不是|並且|姓名|叫[什甚]麼|活下來|病好了|沒死|沒有死", q):

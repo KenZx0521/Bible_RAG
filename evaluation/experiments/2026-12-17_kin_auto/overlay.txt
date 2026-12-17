@@ -1,0 +1,114 @@
+# operation IDs and evidence. P = parent, S = spouse, B = sibling.
+# Two generations of Jeroboam. Reattribute the edge, never union the two kings.
+move e000608 e000596 1ki.15.25 1ki.15.29 1ki.15.30
+move e000596 e000608 2ki.13.13 2ki.15.8
+link e000599 e000596 1ki.11.29 1ki.11.31 1ki.14.2 1ki.14.7
+retarget e000608 e000601 e000596 1ki.14.20 1ki.15.25
+retarget e000596 e000650 e000608 2ki.14.29 2ki.15.8
+# Common parents and sons of Samuel, and the Levite musicians with Heman.
+link e001017 e000445 1sa.1.19 1sa.1.20 1sa.8.1 1sa.8.2 1ch.6.27 1ch.6.28
+link e001350 e001039 1ch.15.17 1ch.16.5 1ch.25.1 1ch.25.2 1ch.25.6
+link e000104 e000098 gen.24.15 gen.24.24 gen.24.47
+link e000126 e000098 gen.24.15 gen.25.20 gen.28.2 gen.28.5
+mention e001018 1sa.8.2
+mention e001019 1sa.8.2
+mention e000662 2ch.28.1
+# Move just the ark custodian mention, keeping Saul's son apart.
+move e000447 e000500 1sa.7.1
+new ark_son 以利亞撒 1sa.7.1
+P e000500 ark_son 1sa.7.1 2sa.6.3
+# Kenaz, son of Elah, separated from Caleb's brother.
+new kenaz_jr 基納斯 1ch.4.15
+retail e000909 e000401 kenaz_jr 1ch.4.15
+# Biblical narrative where a pronoun / relative description crosses clauses.
+new zeruah 洗魯阿 1ki.11.26
+P zeruah e000596 1ki.11.26
+P e000004 e000006 gen.4.17
+P e000003 e000017 gen.3.20 gen.4.25
+P e000099 e000120 gen.27.42
+P e000444 e000446 1sa.4.19 1sa.4.20 1sa.4.21 1sa.14.3
+P e000693 e000697 2ki.24.6
+P e000616 e000628 2ki.9.21 2ki.9.22
+P e000744 e000771 1ch.2.25 1ch.2.27
+B e000752 e000433 1ch.2.13 1ch.2.15 1ch.2.16 1ch.2.17
+new zeresh 細利斯 est.5.10 est.5.14
+S e001676 zeresh est.5.10
+new peninnah 毗尼拿 1sa.1.2 1sa.1.4
+S e001016 peninnah 1sa.1.4 1sa.1.1 1ch.6.27
+S e001016 e000441 1sa.1.19 1sa.1.1 1ch.6.27
+S e000542 e000460 1sa.18.19
+new mahlon 瑪倫 rut.1.2 rut.1.5 rut.4.10
+new chilion 基連 rut.1.2 rut.1.5
+S e000430 mahlon rut.4.10
+P e000429 mahlon rut.1.2
+P e000429 chilion rut.1.2
+# Explicitly supported sex of participants where needed. Unclassified P remains generic.
+F e000257 e000260 1ch.23.13
+F e000098 gen.24.15
+F e000498 1ch.3.5
+F e000563 2sa.17.25
+F e000435 e000744 1ch.2.9
+F e000771 1ch.2.25
+F e000542 2sa.21.8
+F e001676 est.3.1
+F e001038 1ch.6.39
+F e000693 2ki.23.34
+F e000259 e001324 1ch.23.15
+F e000276 exo.6.23
+F e000120 e000121 1ch.1.34 gen.35.10
+F e000146 1ch.1.35
+F e000131 gen.35.23
+F e000110 1ch.1.32
+F e000093 gen.21.3
+F e000084 gen.17.5
+F e000401 e000402 jdg.3.9
+F e000331 e000908 1ch.4.15
+F e000443 e000444 1sa.1.3
+F e000446 1sa.4.20 1sa.4.21
+F e000454 1sa.14.49
+F e000496 2sa.9.6
+F e000433 1ch.2.13 1ch.2.15
+F e000445 1sa.1.20
+F e001016 1sa.1.8 1ch.6.27
+F e001018 e001019 1ch.6.28
+F e000596 1ki.11.26
+F e000600 1ki.14.1
+F e000601 1ki.15.25
+F e000604 1ki.15.27
+F e000584 1ki.16.8
+F e000466 e000468 1sa.22.20
+F e000509 2sa.8.17
+F e000305 1ch.7.26
+F e000291 1ch.7.27
+F e000651 e000662 e000663 1ch.3.13 2ki.15.32
+F e000654 2ch.26.1
+F e000626 e000637 1ch.3.11
+F e000640 2ki.14.1
+F e000105 gen.24.29-30
+F e001039 1ch.6.39
+F e001352 1ch.25.2
+F e000017 gen.4.25 gen.5.3
+F e000004 gen.4.1 gen.4.25
+F e000006 gen.4.17
+F e000628 2ki.3.1
+F e000429 rut.1.3
+F mahlon chilion rut.1.2
+F ark_son 1sa.7.1
+F e000501 2sa.6.3
+M e000003 gen.3.20
+M e000099 gen.25.26
+M e000127 gen.35.24 gen.30.25
+M e000128 gen.29.16
+M e000752 1ch.2.16 1ch.2.17
+M e000441 1sa.1.20
+M e000458 e000460 1sa.14.49
+M e000616 2ki.9.22
+M e000631 2ki.11.1
+M e000695 2ki.23.36
+M e000661 2ch.27.1
+M e001483 2ch.26.3
+M e001490 2ch.29.1
+M zeruah 1ki.11.26
+M zeresh est.5.10
+M peninnah 1sa.1.4
+M e000430 rut.4.10

@@ -1,0 +1,165 @@
+{
+  "v3": {
+    "n": 35,
+    "groups": 21,
+    "totals": {
+      "plain": 5,
+      "original": 8,
+      "typed": 12,
+      "quotes": 8,
+      "full": 18
+    },
+    "status": {
+      "first": 10,
+      "quotes_only": 1,
+      "pair": 13,
+      "relative": 5,
+      "second": 1,
+      "no_path": 3,
+      "missing": 2
+    },
+    "outside": [
+      "V3_DIS_B01",
+      "V3_DIS_B04"
+    ],
+    "prompt_tokens": {
+      "plain": 3275.7,
+      "original": 3359.9,
+      "typed": 3364.2,
+      "quotes": 3373.6,
+      "full": 3476.2
+    },
+    "contrasts": {
+      "full-plain": {
+        "pp": 37.1429,
+        "wins": 13,
+        "losses": 0,
+        "ci": [
+          20.588,
+          54.839
+        ]
+      },
+      "full-original": {
+        "pp": 28.5714,
+        "wins": 10,
+        "losses": 0,
+        "ci": [
+          12.121,
+          45.946
+        ]
+      },
+      "full-typed": {
+        "pp": 17.1429,
+        "wins": 6,
+        "losses": 0,
+        "ci": [
+          7.143,
+          27.033
+        ]
+      },
+      "full-quotes": {
+        "pp": 28.5714,
+        "wins": 10,
+        "losses": 0,
+        "ci": [
+          11.111,
+          47.368
+        ]
+      }
+    }
+  },
+  "fresh": {
+    "n": 8,
+    "groups": 4,
+    "totals": {
+      "plain": 6,
+      "original": 4,
+      "typed": 7,
+      "quotes": 6,
+      "full": 7
+    },
+    "status": {
+      "relative": 3,
+      "pair": 3,
+      "missing": 1,
+      "first": 1
+    },
+    "outside": [],
+    "prompt_tokens": {
+      "plain": 2988.9,
+      "original": 3131.8,
+      "typed": 3163.2,
+      "quotes": 3071.6,
+      "full": 3163.2
+    },
+    "contrasts": {
+      "full-plain": {
+        "pp": 12.5,
+        "wins": 1,
+        "losses": 0
+      },
+      "full-original": {
+        "pp": 37.5,
+        "wins": 3,
+        "losses": 0
+      },
+      "full-typed": {
+        "pp": 0.0,
+        "wins": 0,
+        "losses": 0
+      },
+      "full-quotes": {
+        "pp": 12.5,
+        "wins": 1,
+        "losses": 0
+      }
+    }
+  },
+  "challenge": {
+    "n": 12,
+    "groups": 6,
+    "totals": {
+      "plain": 6,
+      "original": 7,
+      "typed": 11,
+      "quotes": 8,
+      "full": 11
+    },
+    "status": {
+      "relative": 5,
+      "pair": 3,
+      "ambiguous": 1,
+      "second": 3
+    },
+    "outside": [],
+    "prompt_tokens": {
+      "plain": 3361.9,
+      "original": 3493.2,
+      "typed": 3522.2,
+      "quotes": 3436.6,
+      "full": 3522.2
+    },
+    "contrasts": {
+      "full-plain": {
+        "pp": 41.6667,
+        "wins": 5,
+        "losses": 0
+      },
+      "full-original": {
+        "pp": 33.3333,
+        "wins": 4,
+        "losses": 0
+      },
+      "full-typed": {
+        "pp": 0.0,
+        "wins": 0,
+        "losses": 0
+      },
+      "full-quotes": {
+        "pp": 25.0,
+        "wins": 3,
+        "losses": 0
+      }
+    }
+  }
+}

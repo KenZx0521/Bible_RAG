@@ -1,0 +1,36 @@
+{
+  "build": "b20261103_615c1ceb",
+  "v3": "3e23993fbdf418dff6a970c5ef327e84c4bc38684a63ff15f5437393dd83bee6",
+  "gt_v2": "7280bb42af869ee18d34230b296f302132eb82dbf5203391e07882fd3691b2f1",
+  "collect": "0e5c40e7fed728c7a49e20f82eb88710b09dd4a16986a679fd1e2eb63546b55f",
+  "design": "1d065a3393bbf393863693c958beebd5a4a9312459a010266eb406715503c162",
+  "torch": "2.10.0+cu128",
+  "device": "cuda",
+  "encoders": {
+    "bge_m3": {
+      "tokenizer_sha": "21106b6d7dab2952c1d496fb21d5dc9db75c28ed361a05f5020bbba27810dd08",
+      "probe_ids_sha": "a0e8db608c923b243d6909dfa38d915989863349eadb2532dad262c106b8be3a",
+      "unk_count": 3,
+      "pair_template_ok": true
+    },
+    "reranker": {
+      "tokenizer_sha": "69564b696052886ed0ac63fa393e928384e0f8caada38c1f4864a9bfbf379c15",
+      "probe_ids_sha": "0e7683debf6b3b5061e0c3cad60aea8fb1078d1b742d6e74595e38dfbae86b22",
+      "unk_count": 2,
+      "pair_template_ok": true
+    }
+  },
+  "config": {
+    "semantic_search_top_k": 20,
+    "walk_seed_passages": 10,
+    "walk_max_df": 150,
+    "walk_top_names": 30,
+    "walk_round2_seeds": 20,
+    "walk_k": 10,
+    "walk_parallel_factor": 0.5,
+    "walk_round2_factor": 0.5,
+    "walk_weight": 0.5,
+    "rag_event_registry_slots": 1,
+    "rag_rank_fusion_alpha": 0.3
+  }
+}

@@ -1,9 +1,10 @@
 # docs/ 文檔地圖
 
-找「系統現在長什麼樣」從 [ARCHITECTURE.md](ARCHITECTURE.md) 進入；要建資料、載入或切換 build，看 [rebuild_pipeline.md](rebuild_pipeline.md)。
+論文實驗從 [RESEARCH_ARCHITECTURE.md](RESEARCH_ARCHITECTURE.md) 進入。線上系統見 [ARCHITECTURE.md](ARCHITECTURE.md)。建資料、載入或切換 build 見 [rebuild_pipeline.md](rebuild_pipeline.md)。
 
 | 位置 | 性質 | 更新規則 |
 |------|------|----------|
+| [RESEARCH_ARCHITECTURE.md](RESEARCH_ARCHITECTURE.md) | 論文主架構、查詢入口、逐題基準與實驗沿革 | 隨研究基準更新 |
 | [ARCHITECTURE.md](ARCHITECTURE.md) | 全景架構：語料、ragdata 各層、release／build、loader 與握手、線上檢索、KG 範圍、評估、舊結果的適用範圍（文件索引見其 §12） | 隨系統演進更新 |
 | [rebuild_pipeline.md](rebuild_pipeline.md) | 重建管線操作手冊：`pipeline run`、各層閘門、推導檔、promote／回滾、unload、四套測試 | 隨管線演進更新 |
 | `records/` | 執行、決策、驗證紀錄，檔名帶日期（`YYYY-MM-DD_主題.md`，與 `paper/record/` 同慣例） | **不可變**：只新增、不回改 |
@@ -14,6 +15,12 @@
 
 | 紀錄 | 內容 |
 |------|------|
+| [records/2026-12-17_kin_events.md](records/2026-12-17_kin_events.md) | 依事件辨識未具名人物，分離經文、角色與稱謂的影響，含兩輪對照及誤接反例 |
+| [records/2026-12-17_kin_checked.md](records/2026-12-17_kin_checked.md) | 親屬圖譜的人物補讀、同名消歧與多子問核對，55 題雙輪對照、3 題後續測試與查詢入口 |
+| [records/2026-12-17_kin_evidence.md](records/2026-12-17_kin_evidence.md) | 停用人工修訂後的自動判向、王朝消歧與補邊，55 題雙輪生成、單題查詢及驗證 |
+| [records/2026-12-17_kin_auto.md](records/2026-12-17_kin_auto.md) | 35 題自動親屬問答、舊卡重放、人物與關係修訂、8 題新家譜、方向判定及走圖分流 |
+| [records/2026-12-17_kg_ablation.md](records/2026-12-17_kg_ablation.md) | 九組走圖檢索消融、一般題末位替換、親屬圖路徑與原文及推導句的生成對照 |
+| [records/2026-12-17_kg_rag_review.md](records/2026-12-17_kg_rag_review.md) | r15 圖譜與 RAG 審視，含一般題末位替換重放、V3 證據與走圖路徑查核、下一輪實驗設計 |
 | [records/2026-10-31_brute_force_audit.md](records/2026-10-31_brute_force_audit.md) | 架構暴力解稽核：四處暴力解（事件附加槽、book_anchor 釘選、B-lite 單章分支、2-C 段號改寫）、Δ 的效度問題、建議 |
 | [records/2026-10-08_rebuild_handoff.md](records/2026-10-08_rebuild_handoff.md) | 分層重建的交接：Kay 的決定、資料與服務現況、已驗證結果、下一步、陷阱。新 session 從這裡開始 |
 | [records/2026-10-07_e0_notes.md](records/2026-10-07_e0_notes.md) | E0a（sparse 退役）與 E0b（查詢端 tokenizer 修正） |

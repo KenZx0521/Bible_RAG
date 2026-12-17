@@ -1,5 +1,11 @@
 # Bible RAG Evaluation System
 
+## 目前的論文實驗
+
+主方案是 [D1 檢索、親屬核對及事件推理](../docs/RESEARCH_ARCHITECTURE.md)。從專案根目錄執行 `bash evaluation/research.sh summary` 可重算[跨版本逐題表](experiments/2026-12-17_kin_events/baseline.csv)，`bash evaluation/research.sh check` 另核對各階段分數。單題查詢及重新生成見[實驗說明](experiments/2026-12-17_kin_events/README.md)。
+
+## 一般評估框架
+
 針對 Bible GraphRAG 系統的完整評估框架，結合 RAGAS 與自訂指標，使用 Claude API 作為 LLM 評估模型。
 
 ## 架構

@@ -1,0 +1,7 @@
+unit	question	expected	prior_status	method	sha256	correct	note
+gen.4.25	經文寫道「亞當又與妻子同房，她就生了一個兒子」，亞當是這個孩子的甚麼人？	父親	pair	generated	28ffcb03c836d4800cef6a6218f78d6b2c74ed96df30b3bac8e0e298f1d39f62	0	只答父母之一
+gen.4.26	經文寫道「塞特也生了一個兒子」，塞特是這個孩子的甚麼人？	父親	pair	generated	bf59e60d266a713f8f97fecb5d29f28f05376a9e9e173ab10c540cf03d956456	1	塞特是父親
+1sa.1.20	經文寫道「哈拿就懷孕。日期滿足，生了一個兒子」，哈拿是這個孩子的甚麼人？	母親	pair	generated	43a21114b4bf9e7c26c938fecc52d6838d50e630c9a575623e22bc8e53d94236	1	哈拿是母親
+2sa.12.24	經文寫道「大衛安慰他的妻拔示巴，與她同寢，她就生了兒子」，拔示巴是這個孩子的甚麼人？	母親	pair	generated	db2e110fa1ddce2cb1a6e2bf708a2f7c5e8686581458937867c3616d511c1f90	1	拔示巴是母親
+1ki.11.20	經文寫道「答比匿的妹子給哈達生了一個兒子」，哈達是這個孩子的甚麼人？	父親	pair	generated	9a21eb65b53dc25d7090cc850f4e9add61a601c693867e00ddd6d8000502501b	1	哈達是父親
+1ch.7.16	經文寫道「瑪吉的妻瑪迦生了一個兒子」，瑪迦是這個孩子的甚麼人？	母親	first	generated	18bb5f2f8a9bf667595c55f33568eaa83a8d3db68c814909b9ed4d448c219e60	0	只答瑪吉的妻子

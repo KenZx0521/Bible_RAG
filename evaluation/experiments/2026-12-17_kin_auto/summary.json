@@ -1,0 +1,140 @@
+{
+  "v3": {
+    "n": 35,
+    "groups": 21,
+    "totals": {
+      "plain": 5,
+      "original": 8,
+      "quotes": 8,
+      "rows": 12,
+      "full": 22
+    },
+    "mean_prompt_tokens": {
+      "plain": 3275.7,
+      "original": 3359.9,
+      "quotes": 3407.7,
+      "rows": 3513.8,
+      "full": 3544.7
+    },
+    "contrasts": {
+      "original-plain": {
+        "pp": 8.5714,
+        "wins": 3,
+        "losses": 0,
+        "ci": [
+          0.0,
+          20.0
+        ]
+      },
+      "quotes-plain": {
+        "pp": 8.5714,
+        "wins": 4,
+        "losses": 1,
+        "ci": [
+          -2.941,
+          22.222
+        ]
+      },
+      "rows-quotes": {
+        "pp": 11.4286,
+        "wins": 7,
+        "losses": 3,
+        "ci": [
+          -4.444,
+          30.769
+        ]
+      },
+      "full-rows": {
+        "pp": 28.5714,
+        "wins": 12,
+        "losses": 2,
+        "ci": [
+          7.692,
+          47.727
+        ]
+      },
+      "full-quotes": {
+        "pp": 40.0,
+        "wins": 15,
+        "losses": 1,
+        "ci": [
+          20.687,
+          59.459
+        ]
+      },
+      "full-original": {
+        "pp": 40.0,
+        "wins": 14,
+        "losses": 0,
+        "ci": [
+          23.529,
+          57.143
+        ]
+      },
+      "full-plain": {
+        "pp": 48.5714,
+        "wins": 17,
+        "losses": 0,
+        "ci": [
+          32.5,
+          65.625
+        ]
+      }
+    }
+  },
+  "fresh": {
+    "n": 8,
+    "groups": 4,
+    "totals": {
+      "plain": 6,
+      "original": 4,
+      "quotes": 6,
+      "rows": 4,
+      "full": 4
+    },
+    "mean_prompt_tokens": {
+      "plain": 2988.9,
+      "original": 3131.8,
+      "quotes": 3071.6,
+      "rows": 3105.4,
+      "full": 3131.8
+    },
+    "contrasts": {
+      "original-plain": {
+        "pp": -25.0,
+        "wins": 0,
+        "losses": 2
+      },
+      "quotes-plain": {
+        "pp": 0.0,
+        "wins": 1,
+        "losses": 1
+      },
+      "rows-quotes": {
+        "pp": -25.0,
+        "wins": 0,
+        "losses": 2
+      },
+      "full-rows": {
+        "pp": 0.0,
+        "wins": 1,
+        "losses": 1
+      },
+      "full-quotes": {
+        "pp": -25.0,
+        "wins": 1,
+        "losses": 3
+      },
+      "full-original": {
+        "pp": 0.0,
+        "wins": 0,
+        "losses": 0
+      },
+      "full-plain": {
+        "pp": -25.0,
+        "wins": 0,
+        "losses": 2
+      }
+    }
+  }
+}

@@ -1,5 +1,7 @@
 # Bible RAG 系統架構
 
+本文記錄線上服務。自 2026-12-17 起，論文以 [D1 檢索、親屬核對及事件推理](RESEARCH_ARCHITECTURE.md) 為主架構，實驗查詢入口和現行 API 分開執行。
+
 > **文件日期**：2026-10-08，2026-12-09 更新線上現況（prod 是映像 r15＋`b20261103_615c1ceb`，staging 是同一個映像；2026-11-11 到 12-09 是 r14）。
 > **數字來源**：store `/mnt/ollama-data/bible_rag_store/` 的層檔案與 release 逐檔計數，每個數字都標明出自哪個 build 或哪一層版本。R1 build 是 `b20261008_6daa4f31`；R2 build 是 `b20261008_e05d3e55`（2026-10-08 建置、載入並通過 verify）。
 > **相關文件**：操作手冊 [rebuild_pipeline.md](rebuild_pipeline.md)；現況與交接 [records/2026-10-08_rebuild_handoff.md](records/2026-10-08_rebuild_handoff.md)；設計書與稽核報告在 store 的 `reference/DESIGN.md`（v1.1）、`reference/REPORT.md`。
