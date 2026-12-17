@@ -1,245 +1,115 @@
-%% ============================================================================
-%% Section III: Corpus and Data Preprocessing
-%% ============================================================================
-
-\section{Corpus and Data Preprocessing}
+\section{Corpus and Research Architecture}
 \label{sec:preprocessing}
-
-The offline pipeline (Fig.~\ref{fig:offline}) turns 66 books of the RCUV
-from PDF into (i) a hierarchical structured corpus, (ii) a multi-granular
-embedding queue, and (iii) the inputs of knowledge-graph construction. All
-build steps after the PDF conversion run on the host from a dedicated
-\code{scripts/} environment;
-every intermediate artifact is materialized as JSONL before database
-import, so each stage is independently inspectable and re-runnable.
 
 \begin{figure*}[!t]
 \centering
-\resizebox{0.98\textwidth}{!}{%
 \begin{tikzpicture}[
-  font=\sffamily\footnotesize,
-  >={Stealth[length=2mm,width=1.6mm]},
-  box/.style={rectangle, rounded corners=2pt, draw=black!60, fill=black!6,
-              align=center, inner sep=3pt, minimum height=0.85cm},
-  data/.style={rectangle, rounded corners=2pt, draw=blue!55, fill=blue!8,
-               align=center, inner sep=3pt, minimum height=0.85cm},
-  db/.style={cylinder, shape border rotate=90, aspect=0.18, draw=teal!65,
-             fill=teal!12, align=center, inner sep=2.5pt},
-  flow/.style={->, draw=black!62, line width=0.7pt},
-]
-% Row 1: source to chunking
-\node[data] (pdf) {66-book PDF\\(RCUV)};
-\node[box, right=0.55cm of pdf] (md) {Layout-geometry\\PDF$\to$Markdown};
-\node[box, right=0.55cm of md] (parse) {Hierarchical parsing\\+ chunking};
-\node[data, right=0.55cm of parse, text width=2.9cm] (queue)
-  {Embedding queue\\34{,}072 units\\(pericope/chunk/verse)};
-\node[data, right=0.55cm of queue, text width=2.6cm] (struct)
-  {Structure JSONL\\books/chapters/\\pericopes/chunks\\+ cross-refs};
-
-% Row 2: extraction / embedding
-\node[box, below=0.8cm of queue.south west, anchor=north west, text width=2.9cm] (ee)
-  {Entity extraction\\(dual-track, grounded)};
-\node[box, right=0.5cm of ee, text width=2.9cm] (re)
-  {Relation extraction\\(37-type closed schema)};
-\node[box, left=0.5cm of ee, text width=2.6cm] (emb)
-  {BGE-M3 dense\\+ BM25/CKIP sparse\\+ entity vectors};
-\node[data, right=0.5cm of re, text width=2.2cm] (tsk)
-  {TSK cross-refs\\(CC~BY)};
-
-% Row 3: databases
-\node[db, below=0.9cm of emb, minimum width=2.3cm, minimum height=1.05cm] (qd)
-  {\textbf{Qdrant}\\3 collections};
-\node[db, below=0.9cm of ee, minimum width=2.3cm, minimum height=1.05cm] (pg)
-  {\textbf{PostgreSQL}\\6 tables};
-\node[db, below=0.9cm of re, minimum width=2.5cm, minimum height=1.05cm] (neo)
-  {\textbf{Neo4j}\\13{,}589 nodes\\319{,}988 edges};
-
-\draw[flow] (pdf) -- (md);
-\draw[flow] (md) -- (parse);
-\draw[flow] (parse) -- (queue);
-\draw[flow] (parse.north) -- ++(0,0.28) -| (struct.north);
-\draw[flow] (queue.south) |- ($(ee.north)+(0,0.28)$) -- (ee.north);
-\draw[flow] (queue.south) |- ($(emb.north)+(0,0.28)$) -- (emb.north);
-\draw[flow] (ee) -- (re);
-\draw[flow] (emb) -- (qd);
-\draw[flow] (ee) -- (pg);
-\draw[flow] (re) -- (neo);
-\draw[flow] (tsk.south) |- ($(neo.east)+(0.25,0.15)$) -- ($(neo.east)+(0,0.15)$);
-\draw[flow] (struct.east) -| ++(0.35,-3.1) |- ($(neo.east)+(0,-0.15)$);
-\draw[flow] (ee.south) -- ++(0,-0.33) -| ($(neo.north)+(-0.35,0)$);
-\draw[flow] (struct.south) -- ++(0,-0.4) -| ($(pg.north)+(0.4,0)$);
-\end{tikzpicture}%
-}
-\caption{Offline build pipeline. Every arrow is a materialized JSONL
-hand-off; the three databases play complementary roles
-(Section~\ref{sec:tripledb}); database counts show the live
-post-remediation state (July 6, 2026). The embedding queue doubles as
-the extraction feed --- the structural root cause analyzed in
-Section~\ref{sec:audit} (mechanism M1).}
-\label{fig:offline}
+  x=1cm,y=1cm,font=\sffamily\footnotesize,
+  box/.style={draw=inkblue,fill=inkblue!4,rounded corners=2pt,
+    line width=.55pt,align=center,minimum height=10mm,inner sep=3pt},
+  proof/.style={box,draw=jade,fill=jade!5},
+  arrow/.style={-{Stealth[length=2mm]},line width=.65pt,draw=inkblue},
+  cue/.style={font=\sffamily\scriptsize,fill=white,inner sep=1.5pt},
+  head/.style={anchor=west,font=\sffamily\bfseries\footnotesize,text=inkblue}]
+\node[head] at (-.05,0) {1 \quad Retrieve evidence};
+\node[head] at (5.40,0) {2 \quad Check identities and relations};
+\node[head] at (13.05,0) {3 \quad Answer};
+\draw[inkblue!35] (5.08,.20)--(5.08,-5.25) (12.75,.20)--(12.75,-5.25);
+\node[box,text width=4.0cm] (query) at (2.23,-.86)
+  {Chinese question\\Reference and name signals};
+\node[box,text width=4.0cm] (walk) at (2.23,-2.63)
+  {Route candidates\\Dense search, SQL, name walk};
+\node[box,text width=4.0cm] (d) at (2.23,-4.47)
+  {\textbf{D1 sources}\\Rerank and fuse, select five,\\append event and BM25 matches};
+\node[proof,text width=2.55cm] (read) at (7.03,-.86)
+  {Resolve people\\and collect evidence};
+\node[proof,text width=2.82cm] (card) at (10.80,-.86)
+  {Evidence card covers\\all requested fields?};
+\node[proof,text width=2.55cm] (try) at (7.03,-2.63)
+  {Check a local episode};
+\node[proof,text width=2.82cm] (role) at (10.80,-2.63)
+  {Unique supported\\role and path?};
+\node[box,text width=6.56cm,fill=white,dashed] (data) at (8.99,-4.47)
+  {Additional evidence available to both checks\\Verse text, PDF name spans, person graph, regnal records};
+\node[proof,text width=3.89cm] (c) at (15.38,-.86)
+  {\textbf{Checked path}\\Render relation and fields};
+\node[proof,text width=3.89cm] (e) at (15.38,-2.63)
+  {\textbf{Event path}\\Render role and kinship term};
+\node[box,text width=3.89cm] (g) at (15.38,-4.47)
+  {\textbf{Model generation}\\D1 and any available card};
+\draw[arrow] (query)--(walk);
+\draw[arrow] (walk)--(d);
+\draw[arrow] (d.east) -- (4.79,-4.47) |- (read.west);
+\draw[arrow] (read)--node[cue]{Card} (card);
+\draw[arrow] (read)--node[cue]{No card} (try);
+\draw[arrow] (try)--(role);
+\draw[arrow] (card)--node[cue]{Yes} (c);
+\draw[arrow] (card.south)--++(0,-.37) -| (12.55,-3.52) -- (15.38,-3.52) -- (g.north);
+\draw[arrow,preaction={draw=white,line width=3.5pt,-}]
+  (role)--node[cue,pos=.62]{Yes} (e);
+\node[cue] at (11.57,-1.73) {Incomplete};
+\draw[inkblue,line width=.65pt] (role.south) |- (12.55,-3.52);
+\node[cue] at (11.18,-3.52) {No};
+\fill[inkblue] (12.55,-3.52) circle (1.25pt);
+\end{tikzpicture}
+\caption{December research architecture. The name walk operates only on eligible routes. A card records people, directed relations and verse references. An incomplete card goes to the model. The event branch handles eligible cases with no card. Direct answers can still depend on an earlier model reading of the question.}
+\label{fig:architecture}
 \end{figure*}
 
-\subsection{Source Corpus}
+Figure~\ref{fig:architecture} shows the pipeline we use for the
+remaining experiments. Its interface between retrieval and reasoning
+is a list of sources with verse identifiers. We refer to the fixed
+retrieval configuration as \textbf{D1} and to the full answering policy
+as \arm{event}. We distinguish the initial retrieved sources from
+additional verses consulted during reasoning. This lets us determine
+when two answers used different evidence even though their first
+retrieval step was identical.
 
-The source is 66 per-book PDFs (one per biblical book). Their copyright
-pages label the text the Chinese Union Version (CUV) with new
-punctuation, but the label is wrong: the proper-name spellings (\eg for
-Reuben, Cyrus, Caesar, and Darius) identify the text as the Revised
-Chinese Union Version (RCUV, \emph{Shangti} edition). The CUV is the de
-facto standard Protestant translation in the Traditional Chinese world,
-and its revision, the RCUV, keeps much of its early-20th-century literary
-vocabulary, which creates a systematic lexical
-gap between modern user phrasing and corpus surface forms --- a gap that
-recurs throughout this paper (\eg the modern phrase ``the Last Supper''
-never occurs in the RCUV text, which narrates a ``Passover meal'').
+\subsection{Source, Verse Units and Passages}
 
-\subsection{PDF-to-Markdown by Layout Geometry}
+We use the Traditional Chinese RCUV, the edition that renders God as
+Shangdi. The text audit identified the translation from its contents
+despite a different edition label on the PDF copyright page. The
+rebuild reads all 66 book PDFs directly. The earlier conversion
+through Markdown had lost 4,446 characters across 268 verses, omitted
+all 116 psalm superscriptions and introduced ten spurious verses.
+The rebuilt text preserves source characters separately from the
+normalized reading text, including 25 recorded character corrections.
 
-Conversion (\code{convert\_bible\_pdf.py}, PyMuPDF) uses \emph{pure layout
-geometry} over character-level spans --- no OCR and no LLM --- so the step
-is free and, for a fixed PyMuPDF version, deterministic:
+We distinguish a \emph{unit}, the text under one printed verse label,
+from a \emph{slot}, a numbered position used to align references.
+Of 31,021 units, 70 combine several verse numbers. These merged units
+occupy 141 slots. Together with 30,951 single-number units they cover
+31,092 positions. The reference grid contains another 11 positions
+for textual variants whose numbers occur only in footnotes. We keep
+their status explicitly and never synthesize a verse for them.
 
-\begin{itemize}
-\item font size $\le 8.5$\,pt: running headers/footers, dropped;
-\item font size $\ge 16$\,pt: book title or chapter number;
-\item font size $=12$\,pt with $x \ge 85$: pericope (section) heading;
-\item font size $\le 9.5$\,pt and numeric: verse number;
-\item verse number at $x < 75$ with line right-edge $< 300$: poetry
-      (line breaks preserved); otherwise prose (lines joined);
-\item bold \code{N:N} tokens: footnotes, aggregated per chapter.
-\end{itemize}
+Headings and chapter boundaries organize the text into 2,610
+pericopes (literary sections) and 2,773 retrievable passages.
+A passage may start within a verse. When context contains only part
+of a verse, a slot match alone cannot establish that the relevant
+clause is visible. We retain passage boundaries for subsequent
+checks. The index represents 2,604 passages directly and the other
+169, which exceed 768 tokens, as 433 chunks. With one additional
+record per verse unit, the index contains 34,058 dense vectors of
+dimension 1,024. Chunks map back to their passage before the walk
+selects its seeds.
 
-\textbf{Limitation of the legacy conversion.} An October 2026 audit
-(Appendix~\ref{app:rebuild}) found this converter lossy. Footnotes that
-cross a page break, headings or a ``Selah'' inside a verse, indented
-lines, and glyphs set beyond the right page edge (which the default
-extraction clips)
-removed text from 268 verses (4{,}446 characters); 67 further verses lost
-only their ``Selah''; all 116 psalm superscriptions (1{,}490 characters)
-were dropped; and 61 genuine headings were lost while seven verse
-fragments became headings. The step ran outside the build pipeline, with
-no PyMuPDF version pinned in any of the repository's environments, and
-its Markdown output carries 39 lines of undocumented manual edits that
-merged 17 textual-variant readings into the text, creating 10
-\emph{ghost verses} that the PDF does not print and altering 10 others.
-All corpus counts in this paper, and every index, graph, and experiment
-of Rounds~0--3, were built from this legacy corpus; we report them as
-run.
+\subsection{Consistent Versions Across Stores}
 
-The resulting Markdown uses \code{\#} for book, \code{\#\#} for chapter,
-\code{\#\#\#} for pericope headings, and bold verse numbers. Under each
-pericope heading, the RCUV's printed parallel-passage annotations (\eg
-``(Mark 1:9--11; Luke 3:21--22)'' under the baptism pericope) are retained
---- they become the first source of the cross-reference network
-(Section~\ref{sec:crossrefs}).
+The build records nine layers covering the source, normalized text,
+structure, embeddings, names and parallel references, registered
+events, routing vocabulary, structured relations and graph.
+PostgreSQL stores the text for each source. Qdrant returns
+dense candidates, and Neo4j exposes the versioned graph. An
+intermediate October release ran without Neo4j. The November build
+restored the graph with the new identity rules. Every December
+comparison here uses build \code{b20261103\_615c1ceb} and graph
+revision \code{46c0eefacbf2}.
 
-\subsection{Pericope-Centric Hierarchical Structure}
-\label{sec:pericope}
-
-A \emph{pericope} is the established interpretive unit of biblical
-scholarship: a self-contained narrative episode, discourse, or psalm. The
-RCUV's editorial pericope headings give us this segmentation for free, and
-the system adopts the pericope as the core unit for embedding, entity
-anchoring, and cross-referencing, for three reasons:
-
-\begin{enumerate}
-\item \textbf{Semantic completeness.} A story is never split down the
-middle; retrieval returns interpretable wholes.
-\item \textbf{Embedding fit.} The median pericope is 388 characters
-(P90 $=931$, max $=3{,}544$), well inside the effective input range of the
-BGE-M3 embedder~\cite{chen2024bgem3}.
-\item \textbf{Explainability.} Returning ``Isaac takes a wife
-(Gen.~24)'' is more interpretable to end users than a verse-range span.
-\end{enumerate}
-
-Parsing (\code{process\_bible.py} with \code{markdown\_parser.py}) yields
-the hierarchy Book\,$\rightarrow$\,Chapter\,$\rightarrow$\,Pericope with
-counts 66\,/\,1{,}189\,/\,2{,}779, plus per-pericope verse spans. A
-regex-based reference parser with a Chinese book-abbreviation table
-resolves the parallel-passage annotations; every reference is
-\emph{upgraded to pericope level} (never verse level), keeping the
-cross-reference network aligned with the retrieval unit. Hierarchical IDs
-are colon-delimited (\code{gen} $\rightarrow$ \code{gen:1} $\rightarrow$
-\code{gen:1:0} for the first pericope of Genesis~1), a scheme reused
-verbatim across all three databases.
-
-\subsection{Hierarchical Chunking}
-\label{sec:chunking}
-
-Long pericopes are split for embedding by a token-aware hierarchical
-chunker whose tokenizer is \emph{BGE-M3's own}, i.e., the chunking layer
-is explicitly designed for the embedding model~\cite{chen2024bgem3}:
-
-\begin{itemize}
-\item pericopes with $\le 768$ tokens (93.9\%) are kept whole;
-\item longer pericopes are split on \emph{verse boundaries} targeting 512
-tokens per chunk, with a 1-verse overlap between adjacent chunks;
-\item a trailing chunk under 128 tokens and $\le 3$ verses is merged back
-into its predecessor;
-\item chunk IDs extend the parent ID (\code{gen:1:0:0}), preserving the
-hierarchy.
-\end{itemize}
-
-Only 169 of 2{,}779 pericopes (6.1\%) are split, producing 431 chunks; the
-split pericopes concentrate in Old Testament narrative books (Leviticus
-13, Judges 12, 1~Samuel 12, Genesis 11, Numbers 11, Joshua 10, Deuteronomy
-9, 2~Samuel 9) and account for 18.3\% of the corpus text (243{,}773 of
-1{,}329{,}046 characters); their median length is 1{,}353 characters
-(max 3{,}544), against a chunk median of 644 (max 796). Each retrieval
-unit's embedded text carries a locating prefix ---
-``\emph{Book, Chapter $N$, pericope title (verses $X$--$Y$):}'' --- so
-vectors encode provenance context. Table~\ref{tab:corpus} summarizes the
-corpus. Its tokenizer row refers to the build side; in Rounds~0--3 the
-online query encoder ran an older tokenizer-library version that encoded
-queries inconsistently with the build side (Section~\ref{sec:evalinfra}).
-
-\begin{table}[!t]
-\caption{Corpus and Chunking Statistics (Legacy Conversion of the RCUV
-PDFs, Used in Rounds~0--3)}
-\label{tab:corpus}
-\centering
-\begin{tabular}{lr}
-\toprule
-Item & Value \\
-\midrule
-Books & 66 \\
-Chapters & 1{,}189 \\
-Pericopes & 2{,}779 \\
-\quad -- split into chunks & 169 (6.1\%) \\
-Chunks (from split pericopes) & 431 \\
-Corpus size (characters) & 1{,}329{,}046 \\
-\quad -- inside split pericopes & 243{,}773 (18.3\%) \\
-Pericope length, median / P90 / max (chars) & 388 / 931 / 3{,}544 \\
-Split-pericope length, median / max (chars) & 1{,}353 / 3{,}544 \\
-Chunk length, median / max (chars) & 644 / 796 \\
-\midrule
-Chunker: split threshold / target / min (tokens) & 768 / 512 / 128 \\
-Chunker: overlap & 1 verse \\
-Tokenizer & BGE-M3 \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-\subsection{Multi-Granularity Embedding Queue}
-\label{sec:queue}
-
-Retrieval needs different granularities for different question shapes, so
-the pipeline emits an embedding queue that is the union of three levels,
-34{,}072 units in total:
-
-\begin{itemize}
-\item \textbf{pericope level} (2{,}610): every pericope that was
-\emph{not} split;
-\item \textbf{chunk level} (431): split pericopes enter only as chunks;
-\item \textbf{verse level} (31{,}031 verse labels, 10 of them ghost
-verses): every verse individually, for
-fine-grained exact retrieval (printed verse ranges such as ``1--2'' are
-kept as single units).
-\end{itemize}
-
-This queue is an artifact designed \emph{for retrieval}. Critically for
-what follows, the early entity-extraction pipeline consumed this same
-queue as its input feed. That single wiring decision --- extraction feed
-$=$ embedding queue --- silently propagated an embedding-oriented
-granularity into the knowledge graph and became the structural root cause
-(M1) of the defect chain quantified in Section~\ref{sec:audit}.
+The research process reads a staging copy of this build. It can
+construct additional relations in memory and retrieve their supporting
+verses. These operations leave the published graph unchanged. The
+production service (r15) has separate kinship, reign and age features.
+We disable those features for the initial retrieval comparison so
+that adding a relationship cannot silently change the baseline list.

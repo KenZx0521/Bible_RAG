@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Verify that refs.tex \bibitem order == first-citation order in the paper.
+r"""Verify that refs.tex \bibitem order == first-citation order in the paper.
 
 Reads main.tex to get the \input order, scans each section file for \cite
 keys in document order, then compares with the \bibitem order in refs.tex.

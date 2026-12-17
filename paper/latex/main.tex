@@ -7,26 +7,16 @@
 
 \usepackage{cite}
 \usepackage{amsmath,amssymb,amsfonts}
-\usepackage{graphicx}
 \usepackage{booktabs}
-\usepackage{array}
-\usepackage{multirow}
-\usepackage{threeparttable}
-\usepackage{algorithm}
-\usepackage{algorithmic}
 \usepackage{tikz}
-\usetikzlibrary{arrows.meta,shapes.geometric,positioning,fit,calc}
-\usepackage{pgfplots}
-\pgfplotsset{compat=1.18}
-\usepackage{balance}
-\usepackage[hidelinks]{hyperref}
+\usetikzlibrary{arrows.meta}
+\usepackage[hidelinks,pdfusetitle]{hyperref}
 
-% ---------------------------------------------------------------------------
-% shorthand macros
-\usepackage{xspace}
-\newcommand{\eg}{e.g.,\xspace}
-\newcommand{\fusedeq}{\ensuremath{s_{\mathrm{fused}} = (1-\alpha)\, s_{\mathrm{rr}} + \alpha\, w}\xspace}
-\newcommand{\code}[1]{\texttt{\small #1}}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\arm}[1]{\textsc{#1}}
+\definecolor{inkblue}{HTML}{204869}
+\definecolor{jade}{HTML}{11665E}
+\input{measurements}
 
 \begin{document}
 
@@ -38,84 +28,59 @@ and Rank Fusion}
 \thanks{K.-H. Chung and Y.-H. Tan are with the Department of Intelligent
 Computing and Big Data, Chung Yuan Christian University, Taoyuan City,
 Taiwan (corresponding author: Y.-H. Tan).}%
-\thanks{Manuscript drafted July 7, 2026; revised October 2, 2026 to add
-the September 2026 expanded-benchmark evaluation (Round 3). Corpus and
-graph statistics were re-verified against the live deployment on July 6,
-2026; Round 3 statistics are recomputed from the archived run outputs.
-Statements contradicted by an October 2026 data audit were corrected on
-October 8, 2026 (Appendix~\ref{app:rebuild}); no experimental number was
-changed.}}
+\thanks{Manuscript drafted July 7, 2026. Revised December 18, 2026.
+The December experiments use a separate research pipeline on the
+rebuilt corpus. Appendix~\ref{app:repro} identifies the archived runs.}}
 
-\markboth{Preprint — October 2026 (revised)}%
-{Chung \MakeLowercase{\textit{et al.}}: Signal-Adaptive GraphRAG for Traditional Chinese Bible QA}
+\markboth{Preprint --- December 2026}%
+{Chung and Tan: Signal-Adaptive GraphRAG for Traditional Chinese Bible QA}
 
 \maketitle
 
 \begin{abstract}
-Domain-specific question answering (QA) with large language models (LLMs)
-faces high API cost, data-privacy constraints, and strict factuality
-requirements. We present the complete design, deployment, and three-round
-empirical optimization of a graph-based retrieval-augmented generation
-(GraphRAG) system for Traditional Chinese Bible QA. The offline pipeline
-converts 66 books of the Revised Chinese Union Version from PDF into a
-pericope-centric hierarchical corpus by layout-geometry analysis, applies
-token-aware hierarchical chunking, and builds a knowledge graph with
-grounded dual-track entity extraction (9{,}120 entities of six types;
-173{,}896 mentions), closed-schema grounded relation extraction (37
-relation types), and a 250{,}418-edge cross-reference network that
-integrates the Treasury of Scripture Knowledge. Content, vectors, and graph
-are stored in PostgreSQL, Qdrant, and Neo4j, and served online by a
-signal-driven six-route retrieval architecture with eleven strategies,
-cross-encoder reranking, and a linear rank-fusion layer
-$s_{\mathrm{fused}}=(1-\alpha)\,s_{\mathrm{rr}}+\alpha\,w$. On a
-100-question benchmark spanning five question types we report a three-round
-evidence chain: (i) signal-adaptive retrieval beats a semantic-only
-baseline by $+14$--$15$ percentage points hit rate with either answer
-model; (ii) a knowledge-graph completeness overhaul (entity anchor coverage
-$83.8\%\!\rightarrow\!98.2\%$, cross-references $\times 273$) yields
-\emph{zero} retrieval gain on the head-entity benchmark --- a negative
-result we diagnose, question by question, to a reranker-monopolized final
-ranking, topical cross-reference noise, and benchmark head saturation; and
-(iii) a one-day rank-fusion remediation recovers and surpasses all prior
-results (hit rate $0.97$, event-narrative hit rate $1.00$, $+0.16$ over the
-semantic baseline), with an ablation showing a complementary structure
-between discrete data repairs and continuous score fusion. A fourth
-round (Round 3) re-evaluates on 500 questions (the original 100 plus 400
-in 19 diagnostic families) with verse-level metrics, a repaired
-faithfulness judge, a repaired intent classifier (silently inactive in
-all earlier local-model runs), and a no-graph ablation: routing alone
-accounts for $+0.13$ of the replicated $+0.16$ head margin, the graph's
-$+0.03$ is not significant, and on the new questions the graph is
-neutral to slightly harmful (anchor coverage@5 $-0.012$, 95\% CI
-$[-0.023,-0.003]$) because wrongly anchored graph candidates pass the
-ranking layer; faithfulness is $\approx 0.98$ throughout. We conclude
-that knowledge-graph construction quality, the retrieval ranking
-mechanism, and benchmark design \emph{jointly} determine observable
-benefit, that optimization order should follow the bottleneck layer
-rather than the upstream-first order of the data flow, and that a
-layer's gains must be validated by ablation on questions its repairs
-never saw.
+A retrieval system can find a passage about each person in a question
+and still confuse a maternal grandfather with a father-in-law. We study
+where a knowledge graph helps answer questions over the 66 books of the
+Revised Chinese Union Version. We separate two uses of the graph.
+A walk over names and passages proposes candidates for a signal-adaptive
+retriever that combines cross-encoder scores with retrieval priors.
+A second stage resolves people, checks directed family relationships,
+and can answer from verse-linked paths. When a question describes an
+unnamed participant, the system can bind a role within a single episode.
+Other questions go to a language model. On 154 complex questions, adding
+the walk and a conditional replacement of the last ranked passage raised
+mean evidence-step recall from 77.16\% to 80.09\%. On 500 general
+questions, mean verse recall fell from 80.88\% to 80.10\%. With initial
+retrieval fixed, the model alone answered 5 and 2 of 35 kinship questions
+completely in two generation runs. The combined system answered 33 and
+32 with access to additional verses. On the seven questions handled
+by event rules, giving the model the same verses yielded 1 and 2 correct
+answers. Adding intermediate relations yielded 4 and 5, and supplying the
+derived kinship term yielded 7 in both runs. Direct rendering matched
+that result. These are development results with shared inputs and one
+unblinded evaluator. The event rules did not activate on six additional
+birth narratives, leaving transfer to unseen families unresolved.
 \end{abstract}
 
 \begin{IEEEkeywords}
-Evaluation methodology, GraphRAG, knowledge graph construction,
-negative results, question answering, rank fusion, retrieval-augmented
-generation, Traditional Chinese.
+GraphRAG, knowledge graphs, kinship, question answering, rank
+fusion, retrieval-augmented generation, Traditional Chinese.
 \end{IEEEkeywords}
 
 \IEEEpeerreviewmaketitle
 
 \input{sec1_intro}
+\input{sec6b_round3}
 \input{sec2_preprocessing}
 \input{sec3_kg}
 \input{sec4_retrieval}
 \input{sec5_evaluation}
 \input{sec6_experiments}
-\input{sec6b_round3}
 \input{sec7_discussion}
 \input{appendix}
 
-\balance
+\clearpage
+\IEEEtriggeratref{22}
 \input{refs}
 
 \end{document}

@@ -6,6 +6,8 @@
 
 ## 論文主架構
 
+[2026-12-18 論文 PDF](paper/latex/main.pdf) ｜ [LaTeX 原稿](paper/latex/main.tex) ｜ [實驗表格重算程式](paper/tools/december_tables.py)
+
 目前以 [D1 檢索、親屬核對與事件角色推理](docs/RESEARCH_ARCHITECTURE.md) 作為主要實驗架構。關係有明確依據時由程式逐步作答，其餘問題交由模型生成。2026-12-17 的 35 題親屬開發集兩輪分別答對 33、32 題。另測的 6 題出生敘事兩版均為 4/6。
 
 ```bash
