@@ -171,6 +171,17 @@ def test_g_gen_passes_the_pinned_pair_built_on_its_text_and_route():
     assert gate.passed, gate.details
 
 
+def test_each_audited_lexicon_must_have_its_own_exact_names_file():
+    layer, old = _pair()
+    other = "2" * 64
+    _, new = _pair(lexicon=other)
+    pins = {**_expect(layer, old), "gen_names_by_lexicon": {other: _sha(new)}}
+    for lexicon, good, bad in [(LEXICON, old, new), (other, new, old)]:
+        assert check_gen(layer, good, None, DEPENDS, lexicon, pins).passed
+        assert not check_gen(layer, bad, None, DEPENDS, lexicon, pins).passed
+        assert not check_gen(layer, good + b" ", None, DEPENDS, lexicon, pins).passed
+
+
 @pytest.mark.parametrize("change, needle", [
     (dict(names=None), "both or neither"),
     (dict(layer=None), "both or neither"),

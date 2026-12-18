@@ -30,10 +30,10 @@ bash evaluation/research.sh ask '何弗尼是以迦博的甚麼人？'
 
   backend 啟動時與這三處做嚴格握手，不符就不服務。
 - **節位模型**：合併節、缺號槽（「本譯本此節從缺」加註腳）、詩篇篇題、標題與註腳都是一級資料。
-- **信號驅動路由**：R1–R6 加 fallback。路由詞表由 PDF 的名稱層、事件註冊表與查詢別名編出（R2）。
+- **信號驅動路由**：R1–R6 加 fallback。新版詞表從經文親屬關係和發言紀錄辨識人物，沿用原有書名、事件和查詢別名。詳見 [R3 修正與驗證](evaluation/experiments/2026-12-18_r3/README.md)。已部署的 r15 仍使用舊詞表。
 - **檢索**：BGE-M3 dense 檢索，bge-reranker-v2-m3 重排，排序融合 α=0.3，加 chapter 與 book_anchor 兩種 pin。
 - **知識圖譜**：R3–R6 與 fallback 透過 Neo4j 走圖，滿額時第 k 名讓給走圖段落；親屬題另有親屬卡。
-- **事件註冊表附加槽**：R4、R5 的問題命中事件觸發詞時，在 top-k 之後附加 1 段人工整理的事件錨點。
+- **事件註冊表附加槽**：R3、R4、R5 的問題命中事件觸發詞時，在完整的 top-k 之後最多附加 1 段人工整理的事件錨點。
 - **關鍵字留一格**：所有結果之後再接 1 段 BM25 找到、且不與結果共節的段落。
 - **多 LLM**：vLLM、Ollama、Claude、OpenAI、Gemini。
 - **評估**：500 題五類型題庫（GT v1／v2），每份結果記錄 build、GT 版本與編碼指紋。
@@ -62,15 +62,16 @@ rag_meta.serving（env → build_id, 映像）─→ backend 啟動時讀取並�
     ├─ 書＋章，且點名多卷     → R5
     ├─ 書＋章                → R2: 該章段落 ＋ dense
     ├─ 多卷                  → R5: dense ＋ 章段落 ＋ book_anchor ＋ SQL 補充
-    ├─ 兩個以上人物          → R3: dense ＋ book_anchor ＋ SQL 補充
-    ├─ 事件觸發詞            → R4: 同 R3 ＋ 事件附加槽
-    ├─ 地名                  → R6: 同 R3
+    ├─ 兩個以上人物候選      → R3: dense ＋ book_anchor ＋ SQL 補充
+    ├─ 事件觸發詞            → R4: 同 R3
+    ├─ 其餘名稱（含單人）    → R6: 同 R3
     └─ （無）                → fallback: dense ＋ book_anchor
     ▼
 （R3–R6、fallback）走圖與親屬卡，走到的段落併入候選池
+（僅 R3，可選）person_pair 補查同時提到多位指定人物的段落
     ▼
 去重 → BGE Reranker → 排序融合 → pins → top-k →（R3–R6、fallback）第 k 名讓給走圖段落
-    →（R4/R5）事件附加槽 → 年表／年歲／親屬卡 → 關鍵字留一格 → LLM 生成
+    →（R3/R4/R5）事件附加槽 → 年表／年歲／親屬卡 → 關鍵字留一格 → LLM 生成
 ```
 
 ## Tech Stack
@@ -348,7 +349,8 @@ Bible_RAG/
 | 變數 | 說明 | 預設值 |
 |------|------|--------|
 | `RAG_USE_GRAPH` | 事件附加槽、走圖、親屬卡與王朝、GEN 兩張卡的總開關（可逐請求以 `use_graph` 覆寫） | `true` |
-| `RAG_GRAPH_STRATEGIES` | JSON 陣列：`event_registry`、`graph_walk`、`kin_card`、`kin_read` 的任意子集，或 `[]` | 四個全開（`kin_read` 自 r15 起） |
+| `RAG_GRAPH_STRATEGIES` | JSON 陣列，可選 `event_registry`、`graph_walk`、`kin_card`、`kin_read`、[`person_pair`](evaluation/experiments/2026-12-18_r3/README.md)，或 `[]` | 前四項開啟，R3 人物共現需另行開啟 |
+| `RAG_R3_EVIDENCE` | R3 [逐節出處](evaluation/experiments/2026-12-18_r3/evidence_results.md)、[直系及代數計算](evaluation/experiments/2026-12-18_r3/kin_results.md)與[人物辨識及旁系推理](evaluation/experiments/2026-12-18_r3/family_results.md)。計算需啟用 `kin_card`，單次請求可用 `use_r3_evidence` 覆寫 | `false` |
 | `RAG_EVENT_REGISTRY_SLOTS` | 附加槽最多附加幾段 | `1` |
 | `RAG_RANK_FUSION_ENABLED`／`RAG_RANK_FUSION_ALPHA` | 排序融合 | `true`／`0.3` |
 

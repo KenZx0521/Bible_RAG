@@ -208,7 +208,7 @@ flowchart TD
     PIN --> TOPK["top-k（預設 5）"]
     TOPK --> BLK["R2／R5：章級 block（B-lite）<br/>觸發時整章排最前，其餘重排"]
     BLK --> SLOT["R3–R6、fallback：滿額時<br/>第 k 名讓給走圖段落（§7.1）"]
-    SLOT --> AUX["R4／R5：事件註冊表附加槽<br/>在 top-k 之後最多附加 1 段"]
+    SLOT --> AUX["R3／R4／R5：事件註冊表附加槽<br/>在 top-k 之後最多附加 1 段"]
     AUX --> KW["關鍵字留一格（§6.5.1）<br/>卡片做完後最後再接 1 段"]
     KW --> GEN["LLM 依 context 生成"]
 ```
@@ -223,6 +223,8 @@ flowchart TD
   - 由最長的先取，同長取最左，不與已取的重疊；
   - 每個命中帶回該詞的全部目標，比對器不在其中做選擇。
 - 人物與地點依不同目標計數，型別由 K4 決定，backend 沒有自己的型別規則。
+- [新版 K4 詞表](../evaluation/experiments/2026-12-18_r3/README.md) 優先採用既有型別。缺少型別時，從經文的親屬關係與直接發言判斷人物候選，排除常用作國族或地名的名稱。證據不足時保留空型別。R6 接收尚未分流的 kg0 名稱，包含單人、地名與未分類名稱。只有特殊稱謂時沿用原規則。
+- 以下說明對應新版程式和詞表。正式 r15 及論文基準用的 `route@c31c88e4681e` 把無型別名稱算作地名，事件附加槽只開給 R4、R5。
 - R1 build 用的是 legacy 凍結詞表，來源是舊 `entity_dicts.py` 等檔案的凍結結果。
 
 ### 6.2 路由與候選組合
@@ -235,12 +237,12 @@ flowchart TD
 | R5 | 有章引用且點名多卷 | 同下方 R5 |
 | R2 | 有「書＋章」、沒有節 | `sql_chapter`（設定 0.9，實際 1.0）＋ dense（0.6）；再依 §6.4 換成章級 block |
 | R5 | 點名多卷 | dense（0.65）＋只有章的引用時加 `sql_chapter`（設定 0.85，實際 1.0）＋ `book_anchor` ＋ `sql_supplement`（0.4）；再依 §6.4 換成章級 block |
-| R3 | 兩個以上人物 | dense（0.65，不拉平 dense 臂的先驗）＋ `book_anchor` ＋ `sql_supplement`（0.5） |
-| R4 | 事件觸發詞 | 同 R3，另外啟用事件附加槽 |
-| R6 | 地名 | 同 R3 |
+| R3 | 兩個以上不同的人物候選目標 | dense（0.65，不拉平 dense 臂的先驗）＋ `book_anchor` ＋ `sql_supplement`（0.5） |
+| R4 | 事件觸發詞 | 同 R3 |
+| R6 | 地名或其餘 kg0 名稱 | 同 R3 |
 | fallback | 以上皆無 | dense ＋ `book_anchor` |
 
-- 舊的 Neo4j 策略隨 R1 全部移除，包括 graph_person／event／place、cross_ref_expand、entity_path、entity_query。所以 R3、R4、R6 的候選組合相同，只有 R4 會觸發事件附加槽。
+- R3、R4、R6 共用第一輪候選檢索和權重。只有 R3 可再用 `person_pair` 補查人物共現段落（§7.1）。題目同時命中多人和事件時，優先走 R3，仍可附加事件錨點。
 - **dense**：BGE-M3 查詢向量搜尋 `passages__{build_id}`，取 top-20。命中 verse 記錄時改用它所屬的 passage，所以同一 passage 的 verse 與 passage 命中會去重成一個候選。內文由 PG 批次取回。
 - **策略標籤**：路由的 dense 臂標成 `hybrid_hybrid`（verse 命中 0.70、其他 0.65）；semantic_only 基線與 book_anchor 標成 `semantic`。兩者搜尋同一個 collection。`hybrid_hybrid` 只是沿用舊標籤，讓 E0a 能逐位比對，沒有 sparse。
 - **book_anchor**：問題點名書卷時，每卷各做一次限定該卷的 dense 搜尋。
@@ -286,7 +288,7 @@ flowchart TD
 
 觸發條件，全部成立才觸發：
 
-- 路由是 R4 或 R5；
+- 路由是 R3、R4 或 R5；
 - top-k 已滿；
 - `use_graph` 開啟，且 `graph_strategies` 含 `"event_registry"`（預設 `["event_registry", "graph_walk", "kin_card", "kin_read"]`；`kin_read` 見 §7.2，r15 起才有）；
 - 問題原文（遮掉書名後）含有註冊表的觸發詞：先比 `pdf_terms`，再比外部別名。
@@ -314,6 +316,12 @@ flowchart TD
 
 ### 6.6 生成與其他端點
 
+- **R3 逐節標示出處**預設關閉。單次請求設 `use_r3_evidence=true`，省略時沿用 `RAG_R3_EVIDENCE`。有檢索結果且走 R3 生成時，將經文行首的節號換成 `【書名 章:節】`，保留合併節，取消段號與段號誤作章號的事後修正。提示要求核對同名人物、依時間串聯經文並逐項引證。親屬題或附親屬卡時另提供稱謂方向、代數與中間人數對照。這些是給模型的提示，無法保證推論或引用正確。[開發集成對評測](../evaluation/experiments/2026-12-18_r3/evidence_results.md)記錄了效果及限制。
+- `retrieval_stats.r3_evidence_used` 表示本次是否採用 R3 逐節出處。`include_context=true` 且回傳來源時可檢查實際段落。此選項獨立於 `person_pair`。僅檢索、其他路由、王朝卡和創世記年歲卡維持原流程。
+- **R3 親屬代數計算**隨逐節出處模式啟用，需要開啟圖譜及 `kin_card`。關鍵字補查後、模型讀題前，`utils/kg/kin_calc.py` 對支援的完整問句查詢具名人物與有向親子路徑。直系稱謂、家譜中間人數、父親的伯叔各有不同證據要求。僅從圖譜的 `P` 角色無法推知性別。直系題可用 PostgreSQL 補讀圖譜邊指向的經節，保留原本檢索段落及順序。詳見[判定規則與實測](../evaluation/experiments/2026-12-18_r3/kin_results.md)。
+- **兄弟姊妹與旁系**由 `utils/kg/kin_descriptions.py` 核對完整問句和檢索段落，辨認具名人物、家譜中的兒子、受聘的少年或同行的孩子。`kin_family.py` 以人物 ID 和經節核對親子、手足及長幼。可由 PostgreSQL 補讀圖譜指定的證據及家譜章首。兩個孩子共用一段家系時，追蹤紀錄保留兩條親子邊，`hops` 取最長路徑。詳見[四個新增案例和限制](../evaluation/experiments/2026-12-18_r3/family_results.md)。
+- **家譜名單**可協助辨別同名人物。手足題若有多位候選，須由同節名單及圖譜鎖定唯一一對人物。四步堂親路徑須在同章核對兩人分屬不同父親，且兩位父親同列為一人的兒子。名單中下一位是誰、能否單憑次序推定長幼或單憑同列推定同母，則直接核對檢索經文，記為 `hops=0`。詳見[判定範圍與回歸測試](../evaluation/experiments/2026-12-18_r3/generalization/improvements.md)。
+- 成功時 `aux_card.seed_source` 為 `calculated`。單條證據由後端直接組成答案，追蹤記為 `injected="answer"`。多條證據由模型安排順序，記為 `injected="prompt"`，排序無效時保留原順序。後端保留每條陳述、出處和最終答案。未通過核對時沿用原本的卡片及生成流程。嘗試紀錄見 `retrieval_stats.kin_calculation` 與 `graph_trace` 的 `kin_calculation` 項目，僅計入實際走過的圖譜邊。
 - **生成**：top-k 段落排成 `[N] 書名 第N章 - 標題 (節)` 加經文；章級 block 是 `[N] 書名 第N章 (節)`，各段標題在內文裡。系統提示要求只依提供的段落作答、標出處、用繁體中文。無檢索結果時直接回覆找不到。
 - **R1 的詩篇篇題**：查詩篇首段（從第 1 節開始的段落）的經節時，`verse_direct` 的內文第一行是該篇篇題（`chapter_texts` 的 superscription），和首段段落本身的寫法一致；其他段落的經節不加。這只用於檢索 context，`/verse` 照舊不回篇題。
 - **生成後處理**：Ollama client 把字面印出的 `<0xNN>` byte token 串解回 UTF-8（gemma4 GGUF 的 byte token 型別是 NORMAL；vLLM 用 HF tokenizer 解碼，沒有這個問題）；`utils.citations` 把被寫成章號的段號改回該段的章（例如段 [3] 是約翰福音 14 章，「約翰福音 3:16」改成 14:16）。只有該書該章不在任何段落、卡片證據或問題中，且段 [N] 是同一卷、含那一節時才改。
@@ -363,10 +371,11 @@ Kay 2026-10-08 決定：**P5 取消**，KG 只到 L0 與 L1。舊的身分層與
 
 Kay 2026-11-02 定的架構是一條直線：PDF → 階層 chunking → 知識圖譜＋metadata＋向量庫 → 路由＋走圖＋semantic → 生成。只用 PDF，不用外部人物資料。現況：build `b20261103_615c1ceb`（多一層 `graph`，節點 42,504、邊 95,573，其中 Person 1,888、PARENT_OF 1,494），prod 與 staging 都是映像 r15（r12 加關鍵字留一格是 r13，見 §6.5.1；r13 再加問句引用解析、拿掉意圖 LLM 是 r14；r14 再加親屬題讀題是 r15，見 §7.2），Neo4j 5.26 存圖（`ragdata kg-project` 投影，只綁 loopback）。下面的量測都在 r12；r14、r15 的一般題答案層還沒量（清單見 §7.2 末）。
 
-查詢時在 R3–R6 與 fallback、排序之前跑兩件事；`use_graph=false`、`semantic_only`、R1、R2、不帶圖譜的 build 都送 0 條 Cypher。Neo4j 不可用時照常回答，`retrieval_stats` 記下 `skip_reason`。
+R3–R6 與 fallback 在排序之前執行已啟用的圖譜策略。`use_graph=false`、`semantic_only`、R1、R2、不帶圖譜的 build 都送 0 條 Cypher。Neo4j 不可用時照常回答，`retrieval_stats` 記下 `skip_reason`。
 
 - **走圖（`utils/retrieval/graph_walk.py`）**：種子是問題字面專名與 dense 前 10 段，兩輪 spreading activation，最多回 10 段進候選池。重排照常決定排序，但滿額時第 k 名讓給重排最看好、且和其餘段落不重疊的走圖段落（`with_slot`）。第二跳的段落和問題字面不像，只靠重排進不來；只換一格，所以 context 大小仍是 k。
 - **親屬卡（`utils/kg/kin_card.py`）**：親屬線索要緊接問題寫出的人名（「耶戶的曾孫」）才出卡。代名詞不算：問題用描述指人時，「他」不是題目寫出來的任何一個名字。卡片走生成端的 `aux_card`，和王朝卡、GEN 卡互斥。
+- **R3 人物共現（`utils/retrieval/person_pair.py`）** 預設關閉。啟用後取題目中前六個不同且指向單一 `nm:` 目標的人名，以一條唯讀查詢找出至少含其中兩人的段落。排除候選池已持有的段落，依涵蓋人名數、同節共現次數、段落 ID 排序，最多補五段。依 0.65 權重參加重排，沒有保留名額。只讓排名最高的共現段落優先競爭，其餘移到隊尾供結果不足時補位。詳見[對照結果和限制](../evaluation/experiments/2026-12-18_r3/README.md)。
 
 **模型不在 event loop 上跑**（`utils/model_thread.py`）：嵌入和重排在單一專用執行緒。放在 event loop 上時，併發 3 題就有 72% 的走圖逾時（`QUERY_S` 0.8 s 被別題的模型計算耗盡，Neo4j 本身只要約 8 ms）。任何圖譜臂的數字都先看 `graph_usage` 的實際走圖題數，主架構跳過超過 5% 會紅字警告。
 

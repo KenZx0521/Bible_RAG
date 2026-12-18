@@ -1,0 +1,470 @@
+{
+  "C": {
+    "A": 0,
+    "B": 0,
+    "C": 0,
+    "D": 0
+  },
+  "Ca": {
+    "AB": [
+      3,
+      0
+    ],
+    "BC": [
+      0,
+      0
+    ],
+    "DB": [
+      0,
+      0
+    ],
+    "arms": {
+      "A": {
+        "calc": 0,
+        "calc_wrong": 0,
+        "citation": 1,
+        "evidence": 0,
+        "not_verified": 0,
+        "overclaim": 1,
+        "right": 0
+      },
+      "B": {
+        "calc": 0,
+        "calc_wrong": 0,
+        "citation": 0,
+        "evidence": 4,
+        "not_verified": 4,
+        "overclaim": 0,
+        "right": 3
+      },
+      "C": {
+        "calc": 0,
+        "calc_wrong": 0,
+        "citation": 0,
+        "evidence": 4,
+        "not_verified": 4,
+        "overclaim": 0,
+        "right": 3
+      },
+      "D": {
+        "calc": 0,
+        "calc_wrong": 0,
+        "citation": 0,
+        "evidence": 4,
+        "not_verified": 0,
+        "overclaim": 0,
+        "right": 3
+      }
+    },
+    "changed": 0,
+    "n": 4,
+    "routes": {
+      "R3": 4
+    }
+  },
+  "Cb": {
+    "AB": [
+      0,
+      0
+    ],
+    "BC": [
+      0,
+      0
+    ],
+    "DB": [
+      0,
+      0
+    ],
+    "arms": {
+      "A": {
+        "calc": 0,
+        "calc_wrong": 0,
+        "citation": 0,
+        "evidence": 0,
+        "not_verified": 0,
+        "overclaim": 0,
+        "right": 0
+      },
+      "B": {
+        "calc": 0,
+        "calc_wrong": 0,
+        "citation": 0,
+        "evidence": 4,
+        "not_verified": 0,
+        "overclaim": 0,
+        "right": 0
+      },
+      "C": {
+        "calc": 0,
+        "calc_wrong": 0,
+        "citation": 0,
+        "evidence": 4,
+        "not_verified": 0,
+        "overclaim": 0,
+        "right": 0
+      },
+      "D": {
+        "calc": 0,
+        "calc_wrong": 0,
+        "citation": 0,
+        "evidence": 4,
+        "not_verified": 0,
+        "overclaim": 0,
+        "right": 0
+      }
+    },
+    "changed": 0,
+    "n": 4,
+    "routes": {
+      "R3": 4
+    }
+  },
+  "S": {
+    "A": 14,
+    "B": 15,
+    "C": 15,
+    "D": 15
+  },
+  "a": {
+    "AB": [
+      1,
+      0
+    ],
+    "BC": [
+      0,
+      0
+    ],
+    "DB": [
+      0,
+      0
+    ],
+    "arms": {
+      "A": {
+        "calc": 0,
+        "calc_wrong": 0,
+        "citation": 0,
+        "evidence": 0,
+        "not_verified": 0,
+        "overclaim": 1,
+        "right": 14
+      },
+      "B": {
+        "calc": 12,
+        "calc_wrong": 0,
+        "citation": 0,
+        "evidence": 15,
+        "not_verified": 3,
+        "overclaim": 0,
+        "right": 15
+      },
+      "C": {
+        "calc": 12,
+        "calc_wrong": 0,
+        "citation": 0,
+        "evidence": 15,
+        "not_verified": 3,
+        "overclaim": 0,
+        "right": 15
+      },
+      "D": {
+        "calc": 0,
+        "calc_wrong": 0,
+        "citation": 0,
+        "evidence": 15,
+        "not_verified": 0,
+        "overclaim": 0,
+        "right": 15
+      }
+    },
+    "changed": 0,
+    "n": 15,
+    "routes": {
+      "R3": 15
+    }
+  },
+  "all": {
+    "AB": [
+      5,
+      1
+    ],
+    "BC": [
+      0,
+      0
+    ],
+    "DB": [
+      0,
+      0
+    ],
+    "arms": {
+      "A": {
+        "calc": 0,
+        "calc_wrong": 0,
+        "citation": 2,
+        "evidence": 0,
+        "not_verified": 0,
+        "overclaim": 3,
+        "right": 58
+      },
+      "B": {
+        "calc": 12,
+        "calc_wrong": 0,
+        "citation": 2,
+        "evidence": 68,
+        "not_verified": 7,
+        "overclaim": 3,
+        "right": 62
+      },
+      "C": {
+        "calc": 12,
+        "calc_wrong": 0,
+        "citation": 2,
+        "evidence": 68,
+        "not_verified": 7,
+        "overclaim": 2,
+        "right": 62
+      },
+      "D": {
+        "calc": 0,
+        "calc_wrong": 0,
+        "citation": 2,
+        "evidence": 68,
+        "not_verified": 0,
+        "overclaim": 3,
+        "right": 62
+      }
+    },
+    "changed": 2,
+    "n": 68,
+    "routes": {
+      "R3": 68
+    }
+  },
+  "b": {
+    "AB": [
+      1,
+      0
+    ],
+    "BC": [
+      0,
+      0
+    ],
+    "DB": [
+      0,
+      0
+    ],
+    "arms": {
+      "A": {
+        "calc": 0,
+        "calc_wrong": 0,
+        "citation": 0,
+        "evidence": 0,
+        "not_verified": 0,
+        "overclaim": 1,
+        "right": 14
+      },
+      "B": {
+        "calc": 0,
+        "calc_wrong": 0,
+        "citation": 0,
+        "evidence": 15,
+        "not_verified": 0,
+        "overclaim": 0,
+        "right": 15
+      },
+      "C": {
+        "calc": 0,
+        "calc_wrong": 0,
+        "citation": 0,
+        "evidence": 15,
+        "not_verified": 0,
+        "overclaim": 0,
+        "right": 15
+      },
+      "D": {
+        "calc": 0,
+        "calc_wrong": 0,
+        "citation": 0,
+        "evidence": 15,
+        "not_verified": 0,
+        "overclaim": 0,
+        "right": 15
+      }
+    },
+    "changed": 0,
+    "n": 15,
+    "routes": {
+      "R3": 15
+    }
+  },
+  "c": {
+    "AB": [
+      0,
+      0
+    ],
+    "BC": [
+      0,
+      0
+    ],
+    "DB": [
+      0,
+      0
+    ],
+    "arms": {
+      "A": {
+        "calc": 0,
+        "calc_wrong": 0,
+        "citation": 0,
+        "evidence": 0,
+        "not_verified": 0,
+        "overclaim": 0,
+        "right": 15
+      },
+      "B": {
+        "calc": 0,
+        "calc_wrong": 0,
+        "citation": 1,
+        "evidence": 15,
+        "not_verified": 0,
+        "overclaim": 0,
+        "right": 15
+      },
+      "C": {
+        "calc": 0,
+        "calc_wrong": 0,
+        "citation": 1,
+        "evidence": 15,
+        "not_verified": 0,
+        "overclaim": 0,
+        "right": 15
+      },
+      "D": {
+        "calc": 0,
+        "calc_wrong": 0,
+        "citation": 1,
+        "evidence": 15,
+        "not_verified": 0,
+        "overclaim": 0,
+        "right": 15
+      }
+    },
+    "changed": 0,
+    "n": 15,
+    "routes": {
+      "R3": 15
+    }
+  },
+  "d": {
+    "AB": [
+      0,
+      1
+    ],
+    "BC": [
+      0,
+      0
+    ],
+    "DB": [
+      0,
+      0
+    ],
+    "arms": {
+      "A": {
+        "calc": 0,
+        "calc_wrong": 0,
+        "citation": 1,
+        "evidence": 0,
+        "not_verified": 0,
+        "overclaim": 0,
+        "right": 15
+      },
+      "B": {
+        "calc": 0,
+        "calc_wrong": 0,
+        "citation": 1,
+        "evidence": 15,
+        "not_verified": 0,
+        "overclaim": 3,
+        "right": 14
+      },
+      "C": {
+        "calc": 0,
+        "calc_wrong": 0,
+        "citation": 1,
+        "evidence": 15,
+        "not_verified": 0,
+        "overclaim": 2,
+        "right": 14
+      },
+      "D": {
+        "calc": 0,
+        "calc_wrong": 0,
+        "citation": 1,
+        "evidence": 15,
+        "not_verified": 0,
+        "overclaim": 3,
+        "right": 14
+      }
+    },
+    "changed": 2,
+    "n": 15,
+    "routes": {
+      "R3": 15
+    }
+  },
+  "positive": {
+    "AB": [
+      5,
+      0
+    ],
+    "BC": [
+      0,
+      0
+    ],
+    "DB": [
+      0,
+      0
+    ],
+    "arms": {
+      "A": {
+        "calc": 0,
+        "calc_wrong": 0,
+        "citation": 1,
+        "evidence": 0,
+        "not_verified": 0,
+        "overclaim": 3,
+        "right": 43
+      },
+      "B": {
+        "calc": 12,
+        "calc_wrong": 0,
+        "citation": 1,
+        "evidence": 53,
+        "not_verified": 7,
+        "overclaim": 0,
+        "right": 48
+      },
+      "C": {
+        "calc": 12,
+        "calc_wrong": 0,
+        "citation": 1,
+        "evidence": 53,
+        "not_verified": 7,
+        "overclaim": 0,
+        "right": 48
+      },
+      "D": {
+        "calc": 0,
+        "calc_wrong": 0,
+        "citation": 1,
+        "evidence": 53,
+        "not_verified": 0,
+        "overclaim": 0,
+        "right": 48
+      }
+    },
+    "changed": 0,
+    "n": 53,
+    "routes": {
+      "R3": 53
+    }
+  }
+}

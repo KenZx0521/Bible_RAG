@@ -43,8 +43,10 @@ class QuerySignals:
     has_multi_book: bool = False             # R5: several book names
     has_multi_person: bool = False           # R3: two or more persons
     has_event_keyword: bool = False          # R4: event keyword
-    has_place: bool = False                  # R6: place name
+    has_place: bool = False
+    has_name: bool = False                   # R6: a kg0 name, including an untyped one
     detected_persons: tuple[str, ...] = ()   # target labels, one per distinct target
+    person_name_ids: tuple[str, ...] = ()    # unambiguous Person hits backed by graph Name nodes
     detected_places: tuple[str, ...] = ()
     detected_events: tuple[str, ...] = ()    # ev ids
     detected_book_names: tuple[str, ...] = ()
@@ -64,6 +66,12 @@ def _typed(hits: Iterable[Hit], route_type: str) -> tuple[str, ...]:
 
 def _events(hits: Iterable[Hit]) -> tuple[str, ...]:
     return tuple(dict.fromkeys(t.ref for hit in hits if hit.kind == "event" for t in hit.targets))
+
+
+def _person_name_ids(hits: Iterable[Hit]) -> tuple[str, ...]:
+    """A single ambiguous spelling must never supply both ends of a pair."""
+    return tuple(dict.fromkeys(t.ref for hit in hits if len(hit.targets) == 1 for t in hit.targets
+                               if "Person" in t.route_types and t.ref.startswith("nm:")))
 
 
 def _starts_word(query: str, start: int) -> bool:
@@ -106,19 +114,23 @@ def detect_signals(query: str, verse_refs: list[VerseRef], lexicon: RoutingLexic
     books = _books_of(query, verse_refs, lexicon, book_ids)
     hits = lexicon.match(query)
     persons, places = _typed(hits, "Person"), _typed(hits, "Place")
+    # Keep the SQL supplement for a single name even when K4 identifies it as
+    # a person. A title on its own (dr.span.*, including its aliases) never did.
+    has_name = any(t.ref.startswith("nm:") for hit in hits for t in hit.targets)
     events = _events(hits)
     signals = QuerySignals(
         has_book_chapter_verse=has_verse, has_book_chapter=bool(verse_refs) and not has_verse,
         has_multi_book=len(books) >= 2, has_multi_person=len(persons) >= 2,
-        has_event_keyword=bool(events), has_place=bool(places),
+        has_event_keyword=bool(events), has_place=bool(places), has_name=has_name,
         detected_persons=persons, detected_places=places, detected_events=events,
+        person_name_ids=_person_name_ids(hits) if len(persons) >= 2 else (),
         detected_book_names=books, detected_book_ids=tuple(book_ids[b] for b in books))
     route = select_route(signals)
     logger.info("Signal detector: route=%s, signals=[verse=%s, chapter=%s, multi_book=%s, "
-                "multi_person=%s, event=%s, place=%s], persons=%s, places=%s, events=%s",
+                "multi_person=%s, event=%s, place=%s, name=%s], persons=%s, places=%s, events=%s",
                 route, signals.has_book_chapter_verse, signals.has_book_chapter,
                 signals.has_multi_book, signals.has_multi_person, signals.has_event_keyword,
-                signals.has_place, persons, places, events)
+                signals.has_place, signals.has_name, persons, places, events)
     return replace(signals, route=route)
 
 
@@ -140,6 +152,6 @@ def select_route(signals: QuerySignals) -> str:
         return "R3"
     if signals.has_event_keyword:
         return "R4"
-    if signals.has_place:
+    if signals.has_place or signals.has_name:
         return "R6"
     return "fallback"

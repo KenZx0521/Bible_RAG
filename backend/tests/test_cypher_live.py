@@ -69,6 +69,25 @@ def _live(coroutine_of):
     return asyncio.run(go())
 
 
+def test_person_pair_ranks_shared_verses_and_skips_held_passages(small):
+    names = sorted(n for n, (label, _, _) in small.names.items() if label in {"大衛", "掃羅"})
+    assert len(names) == 2
+    edges = _rows("kg_edges.jsonl")
+    mentions = defaultdict(set)
+    for r in edges:
+        if r["type"] == "MENTIONS" and r["src_kind"] == "Verse":
+            mentions[r["src"]].add(r["dst"])
+    shared = defaultdict(int)
+    for r in edges:
+        if r["type"] == "HAS_VERSE" and set(names) <= mentions[r["dst"]]:
+            shared[r["src"]] += 1
+    both = [p for p, held in small.mentions.items() if set(names) <= set(held)]
+    ordered = sorted(both, key=lambda p: (-shared[p], p))
+    assert len(ordered) > 5 and shared[ordered[0]] > 0
+    rows = _live(lambda: neo4j_db.Reads(BUILD)("person_pair", names=names, held=ordered[:1], limit=5))
+    assert rows == [dict(passage=p, names=names, shared_verses=shared[p]) for p in ordered[1:6]]
+
+
 @pytest.mark.parametrize("seeds, names", [
     ((("ps:exo.18.1", 1.0), ("ps:exo.3.1", 0.5), ("ps:gen.1.1", 1 / 3)), ("nm:3d123178122e",)),
     ((("ps:mat.1.1", 1.0), ("ps:luk.3.23", 0.5), ("ps:rut.4.13", 1 / 3)), ("nm:5c77d0047b58", "nm:45dbc0e74282")),

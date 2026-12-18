@@ -5,16 +5,16 @@ Routes (utils.retrieval.routes):
     R1: Exact verse reference (book+chapter+verse) → SQL direct lookup, the owning
         passages, dense to fill k
     R2: Chapter + dense (book+chapter, no verse) → chapter passages + dense
-    R3: ≥2 persons → dense + book anchors + SQL supplement
+    R3: ≥2 persons → dense + book anchors + SQL supplement + optional person_pair
     R4: Event keyword → dense + book anchors + SQL supplement
     R5: Cross-reference (≥2 books) → dense + chapter passages + book anchors + SQL
-    R6: Place name → dense + book anchors + SQL supplement
+    R6: Remaining names → dense + book anchors + SQL supplement
     Fallback: dense + book anchors
 
 Then rerank (bge-reranker-v2-m3), rank fusion, the chapter and book-anchor pins,
 on R2/R5 the chapter blocks (utils.retrieval.chapter_blocks: a named chapter, or
 each chapter of a range of at most 3, served whole ahead of the ranked rest when
-the range or the top-k's gaps call for it), and on R4/R5 the event registry
+the range or the top-k's gaps call for it), and on R3/R4/R5 the event registry
 auxiliary lane, which appends one curated anchor AFTER the finished top-k when
 use_graph is on and "event_registry" is among the graph strategies (the default).
 A verse lookup (R1 that found its verses) keeps the verse records and their
@@ -36,7 +36,7 @@ from serving import context
 from utils import model_thread
 from utils import reranker as reranker_mod
 from utils.retrieval import candidates as cands
-from utils.retrieval import chapter_blocks, event_registry, graph_stage, graph_walk, routes, verse_retriever
+from utils.retrieval import chapter_blocks, event_registry, graph_stage, graph_walk, person_pair, routes, verse_retriever
 from utils.retrieval.dense import SEMANTIC_ARM, retrieve_dense
 from utils.retrieval.pins import (cap_book_anchor_entries, chapter_targets, fuse_and_rank,
                                   pin_book_anchor_candidates, pin_chapters)
@@ -45,10 +45,12 @@ from utils.verse_parser import VerseRef
 
 logger = logging.getLogger(__name__)
 
-AUXILIARY_STRATEGIES = frozenset({"event_registry", graph_stage.WALK, graph_stage.KIN, graph_stage.KIN_READ})
+AUXILIARY_STRATEGIES = frozenset({"event_registry", graph_stage.WALK, graph_stage.KIN, graph_stage.KIN_READ,
+                                  graph_stage.PAIR})
 # R1's verse records and the passages they belong to: ahead of every ranked candidate
 _VERSE_LEAD = (verse_retriever.SOURCE, verse_retriever.OWNER)
-_EVENT_REGISTRY_ROUTES = ("R4", "R5")
+# R3 wins over R4 when the question names several people and an event.
+_EVENT_REGISTRY_ROUTES = ("R3", "R4", "R5")
 _CHAPTER_BLOCK_ROUTES = ("R2", "R5")
 
 
@@ -101,12 +103,13 @@ async def _semantic_only(query: str) -> Gathered:
     return Gathered("semantic_only", None, cands.dedup(raw), ["semantic"], errors)
 
 
-async def _graph_side(query: str, route: str, pool: list[dict],
+async def _graph_side(query: str, signals: QuerySignals, pool: list[dict],
                       strategies: list[str], errors: dict[str, str], use_graph: bool,
                       allowed: frozenset[str], active: context.Active) -> graph_stage.GraphSide:
-    if not use_graph or active.kg is None or route not in graph_stage.ROUTES:
+    if not use_graph or active.kg is None or signals.route not in graph_stage.ROUTES:
         return graph_stage.GraphSide()
-    return await graph_stage.run(query, pool, strategies, errors, allowed, active)
+    names = signals.person_name_ids if signals.route == "R3" else ()
+    return await graph_stage.run(query, pool, strategies, errors, allowed, active, names)
 
 
 async def _gather(query: str, verse_refs: list[VerseRef], active: context.Active, use_graph: bool,
@@ -115,7 +118,7 @@ async def _gather(query: str, verse_refs: list[VerseRef], active: context.Active
                              book_ids=active.book_ids)
     handler = routes.ROUTES.get(signals.route, routes.route_fallback)
     pool, strategies, errors = await handler(routes.RouteInput(query, verse_refs, signals))
-    graph = await _graph_side(query, signals.route, pool, strategies, errors, use_graph, allowed, active)
+    graph = await _graph_side(query, signals, pool, strategies, errors, use_graph, allowed, active)
     return Gathered(signals.route, signals, pool, strategies, errors, graph)
 
 
@@ -166,6 +169,9 @@ async def _rank(query: str, g: Gathered, k: int, fusion: Fusion) -> list[dict]:
         return []
     if g.verse_lookup:
         return await _rank_verse_lookup(query, g, k, fusion)
+    if g.graph.pair and len(g.graph.pair.matches) > 1:
+        ranked = await _ranked(query, g.candidates, g, len(g.candidates), fusion)
+        return person_pair.diversify(ranked)[:k]
     return await _ranked(query, g.candidates, g, k, fusion)
 
 
@@ -267,6 +273,7 @@ def _stats(g: Gathered, total: int, reranked: int, use_graph: bool,
         "fusion_alpha": fusion.alpha if fusion.active else None,
         "event_registry_events": events,
         "graph_walk": g.graph.walk.to_stats() if g.graph.walk else None,
+        "person_pair": g.graph.pair.to_stats() if g.graph.pair else None,
         "kin_card": g.graph.kin.to_stats() if g.graph.kin else None,
     }
 
@@ -276,7 +283,7 @@ async def retrieve_and_rerank(
     semantic_only: bool = False, fusion_alpha: float | None = None,
     graph_strategies: list[str] | None = None,
 ) -> tuple[list[dict], dict]:
-    """Route, rerank, pin, (R2/R5) serve chapter blocks and (R4/R5) append event anchors;
+    """Route, rerank, pin, (R2/R5) serve chapter blocks and (R3/R4/R5) append event anchors;
     returns (results, stats).
 
     use_graph / graph_strategies / fusion_alpha override the settings for one

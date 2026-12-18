@@ -13,9 +13,9 @@ from pathlib import Path
 # whose passages join the candidate pool before ranking; kin_card (utils.kg.kin_card), a kinship
 # card for the prompt; and kin_read (utils.kg.kin_read), which asks the generator's model whom a
 # kinship question is about when it describes its people instead of naming them, and has the card
-# conclude what its path makes two people to each other. The last three read the build's graph in
-# Neo4j, so they do nothing on a build without one.
-GraphStrategyName = Literal["event_registry", "graph_walk", "kin_card", "kin_read"]
+# conclude what its path makes two people to each other. The optional person_pair strategy looks
+# for passages mentioning multiple people on R3. Only event_registry runs on builds without Neo4j data.
+GraphStrategyName = Literal["event_registry", "graph_walk", "kin_card", "kin_read", "person_pair"]
 
 
 class Settings(BaseSettings):
@@ -101,9 +101,11 @@ class Settings(BaseSettings):
     # Graph toggle: the event_registry lane, the graph walk and the three cards; overridable per
     # request via `use_graph`.
     rag_use_graph: bool = True
+    # Answer from verse-labelled sources on R3 only. Independent of person_pair retrieval.
+    rag_r3_evidence: bool = False
 
-    # Graph strategies in effect when use_graph is on: any of the four names, [] for none.
-    # Env value is a JSON array.
+    # A JSON array of allowed strategies when use_graph is on. [] disables all of them.
+    # R3 person_pair is opt-in during evaluation.
     rag_graph_strategies: list[GraphStrategyName] = ["event_registry", "graph_walk", "kin_card", "kin_read"]
 
     # Graph walk (utils.retrieval.graph_walk). Its seeds: this many of the dense arm's passages.

@@ -14,9 +14,11 @@ from fastapi.testclient import TestClient
 import gen_fakes as F
 import graph_fakes as G
 import main
+from ragcommon import routing
+from ragcommon.tests.lexicon_doc import document, name
 from config import settings
 from database import neo4j_db, postgres
-from router_fakes import LEXICON, cand, fake_dense, no_supplement
+from router_fakes import BOOK_TERMS, LEXICON, cand, fake_dense, no_supplement, passage
 from routers import query
 from serving import context
 from test_regnal_card import _layer_doc
@@ -335,7 +337,8 @@ def test_a_graph_that_is_not_ready_is_not_walked(served, monkeypatch, state, rea
 @pytest.fixture
 def http(served, monkeypatch):
     """``seen["reading"]``: what the model answers the reading step (a dict, or an exception to raise)."""
-    seen = {"chats": [], "reads": [], "reading": {"kind": "none", "relative_word": "", "people": []}}
+    seen = {"chats": [], "reads": [], "reading": {"kind": "none", "relative_word": "", "people": []},
+            "ordering": {"order": [1, 1], "answer": "答案：基士"}}
 
     def intent(question):
         return {"type": "person", "verse_refs": [], "rejected_refs": []}
@@ -346,6 +349,11 @@ def http(served, monkeypatch):
             return "答案：基士"
 
         async def chat_json(self, messages, schema, max_tokens, thinking, timeout):
+            if "order" in schema["properties"]:
+                seen["chats"].append(messages)
+                if isinstance(seen["ordering"], Exception):
+                    raise seen["ordering"]
+                return json.dumps(seen["ordering"])
             seen["reads"].append(messages)
             if isinstance(seen["reading"], Exception):
                 raise seen["reading"]
@@ -360,6 +368,283 @@ def http(served, monkeypatch):
 
 def _ask(client, question=KIN_QUESTION, **payload):
     return client.post("/api/v1/query", json={"question": question, "include_context": True, **payload})
+
+
+MATERNAL = "從母親那一邊算，彼土利是雅各的兒子約瑟的甚麼人？"
+
+
+def _family(monkeypatch, people, graph, verses):
+    lex = routing.parse_lexicon(document(
+        names=[name(n, f"nm:5a{i:010d}", "Person") for i, n in enumerate(people)],
+        books=BOOK_TERMS))
+    G.serve(lex)
+    _forced(monkeypatch, "R3", [passage(unit, content=content) for unit, content in verses.items()])
+    return G.use(monkeypatch, G.FakeGraph({"walk_round": [{"hits": [], "names": [], "parallel": []}], **graph}))
+
+
+def _maternal(monkeypatch):
+    names = ["約瑟", "拉結", "拉班", "彼土利", "雅各"]
+    path = {"nodes": [[f"e{i:06d}", n] for i, n in enumerate(names[:4], 1)], "hops": 3,
+            "edges": [["e000002", "PARENT_OF", "e000001", "P", ["gen.35.24"]],
+                      ["e000003", "PARENT_OF", "e000002", "P", ["gen.29.10"]],
+                      ["e000004", "PARENT_OF", "e000003", "P", ["gen.28.5"]]]}
+    child = dict(PERSON, surface="約瑟", label="約瑟", units=["gen.35.24"],
+                 parents=[["e000005", "雅各", "P", ["gen.46.19"]], ["e000002", "拉結", "P", ["gen.35.24"]]])
+    ancestor = dict(PERSON, id="e000004", surface="彼土利", label="彼土利", units=["gen.28.5"])
+    return _family(monkeypatch, names, {"kin_persons": [child, ancestor], "kin_up": [path]}, {
+        "gen.35.24": "**24** 拉結所生的是約瑟、便雅憫。",
+        "gen.29.10": "**10** 雅各看見母舅拉班的女兒拉結和母舅拉班的羊群。",
+        "gen.28.2": "**2** 到你外祖彼土利家裏，在你母舅拉班的女兒中娶一女為妻。\n\n"
+                    "**5** 到亞蘭人彼土利的兒子拉班那裏。拉班是雅各、以掃的母舅。",
+        "gen.46.19": "**19** 雅各之妻拉結的兒子是約瑟和便雅憫。",
+    })
+
+
+def test_r3_uses_verified_maternal_chain_even_if_model_gives_the_wrong_term(http, monkeypatch):
+    client, seen = http
+    _maternal(monkeypatch)
+    body = _ask(client, MATERNAL, use_r3_evidence=True).json()
+    assert body["answer"].endswith("彼土利是約瑟的外曾祖父。")
+    assert "基士" not in body["answer"] and "拉結" in body["answer"] and "拉班" in body["answer"]
+    assert "創世記 29:10" in body["answer"] and "創世記 28:5" in body["answer"]
+    assert body["aux_card"]["seed_source"] == "calculated"
+    assert body["aux_card"]["text"] in seen["chats"][0][1]["content"]
+    assert "外曾祖父" in body["aux_card"]["text"]
+    assert not seen["reads"]
+    op = next(op for op in body["graph_trace"] if op["op"] == "kin_calculation")
+    assert op["hops"] == 3 and op["injected"] == "prompt"
+
+
+def test_r3_two_children_with_the_same_fathers_name_need_one_supported_line(http, monkeypatch):
+    client, _ = http
+    graph = _maternal(monkeypatch)
+    other = dict(graph.answers["kin_persons"][0], id="e000010", units=["mat.1.16"],
+                 parents=[["e000009", "雅各", "P", ["mat.1.16"]]])
+    graph.answers["kin_persons"].append(other)
+    paths = graph.answers["kin_up"]
+    graph.answers["kin_up"] = lambda p: paths if p["x"] == "e000001" else []
+    body = _ask(client, MATERNAL, use_r3_evidence=True).json()
+    assert body["answer"].endswith("彼土利是約瑟的外曾祖父。")
+    assert "馬太福音" not in body["answer"]
+
+
+def test_r3_records_the_exact_verse_used_for_each_verified_edge(http, monkeypatch):
+    client, _ = http
+    graph = _maternal(monkeypatch)
+    # The household verse identifies the child but is not the witness for
+    # the mother edge selected from the retrieved passages.
+    graph.answers["kin_up"][0]["edges"][0][-1] = ["gen.46.19", "gen.35.24"]
+    _forced(monkeypatch, "R3", [passage("gen.35.24", content="**24** 拉結所生的是約瑟。"),
+                                 passage("gen.28.2", content="**2** 你外祖彼土利家裏，你母舅拉班。\n\n"
+                                         "**5** 彼土利的兒子拉班。")])
+    requests = []
+
+    async def lookup(slots):
+        from database.content import VersePiece
+        requests.append(slots)
+        return [VersePiece("gen.46.19", "19", 19, 19, "ok", "雅各之妻拉結的兒子是約瑟和便雅憫。"),
+                VersePiece("gen.29.10", "10", 10, 10, "ok", "拉班的女兒拉結。")]
+
+    monkeypatch.setattr(postgres, "verse_slots", lookup)
+    body = _ask(client, MATERNAL, use_r3_evidence=True).json()
+    assert len(requests) == 1 and set(requests[0]) == {"gen.46.19", "gen.29.10"}
+    calc = body["retrieval_stats"]["kin_calculation"]
+    assert [e[3] for e in calc["edges"]] == ["gen.35.24", "gen.29.10", "gen.28.5"]
+    assert "gen.46.19" in body["aux_card"]["evidence"]
+    assert body["answer"].endswith("彼土利是約瑟的外曾祖父。")
+
+
+def test_r3_model_orders_facts_but_cannot_edit_the_citations_or_conclusion(http, monkeypatch):
+    client, seen = http
+    _maternal(monkeypatch)
+    seen["ordering"] = {"order": [1, 5, 4, 3, 2]}
+    body = _ask(client, MATERNAL, use_r3_evidence=True).json()
+    *facts, conclusion = body["aux_card"]["text"].splitlines()
+    assert body["answer"].splitlines() == [facts[0], facts[4], facts[3], facts[2], facts[1], "", conclusion]
+    for failure in (TimeoutError(), NotImplementedError(), {"order": [True, 5, 4, 3, 2]},
+                    {"order": [2, 5, 4, 3, 2]}, {"order": [0, 3, 4, 5, 6]}):
+        seen["ordering"] = failure
+        body = _ask(client, MATERNAL, use_r3_evidence=True).json()
+        assert body["answer"].splitlines() == [*facts, "", conclusion]
+
+
+BETWEEN = "亞倫妻子的兄弟和大衛王有血緣關係嗎？如果有，從他往下到大衛，中間依序隔了哪幾代人？"
+
+
+def _genealogy(monkeypatch):
+    names = ["拿順", "撒門", "波阿斯", "俄備得", "耶西", "大衛"]
+    nodes = [[f"e{i:06d}", n] for i, n in enumerate(names, 1)]
+    units = ["mat.1.4", "mat.1.5", "mat.1.5", "mat.1.5", "mat.1.6"]
+    edges = [[a[0], "PARENT_OF", b[0], "P", [unit]] for a, b, unit in zip(nodes, nodes[1:], units)]
+    people = [dict(PERSON, id="e000001", surface="拿順", label="拿順", units=["mat.1.4"],
+                   parents=[["e000012", "亞米拿達", "P", ["mat.1.4"]]]),
+              dict(PERSON, id="e000006", surface="大衛", label="大衛", units=["mat.1.6"])]
+    return _family(monkeypatch, [*names, "亞倫", "以利沙巴", "亞米拿達"], {
+        "kin_persons": people, "kin_path": [{"nodes": nodes, "edges": edges, "hops": 5}]}, {
+        "exo.6.23": "**23** 亞倫娶了亞米拿達的女兒，拿順的妹妹，以利沙巴為妻。",
+        "mat.1.4": "**4** 亞米拿達生拿順；拿順生撒門；\n\n"
+                   "**5** 撒門從喇合氏生波阿斯；波阿斯從路得氏生俄備得；俄備得生耶西；\n\n**6** 耶西生大衛王。",
+    })
+
+
+def test_r3_counts_only_people_between_the_two_ends_of_a_genealogy(http, monkeypatch):
+    client, _ = http
+    _genealogy(monkeypatch)
+    for question in (BETWEEN, "從拿順往下到大衛，中間有哪幾代人？"):
+        body = _ask(client, question, use_r3_evidence=True).json()
+        assert "中間共 4 人，依序是撒門、波阿斯、俄備得、耶西。" in body["answer"]
+        assert "拿順" in body["answer"] and "大衛" in body["answer"]
+        assert ("出埃及記 6:23" in body["answer"]) == (question == BETWEEN)
+        assert "馬太福音 1:5" in body["answer"]
+        assert body["retrieval_stats"]["kin_calculation"]["hops"] == 5
+
+
+@pytest.mark.parametrize("word, term", [("叔叔", "叔祖父"), ("伯父", "伯祖父")])
+def test_r3_uses_the_named_office_and_fathers_relative_without_joining_a_namesake(http, monkeypatch, word, term):
+    client, _ = http
+    child = dict(PERSON, surface="以特念", label="以特念", units=["1ch.3.3"],
+                 parents=[["e000002", "大衛", "P", ["2sa.3.5"]]])
+    path = {"nodes": [["e000001", "以特念"], ["e000002", "大衛"]], "hops": 1,
+            "edges": [["e000002", "PARENT_OF", "e000001", "P", ["2sa.3.5", "1ch.3.3"]]]}
+    _family(monkeypatch, ["大衛", "以特念", "約拿單", "掃羅"], {"kin_persons": [child], "kin_up": [path]}, {
+        "1ch.27.32": f"**32** 大衛的{word}約拿單作謀士；這人有智慧，又作書記。",
+        "1sa.18.1": "**1** 掃羅的兒子約拿單。",
+        "1ch.3.3": "**3** 六子以特念是大衛的妻以格拉生的。",
+    })
+    q = "在大衛朝中作謀士、又作書記的那位約拿單，論親屬關係是以特念的甚麼人？"
+    body = _ask(client, q, use_r3_evidence=True).json()
+    assert body["answer"].endswith(f"約拿單是以特念的{term}。")
+    assert "掃羅" not in body["answer"]
+    assert set(body["aux_card"]["evidence"]) == {"1ch.27.32", "1ch.3.3"}
+    # Only the parent edge came from the graph.
+    assert body["retrieval_stats"]["kin_calculation"]["hops"] == 1
+    wrong = _ask(client, q.replace("書記", "祭司"), use_r3_evidence=True).json()
+    assert wrong["answer"] == "答案：基士"
+
+
+@pytest.mark.parametrize("change", ["branch", "ambiguous", "conflict", "missing_parent", "wrong_child",
+                                    "extra_question", "unproved_sex", "timeout"])
+def test_r3_withholds_a_claim_if_the_proof_is_incomplete(http, monkeypatch, change):
+    client, seen = http
+    graph = _maternal(monkeypatch)
+    path = graph.answers["kin_up"][0]
+    question = MATERNAL
+    if change == "branch":
+        question = question.replace("母親", "父親")
+    elif change == "ambiguous":
+        graph.answers["kin_up"].append(path)
+    elif change == "conflict":
+        graph.answers["kin_persons"][0]["kin_conflict"] = True
+    elif change == "missing_parent":
+        path["edges"][1][1] = "SPOUSE_OF"
+    elif change == "wrong_child":
+        question = question.replace("兒子", "女兒")
+    elif change == "extra_question":
+        question += "他住在哪裡？"
+    elif change == "unproved_sex":
+        _forced(monkeypatch, "R3", [passage("gen.35.24", content="**24** 拉結所生的是約瑟。"),
+                                     passage("gen.29.10", content="**10** 拉班的女兒拉結。"),
+                                     passage("gen.46.19", content="**19** 雅各之妻拉結的兒子是約瑟。"),
+                                     passage("gen.28.5", content="**5** 彼土利的兒子拉班。")])
+    elif change == "timeout":
+        graph.answers["kin_up"] = neo4j_db.Skipped(neo4j_db.TIMEOUT)
+    body = _ask(client, question, use_r3_evidence=True).json()
+    assert body["answer"] == "答案：基士"
+    assert not (body["retrieval_stats"]["kin_calculation"] or {}).get("text")
+    if change == "unproved_sex":
+        assert body["retrieval_stats"]["kin_calculation"]["skip_reason"] == "unverified"
+    if change == "timeout":
+        assert not seen["reads"]
+
+
+@pytest.mark.parametrize("override", [{"use_r3_evidence": False}, {"use_graph": False},
+                                      {"graph_strategies": []}, {"retrieval_only": True}])
+def test_r3_calculation_obeys_graph_and_generation_controls(http, monkeypatch, override):
+    client, _ = http
+    graph = _maternal(monkeypatch)
+    body = _ask(client, MATERNAL, **{"use_r3_evidence": True, **override}).json()
+    assert "kin_up" not in graph.names()
+    assert body["retrieval_stats"]["kin_calculation"] is None
+
+
+@pytest.mark.parametrize("side, old, term", [
+    ("父", "父", "祖父"), ("母", "父", "外祖父"), ("母", "母", "外祖母"), ("父", "母", "祖母"),
+])
+def test_r3_resolves_both_sides_by_explicit_roles_without_inferring_father_from_p(http, monkeypatch, side, old, term):
+    client, _ = http
+    people = ["子安", "中平", "長明"]
+    nodes = [[f"e{i:06d}", n] for i, n in enumerate(people, 1)]
+    graph = {"kin_persons": [dict(PERSON, id=pid, surface=n, label=n) for pid, n in nodes],
+             "kin_up": [{"nodes": nodes, "hops": 2,
+                         "edges": [["e000002", "PARENT_OF", "e000001", "P", ["gen.1.1"]],
+                                   ["e000003", "PARENT_OF", "e000002", "P", ["gen.1.2"]]]}]}
+    _family(monkeypatch, people, graph, {
+        "gen.1.1": f"**1** 子安的{side}親是中平。\n\n**2** 長明是中平的{old}親。",
+    })
+    body = _ask(client, "長明是子安的誰？", use_r3_evidence=True).json()
+    assert body["answer"].endswith(f"長明是子安的{term}。")
+
+
+def test_r3_uses_the_same_verse_citations_in_the_prompt_and_response(http, monkeypatch):
+    client, seen = http
+    _forced(monkeypatch, "R3", [{**cand("ps:act.9.1"), "book_name": "使徒行傳",
+                                 "content": "**1** 第一節。\n\n**2-3** 合併節。\n續行。"}])
+    body = _ask(client, "掃羅和巴拿巴如何相識？", graph_strategies=[], use_r3_evidence=True).json()
+    block = body["sources"][0]["context"]
+    assert "【使徒行傳 9:1】第一節。" in block
+    assert "【使徒行傳 9:2-3】合併節。\n續行。" in block
+    assert block in seen["chats"][0][-1]["content"]
+    assert body["retrieval_stats"]["r3_evidence_used"]
+
+
+def test_r3_distinguishes_lineal_generations_from_intervening_people(http, monkeypatch):
+    client, seen = http
+    _full(monkeypatch)
+    body = _ask(client, use_r3_evidence=True).json()
+    system, user = seen["chats"][0]
+    assert body["aux_card"]["text"] in user["content"]
+    assert "3 代，曾祖父母輩，中間 2 人" in system["content"]
+    assert "5 代，直系祖先，中間 4 人" in system["content"]
+    assert "母系" in system["content"]
+
+
+@pytest.mark.parametrize("question, kin", [
+    ("從母系算，甲是乙的誰？", True),
+    ("甲與乙有血緣關係嗎？中間隔幾代？", True),
+    ("論親屬關係，甲是乙的誰？", True),
+    ("甲和乙何時見面？", False),
+])
+def test_r3_only_adds_kinship_rules_for_relevant_questions(http, monkeypatch, question, kin):
+    client, seen = http
+    _forced(monkeypatch, "R3", [{**cand("ps:act.9.1"), "content": "**1** 丙的叔叔甲。"}])
+    _ask(client, question, graph_strategies=[], use_r3_evidence=True)
+    system = seen["chats"][0][0]["content"]
+    assert ("中間人數" in system) is kin
+
+
+def test_r3_keeps_the_genesis_card_prompt(http, monkeypatch):
+    client, seen = http
+    G.serve(LEXICON, gen=_gen())
+    body = _ask(client, F.FIRES, graph_strategies=[], use_r3_evidence=True).json()
+    assert body["aux_card"]["kind"] == "gen"
+    assert not body["retrieval_stats"]["r3_evidence_used"]
+    assert seen["chats"][0][0]["content"] == generator.SYSTEM_PROMPT_AUX
+
+
+@pytest.mark.parametrize("route, options, used", [
+    ("R3", {}, True), ("R3", {"use_r3_evidence": False}, False),
+    ("R3", {"retrieval_only": True}, False), ("R6", {"use_r3_evidence": True}, False),
+])
+def test_r3_evidence_scope_and_override(http, monkeypatch, route, options, used):
+    client, seen = http
+    monkeypatch.setattr(settings, "rag_r3_evidence", True)
+    _forced(monkeypatch, route)
+    body = _ask(client, graph_strategies=[], **options).json()
+    assert body["retrieval_stats"]["r3_evidence_used"] is used
+    if options.get("retrieval_only"):
+        assert not seen["chats"]
+    elif not used:
+        assert seen["chats"][0][0]["content"] == generator.SYSTEM_PROMPT
 
 
 def test_the_card_reaches_the_prompt_the_response_and_the_trace(http, monkeypatch):

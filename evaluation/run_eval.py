@@ -15,12 +15,10 @@ Usage:
         uv run python run_eval.py --no-graph    # results_no_graph/ main without its graph side
         uv run python run_eval.py --semantic    # results_semantic/ (pure semantic baseline)
 
-    The main architecture runs the backend's RAG_GRAPH_STRATEGIES. Today that is one
-    strategy, the event_registry auxiliary lane (default), plus the two generation-side
-    cards, which walk an ordered chain when their question types fire (on none of the 500 GT
-    questions). Retrieval walks no graph since the 2026-10-08 R1 backend, so on the 500
-    questions a main-vs-semantic gap is a routing and lookup gap, not a graph gain. Each
-    question's graph_trace and the run's total in run_meta.json say what ran. Round 3's archives
+    The main architecture runs the backend's RAG_GRAPH_STRATEGIES. The default includes
+    event_registry, graph_walk, kin_card and kin_read. Add person_pair to test co-mention
+    retrieval on R3. Each question's graph_trace and the run's total in run_meta.json
+    say what ran. Round 3's archives
     (archive/round3_2026-09/) ran the legacy strategies (graph_event, 'all', ...), which
     that backend rejects; the legacy image alone reproduces them.
     A pre-2026-10 archive in the output dir is never overwritten: move it first.
@@ -104,7 +102,7 @@ def _parse_args() -> argparse.Namespace:
         nargs="*",
         default=None,
         help="Graph strategies the backend may run: any of event_registry, graph_walk, "
-             "kin_card, kin_read, or no values = none. "
+             "kin_card, kin_read, person_pair, or no values = none. "
              "Omit = backend RAG_GRAPH_STRATEGIES default.",
     )
     parser.add_argument(

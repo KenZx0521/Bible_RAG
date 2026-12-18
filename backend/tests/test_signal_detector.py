@@ -56,6 +56,19 @@ def _signals(lexicon, text, verse_refs=()):
     return detect_signals(text, list(verse_refs), lexicon, book_ids)
 
 
+def test_person_pair_seeds_are_distinct_graph_names_in_question_order(lexicon):
+    signals = _signals(lexicon, "耶穌、基督、亞倫、摩西、亞倫和大衛")
+    assert signals.route == "R3"
+    assert signals.person_name_ids == ("nm:a00000000008", "nm:a00000000007")
+
+
+def test_an_ambiguous_alias_cannot_provide_both_names():
+    aliases = [term("同名", "alias", [target("nm:a00000000007", "摩西", "Person"),
+                                      target("nm:a00000000008", "亞倫", "Person")])]
+    lexicon = routing.parse_lexicon(document(names=NAMES, aliases=aliases, books=BOOK_TERMS))
+    assert _signals(lexicon, "同名").person_name_ids == ()
+
+
 @pytest.fixture(scope="module")
 def form_lexicon():
     forms = [book(s, bid, full) for s, bid, full in (
@@ -167,6 +180,26 @@ def test_divine_titles_count_by_their_route_types(lexicon):
 
     assert s.detected_persons == ("耶穌",) and s.detected_places == () and s.route == "fallback"
     assert _signals(lexicon, "耶穌和摩西").route == "R3"
+
+
+def test_single_names_keep_the_sql_supplement_without_becoming_places(lexicon):
+    single = _signals(lexicon, "摩西是誰？")
+    assert single.route == "R6" and single.detected_persons == ("摩西",)
+    assert not single.has_place and not single.detected_places
+    assert _signals(lexicon, "摩西和亞倫").route == "R3"
+    assert _signals(lexicon, "摩西和十誡").route == "R4"
+
+
+def test_aliases_count_one_name_and_untyped_names_are_not_places():
+    person = target("nm:a00000000001", "彼得", "Person")
+    lex = routing.parse_lexicon(document(
+        names=[term("彼得", "name", [person]), name("巴拿巴", "nm:a00000000002")],
+        aliases=[term("彼得別名", "alias", [person])],
+        divine=[term("法老", "divine", [target("dr.span.013", "法老", "Person")])]))
+    assert _signals(lex, "彼得與彼得別名").route == "R6"
+    unknown = _signals(lex, "巴拿巴")
+    assert unknown.route == "R6" and not unknown.has_place and not unknown.detected_persons
+    assert _signals(lex, "法老").route == "fallback"
 
 
 @pytest.mark.parametrize("question, event", [

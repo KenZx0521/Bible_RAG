@@ -1,7 +1,7 @@
 {
- "build_id": "b20261008_948afec2",
- "pg_schema": "bb20261008_948afec2",
- "qdrant_collection": "passages__b20261008_948afec2",
+ "build_id": "b20261008_956fa4ff",
+ "pg_schema": "bb20261008_956fa4ff",
+ "qdrant_collection": "passages__b20261008_956fa4ff",
  "points": 22,
  "dim": 8
 }

@@ -20,7 +20,7 @@ from ragdata.gates.base import snapshot
 from ragdata.gates.route import check_route
 from ragdata.gates.runner import merge_files
 from ragdata.gates.schema import check_schema
-from ragdata.kg import k4_aliases, k4_build, k4_route, k4_rules
+from ragdata.kg import k4_aliases, k4_build, k4_route, k4_rules, kin_tokens
 from ragdata.kg.layers import encode_json
 from ragdata.stages.errors import StageError
 
@@ -34,13 +34,40 @@ def test_book_forms_are_the_66_names_and_18_forms_in_router_order():
 
 
 def test_route_types_of_names_and_divine_surfaces():
-    assert k4_rules.name_route_types([]) == ["Place"]
+    assert k4_rules.name_route_types([]) == []
     assert k4_rules.name_route_types(["Place", "Person"]) == ["Person", "Place"]
     assert k4_rules.name_route_types(["Group"]) == []
     assert k4_rules.divine_route_types("人子") == ["Person"]
     assert k4_rules.divine_route_types("聖靈") == []
     with pytest.raises(StageError, match="凱撒 is in neither"):
         k4_rules.divine_route_types("凱撒")
+
+
+def _corpus(*lines):
+    verses, spans = [], []
+    for i, (text, *names) in enumerate(lines, 1):
+        unit = f"gen.1.{i}"
+        verses.append(dict(unit_key=unit, text=text, book_id="gen", chapter=1))
+        for name in names:
+            start = text.index(name)
+            spans.append(dict(container_id=unit, region="body", start=start, end=start + len(name),
+                              surface=name, norm_key=name, merge_group=None))
+    return kin_tokens.corpus(verses, spans, [])
+
+
+def test_person_evidence_uses_kinship_and_distinct_speaking_verses():
+    corpus = _corpus(("亞伯拉罕生了以撒。", "亞伯拉罕", "以撒"),
+                     ("保羅說：「平安！」", "保羅"), ("於是，保羅回答說：「好。」", "保羅"),
+                     ("彼得說：「平安！」", "彼得"),
+                     ("論到耶路撒冷說：", "耶路撒冷"), ("宣告在耶路撒冷說：", "耶路撒冷"))
+    assert k4_rules.person_rules(corpus) == {
+        "亞伯拉罕": "rt.kin_person", "以撒": "rt.kin_person", "保羅": "rt.speaker"}
+
+
+def test_a_name_often_used_for_a_nation_is_not_unconditionally_a_person():
+    corpus = _corpus(("雅各生了猶大。", "雅各", "猶大"), ("猶大人", "猶大"), ("猶大支派", "猶大"),
+                     ("猶大", "猶大"), ("猶大", "猶大"))
+    assert k4_rules.person_rules(corpus) == {"雅各": "rt.kin_person"}
 
 
 def _verses(*units):
@@ -131,6 +158,36 @@ def _with(inputs, **records):
     return dataclasses.replace(inputs, snapshot=snapshot({**inputs.snapshot.records, **records}))
 
 
+def test_k4_compiles_both_endpoints_from_the_input_layer(mini_inputs):
+    unit = NS(unit_key="gen.1.1", book_id="gen", chapter=1, text="亞伯拉罕生了以撒。", text_pdf="亞伯拉罕生了以撒。")
+    spans = [NS(container_id=unit.unit_key, region="body", start=pos, end=pos + len(key),
+                norm_key=key, surface=key, merge_group=None) for key, pos in (("亞伯拉罕", 0), ("以撒", 6))]
+    snap = mini_inputs.snapshot
+    inputs = _with(mini_inputs, names=[*snap.of("names"), *(_name(s.norm_key) for s in spans)],
+                   verse_units=[*snap.of("verse_units"), unit], name_spans=[*snap.of("name_spans"), *spans])
+    lexicon = routing.parse_lexicon(k4_route.compile_route(inputs).lexicon)
+    hits = lexicon.match("亞伯拉罕和以撒")
+    assert [(t.label, t.route_types) for h in hits for t in h.targets] == [
+        ("亞伯拉罕", ("Person",)), ("以撒", ("Person",))]
+
+
+def test_person_type_propagates_to_alias_and_dotless_without_overriding_places(mini_inputs, monkeypatch):
+    monkeypatch.setattr(k4_rules, "person_rules", lambda corpus: {
+        "西門‧彼得": "rt.kin_person", "掃羅": "rt.speaker", "鹽海": "rt.kin_person"})
+    names = [*mini_inputs.snapshot.of("names"), _name("西門‧彼得")]
+    alias = dataclasses.replace(mini_inputs.aliases.aliases[0], surface="別稱", target="掃羅")
+    aliases = dataclasses.replace(mini_inputs.aliases, aliases=(alias,))
+    inputs = dataclasses.replace(_with(mini_inputs, names=names), aliases=aliases)
+    compiled = k4_route.compile_route(inputs)
+    targets = {t["surface"]: t["targets"][0] for t in compiled.records if t["targets"]}
+    assert targets["西門彼得"] == targets["西門‧彼得"]
+    assert targets["西門彼得"]["route_types"] == ["Person"]
+    assert targets["掃羅"] == targets["別稱"]
+    assert targets["掃羅"]["type_candidates"] == [{"type": "Person", "rule": "rt.speaker"}]
+    assert targets["鹽海"]["route_types"] == ["Place"]
+    assert _gate(inputs, compiled).passed
+
+
 def test_dotless_spellings_join_names_and_yield_to_existing_terms(mini_inputs):
     names = [_name("西門‧彼得"), _name("西‧門彼得", 3), _name("伯‧亞拉巴", 5), _name("伯亞拉巴", 9)]
     compiled = k4_route.compile_route(
@@ -158,7 +215,7 @@ def _with_titles(inputs):
     """The mini (耶穌 is dr.span.001) with more printed divine patterns."""
     patterns = [*inputs.divine.patterns, *((f"dr.span.{9 + i:03d}", s)
                                            for i, s in enumerate(TITLES))]
-    spans = [NS(source="divine_rule", surface=s, span_id=ids.name_span_id("mat.1.1", 2 * i))
+    spans = [NS(source="divine_rule", surface=s, region="body", span_id=ids.name_span_id("mat.1.1", 2 * i))
              for i, s in enumerate(TITLES)]
     return dataclasses.replace(
         _with(inputs, extra_spans=[*inputs.snapshot.of("extra_spans"), *spans]),

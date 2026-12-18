@@ -56,6 +56,8 @@ $RAGDATA pipeline run [--date YYYYMMDD] [--load] [--verify] [--report pipeline.j
 R2 的事件與路由層（R1 的轉換路徑已移除）：
 - **K1**：`events.yaml` v2 是人工註冊表本體，不再從舊 backend 的事件註冊表轉換。錨點以 pericope 宣告，建置時展開成它的全部 passage，證據取 pericope 標題；觸發詞只有 `pdf_terms`（附 PDF 位置）與 `external_aliases`；併掉的 id 列在 `retired`（`merged_into`）。契約只剩一份 `event_registry.json`（variant R2）。
 - **K4**：詞表是 PDF 各層與註冊表的聯集（kg0 名與省略「‧」的寫法、divine_refs、查詢別名、事件觸發詞、書名）。每個詞帶全部候選目標、route 型別、可否路由與其規則、來源。
+  - 新版從 text、kg0 重用親屬抽取規則並統計發言，無法判定型別的名稱保留空陣列。請搭配支援 `has_name` 的 backend，讓這些名稱和單人題仍走 R6。新舊資料及驗證方式見 [R3 修正](../evaluation/experiments/2026-12-18_r3/README.md)。
+  - 重建 route 後要一起重建 relations。G-GEN 根據詞表的完整 SHA-256 選取 `gen_names_by_lexicon` 中已審查的摘要。原版使用 `gen_names_sha256`。G-ROUTE 僅對凍結詞表 `route@c31c88e4681e` 的原始位元組重放舊型別規則。
 - **G-ROUTE**：從 text、kg0、events 與註冊表重編一次詞表，逐位元比對，並要求 `ragcommon.routing` 接受詞表與 `query_aliases.json`。它不跟舊 backend 比對（R2 沒有 live 比對），release 組裝時也會跑。
 - **比對器**：只有 `ragcommon.routing` 一份，K4 閘門與 backend 共用。先遮全書名；其他書名寫法與詞一起掃。每個出現處都是候選，排除表否決的除外。由最長的先取，同長取最左，不與已取的重疊。
 - **relations（王朝層）**：ids 為 L3「規則關係層」預留的層名，目前只放王朝公式（Kay 2026-10-19 的 P5 窄例外，只供 backend 的王朝年表卡）與 GEN 卡的兩個檔（見下一項）；其他關係照樣不做。

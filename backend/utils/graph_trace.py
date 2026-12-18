@@ -84,13 +84,31 @@ def _graph_walk(stats: Mapping, results: Sequence[dict]) -> GraphOp | None:
                    n_cypher=walk["n_cypher"], ms=walk["ms"], skip_reason=walk["skip_reason"])
 
 
-def _kin_card(stats: Mapping, results: Sequence[dict], generated: bool) -> GraphOp | None:
-    card = stats.get("kin_card")
+def _person_pair(stats: Mapping, results: Sequence[dict]) -> GraphOp | None:
+    pair = stats.get("person_pair")
+    if pair is None:
+        return None
+    matches = pair["matches"]
+    added = [r["id"] for r in results if r.get("source_strategy") == "person_pair"]
+    return GraphOp(op="person_pair", hops=2 if matches else 0, seeds=list(pair["seeds"]),
+                   nodes=[*pair["seeds"], *(m["passage"] for m in matches)],
+                   edges=[[m["passage"], "MENTIONS", name] for m in matches for name in m["names"]],
+                   passages=added, injected="context" if added else "none",
+                   n_cypher=pair["n_cypher"], ms=pair["ms"], skip_reason=pair["skip_reason"])
+
+
+def _kin_card(stats: Mapping, results: Sequence[dict], generated: bool, op: str = "kin_card") -> GraphOp | None:
+    card = stats.get(op)
     if card is None:
         return None
-    return GraphOp(op="kin_card", hops=card["hops"], nodes=list(card["nodes"]), names=list(card["names"]),
-                   edges=[list(e) for e in card["edges"]], injected="prompt" if card["text"] and generated else "none",
-                   passages=_reached(results, "kin_evidence"), n_cypher=card["n_cypher"], ms=card["ms"],
+    injected = "none"
+    if card["text"] and generated:
+        # A single verified fact plus conclusion requires no model ordering.
+        injected = "answer" if op == "kin_calculation" and card["lines"] == 2 else "prompt"
+    return GraphOp(op=op, hops=card["hops"], nodes=list(card["nodes"]), names=list(card["names"]),
+                   edges=[list(e) for e in card["edges"]], injected=injected,
+                   passages=_reached(results, "kin_evidence") if op == "kin_card" else [],
+                   n_cypher=card["n_cypher"], ms=card["ms"],
                    skip_reason=card["skip_reason"])
 
 
@@ -129,7 +147,10 @@ def of(stats: Mapping, results: Sequence[dict], card: RegnalCard | gen_card.Card
     ``results``: its passages; ``card``: the card the generator answered with (a kinship card is
     reported from ``stats``, where a question that got none says why); ``generated``: False for
     retrieval_only, which has no prompt for a card to go to."""
-    ops = [_event_registry(stats, results), _graph_walk(stats, results), _kin_card(stats, results, generated)]
+    calculated = (stats.get("kin_calculation") or {}).get("text")
+    ops = [_event_registry(stats, results), _graph_walk(stats, results),
+           _kin_card(stats, results, generated and not calculated), _person_pair(stats, results),
+           _kin_card(stats, results, generated, "kin_calculation")]
     if isinstance(card, gen_card.Card):
         ops.append(_gen_card(card))
     elif card is not None and not isinstance(card, KinCard):

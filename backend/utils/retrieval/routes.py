@@ -213,7 +213,7 @@ async def route_r4(inp: RouteInput) -> Pool:
 
 
 async def route_r6(inp: RouteInput) -> Pool:
-    """R6: place name: dense + anchors + supplement (the graph side runs on the pool after)."""
+    """R6: a remaining name, including a single person or place."""
     return await _dense_route(inp, "R6")
 
 

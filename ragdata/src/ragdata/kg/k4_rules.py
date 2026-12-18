@@ -7,18 +7,23 @@ Each rule has an id; the lexicon header carries their one-line descriptions (``R
 from __future__ import annotations
 
 import bisect
+import re
+from collections import Counter, defaultdict
 from dataclasses import dataclass
 from typing import Iterable, Mapping, Sequence
 
 from ragcommon import books
 from ragdata.contract.kg import ROUTE_TYPES
+from ragdata.kg import kin_extract, kin_tokens
 from ragdata.stages.errors import StageError
 
 RULES = {
     "rt.dotless": "kg0 名稱含「‧」者另收去掉「‧」的寫法；該寫法已是別的詞時不收",
     "rt.min_len": "少於 2 字的詞不可路由",
     "rt.common_word": "名稱在 PDF 經文中落在底線外的次數 ≥3 且多於底線內，不可路由",
-    "rt.untyped_place": "kg0 名稱沒有型別候選時算地點（L2 之前的暫行規則）",
+    "rt.kin_person": "無既有型別的名稱出現在經文親屬關係任一端，列為人物候選",
+    "rt.speaker": "無既有型別的名稱在至少兩節經文的分句開頭直接發言，列為人物候選",
+    "rt.collective": "名稱至少出現五次且至少四成後接國族或地理用語時，不推定為人物",
     "rt.divine_person": "耶穌的稱呼（含人子、救主、基督）同指耶穌一人，法老另算一人；"
                         "耶和華、上帝、聖靈、主、神不算",
     "rt.book_forms": "書名：ragcommon.books 的 66 個正式名，加 18 個縮寫與異名",
@@ -56,10 +61,39 @@ def book_forms() -> list[BookForm]:
                                         books.get_book(f.book_id).ord, f.surface))
 
 
+_COLLECTIVE_SUFFIXES = ("人", "王", "地", "支派", "全家", "家", "城", "山", "河", "谷", "省", "境",
+                        "國", "眾", "曠野", "平原", "營")
+_SPEECH = re.compile(r"[就又便也卻]?(?:說|回答(?:說)?|吩咐|對[他她眾]們?說)：")
+
+
+def person_rules(corpus: kin_tokens.Corpus) -> dict[str, str]:
+    """Evidence for a name's use as a person, without resolving individual identities.
+
+    Reuse the graph's PDF kinship reader before the graph is built. For speakers,
+    require a clause boundary so 對某人說 and 在某地說 do not type the addressee or place.
+    A family name can also denote a whole tribe or country (猶大, 以色列).
+    """
+    counts, collective = Counter(), Counter()
+    speakers: dict[str, set[str]] = defaultdict(set)
+    for verse in corpus.verses:
+        for i, token in enumerate(verse.tokens):
+            key = token.norm_key
+            counts[key] += 1
+            if verse.text.startswith(_COLLECTIVE_SUFFIXES, token.end):
+                collective[key] += 1
+            if (not token.start or verse.preceding_char(i) in "，。！？；：「」") and _SPEECH.match(
+                    verse.text, token.end):
+                speakers[key].add(verse.unit_key)
+    evidence = {key: "rt.speaker" for key, units in speakers.items() if len(units) >= 2}
+    for row in kin_extract.extract(corpus):
+        evidence[row.head] = evidence[row.tail] = "rt.kin_person"
+    return {key: rule for key, rule in evidence.items()
+            if counts[key] < 5 or collective[key] / counts[key] < 0.4}
+
+
 def name_route_types(candidates: Iterable[str]) -> list[str]:
-    """rt.untyped_place: a kg0 name counts as its Person/Place candidates, Place if it has none."""
-    found = list(candidates)
-    return sorted(set(found) & set(ROUTE_TYPES)) if found else ["Place"]
+    """A name without evidence stays untyped. It still matches as a name."""
+    return sorted(set(candidates) & set(ROUTE_TYPES))
 
 
 def divine_route_types(surface: str) -> list[str]:

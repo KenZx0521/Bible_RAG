@@ -51,9 +51,7 @@
     {
      "label": "凱撒利亞",
      "ref": "nm:6663874a4e02",
-     "route_types": [
-      "Place"
-     ],
+     "route_types": [],
      "type_candidates": []
     }
    ],
@@ -1838,12 +1836,14 @@
   },
   "rules": {
    "rt.book_forms": "書名：ragcommon.books 的 66 個正式名，加 18 個縮寫與異名",
+   "rt.collective": "名稱至少出現五次且至少四成後接國族或地理用語時，不推定為人物",
    "rt.common_word": "名稱在 PDF 經文中落在底線外的次數 ≥3 且多於底線內，不可路由",
    "rt.divine_person": "耶穌的稱呼（含人子、救主、基督）同指耶穌一人，法老另算一人；耶和華、上帝、聖靈、主、神不算",
    "rt.dotless": "kg0 名稱含「‧」者另收去掉「‧」的寫法；該寫法已是別的詞時不收",
    "rt.exclude_context": "命中處落在排除語境裏不算命中",
+   "rt.kin_person": "無既有型別的名稱出現在經文親屬關係任一端，列為人物候選",
    "rt.min_len": "少於 2 字的詞不可路由",
-   "rt.untyped_place": "kg0 名稱沒有型別候選時算地點（L2 之前的暫行規則）"
+   "rt.speaker": "無既有型別的名稱在至少兩節經文的分句開頭直接發言，列為人物候選"
   }
  },
  "names": [
@@ -1866,9 +1866,7 @@
     {
      "label": "凱撒利亞",
      "ref": "nm:6663874a4e02",
-     "route_types": [
-      "Place"
-     ],
+     "route_types": [],
      "type_candidates": []
     }
    ],
@@ -1893,9 +1891,7 @@
     {
      "label": "哥尼流",
      "ref": "nm:413c65ebbd99",
-     "route_types": [
-      "Place"
-     ],
+     "route_types": [],
      "type_candidates": []
     }
    ],
@@ -1920,9 +1916,7 @@
     {
      "label": "大馬士革",
      "ref": "nm:2bb408155e79",
-     "route_types": [
-      "Place"
-     ],
+     "route_types": [],
      "type_candidates": []
     }
    ],
@@ -1947,9 +1941,7 @@
     {
      "label": "掃羅",
      "ref": "nm:c21faeeef08a",
-     "route_types": [
-      "Place"
-     ],
+     "route_types": [],
      "type_candidates": []
     }
    ],

@@ -21,7 +21,12 @@ class QueryRequest(BaseModel):
     )
     graph_strategies: list[GraphStrategyName] | None = Field(
         default=None,
-        description="覆寫 RAG_GRAPH_STRATEGIES:event_registry、graph_walk、kin_card、kin_read 的任意子集,[] 表示都不跑;None 沿用 backend 設定",
+        description="覆寫 RAG_GRAPH_STRATEGIES，可選 event_registry、graph_walk、kin_card、kin_read、"
+                    "person_pair（R3 人物共現）。[] 表示都不跑，None 沿用 backend 設定",
+    )
+    use_r3_evidence: bool | None = Field(
+        default=None,
+        description="R3 回答時逐節標明出處並核對人物關係。省略時沿用 RAG_R3_EVIDENCE。",
     )
     use_regnal_card: bool | None = Field(
         default=None,

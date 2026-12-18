@@ -23,6 +23,7 @@ from __future__ import annotations
 import hashlib
 import json
 import re
+from dataclasses import replace
 from typing import Any, Mapping, Sequence
 
 from ragcommon import routing
@@ -32,6 +33,9 @@ from ragdata.kg import k4_route
 from ragdata.stages.errors import StageError
 
 NAME = "G-ROUTE"
+# Only this exact published lexicon can be verified under the earlier typing rules.
+# Its records, dependencies, exclusions and registries must still recompile byte for byte.
+_PRE_PERSON_LEXICON = "2a172575e3d474ee22c099fcc99fda9f11eeaeba14aa69cde8bf53d9e65b991e"
 # kind -> (the provenance classes it may have, the fields it must set)
 KINDS = {
     "name": (("pdf_deterministic", "pdf_rule"), ("evidence_span_id",)),
@@ -131,6 +135,9 @@ def check_route(inputs: k4_route.RouteInputs, terms: Sequence[Any], lexicon: byt
     """``terms`` are the routing_terms records; ``lexicon`` and ``aliases`` the layer's
     routing_lexicon.json and query_aliases.json bytes."""
     rows, alias_doc = [record_to_dict(t) for t in terms], _load(aliases)
+    digest = hashlib.sha256(lexicon).hexdigest()
+    if digest == _PRE_PERSON_LEXICON:
+        inputs = replace(inputs, pre_person_rules=True)
     try:
         violations = _union(k4_route.compile_route(inputs), rows, lexicon, alias_doc)
     except StageError as exc:
@@ -139,7 +146,7 @@ def check_route(inputs: k4_route.RouteInputs, terms: Sequence[Any], lexicon: byt
     violations += _aliases(rows, inputs) + _events(rows, inputs)
     violations += _contract(_load(lexicon), alias_doc)
     observed = {"terms": len(rows), "routable": sum(r["routable"] for r in rows),
-                "lexicon_sha256": hashlib.sha256(lexicon).hexdigest(),
+                "lexicon_sha256": digest,
                 "violations": len(violations)}
     return GateResult(NAME, True, not violations, observed, {"violations": 0},
                       capped(violations, MAX_DETAILS))

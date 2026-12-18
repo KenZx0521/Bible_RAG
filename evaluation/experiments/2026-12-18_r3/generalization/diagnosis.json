@@ -1,0 +1,321 @@
+{
+  "counts": {
+    "form0": 19,
+    "form1": 19,
+    "form2": 0,
+    "form3": 0,
+    "parsed_b": 0,
+    "parsed_c": 0,
+    "parsed_d": 0
+  },
+  "direct": {
+    "C01a": {
+      "candidates": [
+        1,
+        2
+      ],
+      "parsed": [
+        true,
+        true,
+        false,
+        false
+      ]
+    },
+    "C02a": {
+      "candidates": [
+        1,
+        1
+      ],
+      "parsed": [
+        true,
+        true,
+        false,
+        false
+      ],
+      "paths": [
+        [
+          "up",
+          "up",
+          "down",
+          "down"
+        ]
+      ]
+    },
+    "C03a": {
+      "candidates": [
+        1,
+        3
+      ],
+      "parsed": [
+        true,
+        true,
+        false,
+        false
+      ]
+    },
+    "C04a": {
+      "candidates": [
+        2,
+        1
+      ],
+      "parsed": [
+        true,
+        true,
+        false,
+        false
+      ]
+    },
+    "S01a": {
+      "candidates": [
+        1,
+        1
+      ],
+      "parsed": [
+        true,
+        true,
+        false,
+        false
+      ],
+      "paths": [
+        [
+          "up",
+          "down"
+        ]
+      ]
+    },
+    "S02a": {
+      "candidates": [
+        2,
+        1
+      ],
+      "parsed": [
+        true,
+        true,
+        false,
+        false
+      ]
+    },
+    "S03a": {
+      "candidates": [
+        1,
+        1
+      ],
+      "parsed": [
+        true,
+        true,
+        false,
+        false
+      ],
+      "paths": [
+        [
+          "up",
+          "down"
+        ]
+      ]
+    },
+    "S04a": {
+      "candidates": [
+        1,
+        1
+      ],
+      "parsed": [
+        true,
+        true,
+        false,
+        false
+      ],
+      "paths": [
+        [
+          "up",
+          "down"
+        ]
+      ]
+    },
+    "S05a": {
+      "candidates": [
+        1,
+        1
+      ],
+      "parsed": [
+        true,
+        true,
+        false,
+        false
+      ],
+      "paths": [
+        [
+          "up",
+          "down"
+        ]
+      ]
+    },
+    "S06a": {
+      "candidates": [
+        1,
+        1
+      ],
+      "parsed": [
+        true,
+        true,
+        false,
+        false
+      ],
+      "paths": [
+        [
+          "up",
+          "down"
+        ]
+      ]
+    },
+    "S07a": {
+      "candidates": [
+        1,
+        1
+      ],
+      "parsed": [
+        true,
+        true,
+        false,
+        false
+      ],
+      "paths": [
+        [
+          "up",
+          "down"
+        ]
+      ]
+    },
+    "S08a": {
+      "candidates": [
+        1,
+        3
+      ],
+      "parsed": [
+        true,
+        true,
+        false,
+        false
+      ]
+    },
+    "S09a": {
+      "candidates": [
+        1,
+        1
+      ],
+      "parsed": [
+        true,
+        true,
+        false,
+        false
+      ],
+      "paths": [
+        [
+          "up",
+          "down"
+        ]
+      ]
+    },
+    "S10a": {
+      "candidates": [
+        1,
+        1
+      ],
+      "parsed": [
+        true,
+        true,
+        false,
+        false
+      ],
+      "paths": [
+        [
+          "up",
+          "down"
+        ]
+      ]
+    },
+    "S11a": {
+      "candidates": [
+        1,
+        1
+      ],
+      "parsed": [
+        true,
+        true,
+        false,
+        false
+      ],
+      "paths": [
+        [
+          "up",
+          "down"
+        ]
+      ]
+    },
+    "S12a": {
+      "candidates": [
+        2,
+        2
+      ],
+      "parsed": [
+        true,
+        true,
+        false,
+        false
+      ]
+    },
+    "S13a": {
+      "candidates": [
+        1,
+        1
+      ],
+      "parsed": [
+        true,
+        true,
+        false,
+        false
+      ],
+      "paths": [
+        [
+          "up",
+          "down"
+        ]
+      ]
+    },
+    "S14a": {
+      "candidates": [
+        1,
+        1
+      ],
+      "parsed": [
+        true,
+        true,
+        false,
+        false
+      ],
+      "paths": [
+        [
+          "up",
+          "down"
+        ]
+      ]
+    },
+    "S15a": {
+      "candidates": [
+        1,
+        1
+      ],
+      "parsed": [
+        true,
+        true,
+        false,
+        false
+      ],
+      "paths": [
+        [
+          "up",
+          "down"
+        ]
+      ]
+    }
+  }
+}

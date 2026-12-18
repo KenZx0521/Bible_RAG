@@ -65,7 +65,7 @@ def test_terms_carry_every_target_and_their_provenance(mini):
     doc = _json(store.read_layer(mini.layers["route"].path), "routing_lexicon.json")
     by = {t["surface"]: t for c in k4_route.ROUTE_CATEGORIES for t in doc[c]}
     salt = by["鹽海"]["targets"][0]
-    assert (salt["route_types"], by["掃羅"]["targets"][0]["route_types"]) == (["Place"], ["Place"])
+    assert (salt["route_types"], by["掃羅"]["targets"][0]["route_types"]) == (["Place"], [])
     assert by["死海"]["targets"] == [salt] and by["死海"]["provenance_class"] == "external_query"
     assert by["耶穌"]["targets"][0]["route_types"] == ["Person"]
     assert by["上帝"]["targets"][0]["route_types"] == [] and not by["主"]["routable"]

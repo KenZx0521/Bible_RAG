@@ -114,6 +114,24 @@ def _descendant(n: int) -> str:
     return f"{_DESCENDANTS[n]}（往下第 {n} 代）" if n in _DESCENDANTS else f"直系後代（往下第 {n} 代）"
 
 
+def generation_guide() -> str:
+    """Arithmetic for a confirmed parent chain. This makes no claim about the people in a card."""
+    lines = [f"{n} 代，{_ANCESTORS.get(n, '直系祖先')}，中間 {n - 1} 人" for n in range(1, 6)]
+    return "\n".join(lines)
+
+
+def verified_ancestor(roles: Sequence[str]) -> str | None:
+    """Parent roles from child to ancestor. A generic P never supplies a missing role."""
+    if len(roles) not in (2, 3) or any(role not in ("父", "母") for role in roles):
+        return None
+    prefix = "外" if roles[0] == "母" else ""
+    if len(roles) == 2:
+        return prefix + "祖" + roles[1]
+    if roles[1] == "母":
+        return prefix + "祖母的" + roles[2] + "親"
+    return prefix + "曾祖" + roles[2]
+
+
 def _forward(steps: Sequence[Step]) -> str | None:
     found = _generations(steps)
     if found is None:

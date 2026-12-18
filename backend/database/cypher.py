@@ -58,6 +58,28 @@ CALL () {
 RETURN [t IN top | [t.n.id, t.n.label, t.a]] AS names, hits, parallel
 """
 
+# R3. Require both names on the passage itself, even for a verse split between
+# passages. Prefer more of the question's names, then more verses linking them.
+PERSON_PAIR = """
+UNWIND $names AS name_id
+MATCH (n:Name {build_id:$b, id:name_id})<-[:MENTIONS]-(p:Passage {build_id:$b})
+WHERE NOT p.id IN $held
+WITH DISTINCT p, n.id AS name
+ORDER BY name
+WITH p, collect(name) AS names
+WHERE size(names) >= 2
+CALL (p, names) {
+  MATCH (p)-[:HAS_VERSE]->(v:Verse)-[:MENTIONS]->(n:Name)
+  WHERE n.id IN names
+  WITH v, count(DISTINCT n) AS together
+  WHERE together >= 2
+  RETURN count(*) AS shared_verses
+}
+RETURN p.id AS passage, names, shared_verses
+ORDER BY size(names) DESC, shared_verses DESC, passage ASC
+LIMIT $limit
+"""
+
 # who may be meant by a name: the card picks among them and names their parents
 KIN_PERSONS = """
 UNWIND $surfaces AS s
@@ -125,6 +147,7 @@ TEMPLATES = MappingProxyType({
     "build_info": BUILD_INFO,
     "server_version": SERVER_VERSION,
     "walk_round": WALK_ROUND,
+    "person_pair": PERSON_PAIR,
     "kin_persons": KIN_PERSONS,
     "kin_pair_hops": KIN_PAIR_HOPS,
     "kin_path": KIN_PATH,

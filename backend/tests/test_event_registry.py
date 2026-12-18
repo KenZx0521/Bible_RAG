@@ -3,7 +3,7 @@
 An event fires on one of its triggers (pdf_terms, then external aliases) literally
 in the question (book names masked); its anchors are passage ids; it is reported
 by its ev id. The lane appends one anchor the top-k lacks, after the finished
-top-k, on R4/R5 only. The registry here is written in the contract's shape (§2.1).
+top-k, on R3/R4/R5 only. The registry here is written in the contract's shape (§2.1).
 """
 
 import json

@@ -1,0 +1,7 @@
+qid	A_hash	B_hash	A_relation_ok	B_relation_ok	note
+C01a	543adb61	582cc5e9	0	0	B 結尾又保留表親，未再現。
+C02a	f0675c22	c1d01d52	0	1	B 分清堂親。
+C04a	8cae00da	ca575b7e	0	1	B 分清堂親，附加英文轉寫及比拉的引節仍有問題。
+S06d	cb297a10	af1b68b5	1	0	B 再度由名單順序斷言長幼。
+S08a	87eb9c10	72c27b27	0	1	A 再次將希拉稱為父親，B 未誤指。
+S08b	0a8f45b3	8d4166f9	0	1	A 再次將希拉稱為父親，B 未誤指。

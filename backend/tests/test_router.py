@@ -2,7 +2,7 @@
 
 Only Neo4j-free strategies remain (R1): dense, verse/chapter SQL, book anchors,
 SQL supplement, rerank + fusion, the chapter and book-anchor pins, and the event
-registry appended after the finished top-k on R4/R5.
+registry appended after the finished top-k on R3/R4/R5.
 """
 
 import asyncio
@@ -89,10 +89,11 @@ def test_fusion_blends_rerank_and_weight():
     assert [c["id"] for c in out] == ["lo", "hi"]
 
 
-def test_graph_strategies_accept_any_of_the_four():
+def test_graph_strategies_keep_the_four_defaults_and_allow_person_pair():
     assert router.resolve_graph_strategies(None) == frozenset(settings.rag_graph_strategies)
     assert frozenset(settings.rag_graph_strategies) == {"event_registry", "graph_walk", "kin_card", "kin_read"}
     assert router.resolve_graph_strategies(["kin_read"]) == {"kin_read"}
+    assert router.resolve_graph_strategies(["person_pair"]) == {"person_pair"}
     assert router.resolve_graph_strategies([]) == frozenset()
     assert router.resolve_graph_strategies(["kin_card"]) == {"kin_card"}
     with pytest.raises(ValueError, match="graph_event"):
@@ -340,10 +341,12 @@ def event_question(active, monkeypatch, scores):
     return fetched
 
 
-def test_r4_appends_the_first_anchor_the_top_k_lacks(event_question):
-    ranked, stats = _run(query="保羅歸主的經過", top_k=5)
+@pytest.mark.parametrize("question, route", [
+    ("保羅歸主的經過", "R4"), ("保羅歸主之後，掃羅和巴拿巴去了哪裡？", "R3")])
+def test_an_event_with_or_without_multiple_people_keeps_its_anchor(event_question, question, route):
+    ranked, stats = _run(query=question, top_k=5)
 
-    assert stats["route_used"] == "R4" and stats["reranked_top_k"] == 5
+    assert stats["route_used"] == route and stats["reranked_top_k"] == 5
     assert [c["id"] for c in ranked[5:]] == ["ps:act.9.1"]
     assert ranked[5]["source_strategy"] == "event_registry"
     assert ranked[5]["found_by"] == ["event_registry"] and ranked[5]["via_event_id"] == "ev0002"

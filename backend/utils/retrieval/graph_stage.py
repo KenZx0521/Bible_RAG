@@ -1,4 +1,4 @@
-"""The graph side of a request's retrieval: the walk and the kinship card, on the gathered pool.
+"""The graph side of retrieval adds walk, kinship and R3 co-mention evidence to the pool.
 
 Runs after a route gathered its pool and before ranking, on the routes that have no written reference
 to look up (R3-R6 and fallback), with the graph on and the strategy allowed, on a build with a graph.
@@ -33,13 +33,14 @@ from utils import gencard
 from utils.kg import kin_card, kin_people, kin_read
 from utils.kg.kin_card import KinCard
 from utils.regnal.trigger import trigger as regnal_trigger
-from utils.retrieval import graph_walk
+from utils.retrieval import graph_walk, person_pair
 from utils.retrieval.graph_walk import Walk
 
 logger = logging.getLogger(__name__)
 
 ROUTES = frozenset({"R3", "R4", "R5", "R6", "fallback"})
 WALK, KIN, KIN_READ = "graph_walk", "kin_card", "kin_read"
+PAIR = person_pair.LABEL
 KIN_EVIDENCE = "kin_evidence"
 ERROR = "error"
 # the rule's card when the reading step may still try: none, or one that found no person or no edge
@@ -51,6 +52,7 @@ _GEN_CHAIN_STEP = 6     # gencard's step 6 on read a question with exactly one c
 class GraphSide:
     walk: Walk | None = None
     kin: KinCard | None = None
+    pair: person_pair.Pairs | None = None
 
 
 def other_card_claims(question: str, active: context.Active) -> bool:
@@ -100,33 +102,47 @@ async def _ready_or_skip() -> str | None:
 
 
 async def run(query: str, pool: list[dict], strategies: list[str], errors: dict[str, str],
-              allowed: frozenset[str], active: context.Active) -> GraphSide:
+              allowed: frozenset[str], active: context.Active, pair_names: tuple[str, ...] = ()) -> GraphSide:
     """What the graph adds to ``pool`` (in place) and the card it found for the prompt. Never raises."""
+    seeds = pair_names[:person_pair.MAX_NAMES] if PAIR in allowed and len(pair_names) >= 2 else ()
     try:
-        return await _run(query, pool, strategies, errors, allowed, active)
+        return await _run(query, pool, strategies, errors, allowed, active, seeds)
     except Exception as exc:  # noqa: BLE001 — the question goes on without the graph
         logger.warning("graph side failed: %r", exc)
         return GraphSide(Walk(skip_reason=ERROR) if WALK in allowed else None,
-                         kin_card.skipped(ERROR) if KIN in allowed else None)
+                         kin_card.skipped(ERROR) if KIN in allowed else None,
+                         person_pair.Pairs(seeds, skip_reason=ERROR) if seeds else None)
 
 
 async def _run(query: str, pool: list[dict], strategies: list[str], errors: dict[str, str],
-               allowed: frozenset[str], active: context.Active) -> GraphSide:
+               allowed: frozenset[str], active: context.Active, seeds: tuple[str, ...]) -> GraphSide:
     walks = WALK in allowed
     asks = (KIN in allowed and kin_card.wants(query, active.lexicon)
             and not other_card_claims(query, active))
-    if not walks and not asks:
+    if not walks and not asks and not seeds:
         return GraphSide()
     not_ready = await _ready_or_skip()
     if not_ready:
         return GraphSide(Walk(skip_reason=not_ready) if walks else None,
-                         kin_card.skipped(not_ready) if asks else None)
+                         kin_card.skipped(not_ready) if asks else None,
+                         person_pair.Pairs(seeds, skip_reason=not_ready) if seeds else None)
     walk = await _walk(query, pool, strategies, errors, active) if walks else None
-    if not asks:
-        return GraphSide(walk)
-    if walk is not None and walk.skip_reason == neo4j_db.TIMEOUT:      # one timeout skips the whole question
-        return GraphSide(walk, kin_card.skipped(neo4j_db.TIMEOUT))
-    return GraphSide(walk, await _kin(query, pool, strategies, errors, active, KIN_READ in allowed))
+    timed_out = walk is not None and walk.skip_reason == neo4j_db.TIMEOUT
+    kin = None
+    if asks:
+        kin = (kin_card.skipped(neo4j_db.TIMEOUT) if timed_out else
+               await _kin(query, pool, strategies, errors, active, KIN_READ in allowed))
+        timed_out = timed_out or kin.skip_reason == neo4j_db.TIMEOUT
+    if not seeds:
+        return GraphSide(walk, kin)
+    if timed_out:
+        return GraphSide(walk, kin, person_pair.Pairs(seeds, skip_reason=neo4j_db.TIMEOUT))
+    pair = await person_pair.search(seeds, pool, active.build.build_id)
+    if pair.matches:
+        weights = {row["passage"]: person_pair.WEIGHT for row in pair.matches}
+        await graph_walk.absorb(pool, weights, PAIR, errors)
+        strategies.append(PAIR)
+    return GraphSide(walk, kin, pair)
 
 
 def _already_asked(query: str, rule: Mapping[str, Any], active: context.Active) -> bool:
@@ -146,8 +162,11 @@ _NO_ANSWER = frozenset({neo4j_db.TIMEOUT, neo4j_db.UNAVAILABLE, neo4j_db.SKIPPIN
 def _reads_kin(query: str, stats: Mapping[str, Any], active: context.Active) -> bool:
     rule = stats.get("kin_card") or {}
     walk = stats.get("graph_walk") or {}
+    pair = stats.get("person_pair") or {}
     return (active.kg is not None and KIN_READ in (stats.get("graph_strategies") or ())
+            and (stats.get("kin_calculation") or {}).get("skip_reason") not in _NO_ANSWER
             and stats.get("route_used") in ROUTES and walk.get("skip_reason") not in _NO_ANSWER
+            and pair.get("skip_reason") not in _NO_ANSWER
             and rule.get("skip_reason") in _FOUND_NOTHING and not rule.get("text")
             and kin_read.wants(query, active.lexicon) and not _already_asked(query, rule, active)
             and not other_card_claims(query, active))

@@ -1,7 +1,7 @@
 """Legacy router behaviour R1 keeps, one guard each (ported from the deleted
 test_event_registry, test_found_by and test_graph_strategies).
 
-- the event lane runs on R4/R5 only, and only after a full top-k;
+- the event lane runs on R3/R4/R5 only, and only after a full top-k;
 - an appended anchor the pool already held keeps that provenance;
 - book anchors note themselves on pool hits, and on multi-book questions raise
   only each book's first new hit;
@@ -47,7 +47,7 @@ def forced(active, scores, monkeypatch):
 
 
 @pytest.mark.parametrize("route, appended", [
-    ("R4", True), ("R5", True), ("R1", False), ("R2", False), ("R3", False), ("R6", False),
+    ("R3", True), ("R4", True), ("R5", True), ("R1", False), ("R2", False), ("R6", False),
     ("fallback", False)])
 def test_the_event_lane_runs_on_event_routes_only(forced, route, appended):
     forced.route(QuerySignals(route=route))

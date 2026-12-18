@@ -58,6 +58,7 @@ class RetrievalStats(BaseModel):
     total_candidates: int = 0
     reranked_top_k: int = 0
     route_used: str = ""
+    r3_evidence_used: bool = False
     strategy_errors: dict[str, str] = {}
     use_graph: bool = True
     # Graph strategies allowed for this request (they only run when use_graph).
@@ -70,8 +71,11 @@ class RetrievalStats(BaseModel):
     event_registry_events: list[str] = []
     # What the graph walk did (utils.retrieval.graph_walk.Walk.to_stats); None when it did not run.
     graph_walk: dict | None = None
+    # R3 passages mentioning two or more distinct names from the question.
+    person_pair: dict | None = None
     # What the kinship card did (utils.kg.kin_card.KinCard.to_stats); None when it did not run.
     kin_card: dict | None = None
+    kin_calculation: dict | None = None  # directed R3 kinship proof or why it was withheld
     # What the keyword slot did (utils.retrieval.keyword_slot.Slot.to_stats): {id, rank, score,
     # looked_at}, id None when it appended nothing; None when it was off. Its passage is the last
     # source (strategy "keyword").
@@ -95,12 +99,12 @@ class AuxCard(BaseModel):
 class GraphOp(BaseModel):
     """One graph-side operation a request ran (utils.graph_trace). hops: the longest stretch of
     explicit edges its derivation covered; two or more is a graph walk, less is a lookup."""
-    op: str                        # event_registry | graph_walk | kin_card | regnal_card | gen_card
+    op: str                        # event_registry | graph_walk | person_pair | kin_card | kin_calculation | regnal_card | gen_card
     hops: int = 0                  # graph_walk: how far the passages it brought in were, else its longest path
     nodes: list[str] = []          # what it visited: event ids, chain node ids in chain order; graph_walk: Name ids
                                    # then passage ids; kin_card: Person ids
     edges: list[list[str]] = []    # [from, type, to]; kin_card: [from, type, to, verse key]
-    injected: str = "none"         # where its result went: context | prompt | none
+    injected: str = "none"         # where its result went: context | prompt | answer | none
     passages: list[str] = []       # the passages it put in the context: graph_walk, those it brought into the top-k
     confirmed: list[str] = []      # graph_walk: what it reached too and dense had found: no change to the context
     seeds: list[str] = []          # graph_walk: its seed passages, then the question's Name ids

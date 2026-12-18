@@ -16,13 +16,13 @@ from serving import context
 from utils import gen_card, graph_trace
 from utils.citations import fix_block_chapters
 from utils.intent_classifier import classify_intent
-from utils.kg import kin_card
+from utils.kg import kin_calc, kin_card
 from utils.kg.kin_card import KinCard
 from utils.regnal.card import Card, chronology_card
 from utils.regnal.trigger import trigger as regnal_trigger
 from utils.retrieval import graph_stage, keyword_slot
 from utils.retrieval.router import retrieve_and_rerank
-from utils.generator import build_context, build_context_blocks, generate_answer
+from utils.generator import build_context, build_context_blocks, generate_answer, present_proof
 
 logger = logging.getLogger(__name__)
 
@@ -45,11 +45,12 @@ def _source(r: dict, block: str | None, build_id: str) -> Source:
     )
 
 
-def _sources(req: QueryRequest, results: list[dict]) -> list[Source]:
+def _sources(req: QueryRequest, results: list[dict], *, r3_evidence: bool = False) -> list[Source]:
     if not req.include_sources:
         return []
     # the exact blocks the generator saw, so an evaluation judge sees the same text
-    blocks = build_context_blocks(results) if req.include_context else [None] * len(results)
+    blocks = (build_context_blocks(results, r3_evidence=r3_evidence) if req.include_context
+              else [None] * len(results))
     build_id = context.active().build.build_id
     return [_source(r, block, build_id) for r, block in zip(results, blocks)]
 
@@ -84,10 +85,15 @@ def _aux_card(card: AnyCard | None) -> AuxCard | None:
                    layer_sha256=card.layer_sha256, seed_source=card.seed_source)
 
 
-async def _answer(req: QueryRequest, results: list[dict], card: AnyCard | None) -> str:
+async def _answer(req: QueryRequest, results: list[dict], card: AnyCard | None, *, r3_evidence: bool = False) -> str:
     """The generated answer, block numbers cited as chapters put right (utils.citations)."""
     if req.retrieval_only:
         return ""
+    if r3_evidence:
+        # The verse-labelled prompt has no numbered blocks to mistake for chapters.
+        if isinstance(card, KinCard) and card.read_by == kin_calc.CALCULATED:
+            return await present_proof(req.question, results, card.text)
+        return await generate_answer(req.question, results, _aux_block(card), r3_evidence=True)
     answer = await generate_answer(req.question, results, _aux_block(card))
     return fix_block_chapters(answer, results, req.question, _evidence(card))
 
@@ -201,12 +207,23 @@ async def rag_query(req: QueryRequest):
     # does the graph trace (a walked passage the slot brought in is no passage the walk confirmed)
     retrieved = results
     results, stats = await _with_keyword_slot(req, results, stats)
-    # after the keyword slot: the reading step reads the passages the generator will read
+    # Chronology and Genesis have their own validated reading and answer templates.
+    enabled = settings.rag_r3_evidence if req.use_r3_evidence is None else req.use_r3_evidence
+    use_evidence = (enabled and stats.get("route_used") == "R3" and not req.retrieval_only
+                    and bool(results) and (card is None or isinstance(card, KinCard)))
+    stats["r3_evidence_used"] = use_evidence
+    if use_evidence:
+        calculation = await kin_calc.calculate(req.question, results, stats, context.active())
+        if calculation is not None:
+            stats["kin_calculation"] = calculation.to_stats()
+            if calculation.text:
+                card = calculation
+    # An inconclusive calculation leaves the ordinary reading and card intact.
     card, stats = await _with_kin_read(req, results, stats, card)
-    answer = await _answer(req, results, card)
+    answer = await _answer(req, results, card, r3_evidence=use_evidence)
     return QueryResponse(
         answer=answer,
-        sources=_sources(req, results),
+        sources=_sources(req, results, r3_evidence=use_evidence),
         intent=IntentInfo(type=intent["type"],
                           verse_refs=[ref.display for ref in intent["verse_refs"]],
                           rejected_refs=intent.get("rejected_refs", [])),

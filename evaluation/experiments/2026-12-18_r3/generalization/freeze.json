@@ -1,0 +1,10 @@
+{
+  "backend": "31deb46ed39103edb1ecdead2fc8b0c0f41ac6e45bb092d837728dfcdd645897",
+  "design.md": "56b25c03d93ee6b03f48a7a44e4ffa4b4f069d4bb434ecaf92e60c4dcc675999",
+  "name_spans.jsonl": "5b8654522a587a4e95fade44d3d2117cdd9f3b38d68a0cda4f8f2d83f13624ad",
+  "pairs.py": "7cdef6801078e8a15536d4914e0a7a7ca1bf978b3127683cf0333af42946606c",
+  "questions.json": "327a42808a7b3fa2e1db4ae9fb6f6e5b4dc7bf825c0856fed1ee369b34ea0eea",
+  "sample.py": "30943de6c5b8cb3613342b631f8afde5e5721c3442ac1b387113d5be6edb6c44",
+  "truth.json": "09f9d52488eb0dbebbad19c1fdaeb7e2073fd916ec3e21a154acef2bbc7da7e7",
+  "verse_units.jsonl": "c2e9630d6cf1e6a0c3792ef9eaf97421325e3a5e080c7b65b628a1c2416a5293"
+}

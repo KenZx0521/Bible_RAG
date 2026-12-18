@@ -49,7 +49,7 @@ async def query_rag(
             the generator per source (header + text), so the judge sees the
             same text. Older backends ignore the field.
         graph_strategies: Per-request override for which graph strategies run:
-            any of event_registry, graph_walk, kin_card, kin_read, or [] for none.
+            any of event_registry, graph_walk, kin_card, kin_read, person_pair, or [] for none.
             None = backend default.
         use_regnal_card: Per-request override for the chronology card (backend
             utils/regnal). None = backend default, which is off for

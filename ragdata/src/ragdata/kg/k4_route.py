@@ -12,7 +12,7 @@ One term per surface, unique across the lexicon:
 - books: the rt.book_forms the router masks and matches.
 
 Every term lists every target it stands for and its provenance. K4 resolves the route
-types the router counts (rt.untyped_place, rt.divine_person) and marks the terms the
+types the router counts (kinship, speech, divine titles) and marks the terms the
 matcher must not see (rt.min_len, rt.common_word); the exclusion contexts go with them
 (rt.exclude_context). Categories list their terms by surface (books in router order). A
 registry that clashes with the layers (an alias that is already a term or points at
@@ -30,7 +30,7 @@ from typing import Any, Iterable, Mapping, Sequence
 from ragcommon import books, routing
 from ragdata.contract.kg import ROUTE_CATEGORIES, ROUTE_KINDS
 from ragdata.gates.base import Snapshot
-from ragdata.kg import k4_rules
+from ragdata.kg import k4_rules, kin_tokens
 from ragdata.kg.k4_aliases import (
     Exclusion, QueryAlias, QueryAliases, lexicon_exclusions, load_query_aliases,
 )
@@ -63,6 +63,7 @@ class RouteInputs:
     aliases: QueryAliases
     exclusions: tuple[Exclusion, ...]    # name_normalization's, then the question ones
     books_version: str
+    pre_person_rules: bool = False       # only for rechecking the frozen R2 layer
 
 
 @dataclass(frozen=True)
@@ -118,16 +119,24 @@ def _term(surface: str, kind: str, targets: Iterable[Mapping[str, Any]], provena
             "targets": sorted((dict(t) for t in targets), key=lambda t: t["ref"])}
 
 
-def _name_target(name: Any) -> dict[str, Any]:
+def _name_target(name: Any, people: Mapping[str, str], pre_person_rules: bool) -> dict[str, Any]:
     candidates = [{"type": c.type, "rule": c.rule} for c in name.type_candidates]
-    return _target(name.name_id, name.norm_key, candidates,
-                   k4_rules.name_route_types(c["type"] for c in candidates))
+    if not candidates and name.norm_key in people:
+        candidates.append({"type": "Person", "rule": people[name.norm_key]})
+    types = k4_rules.name_route_types(c["type"] for c in candidates)
+    if pre_person_rules and not candidates:
+        types = ["Place"]
+    return _target(name.name_id, name.norm_key, candidates, types)
 
 
-def _names(names: Sequence[Any]) -> list[Term]:
-    return [_term(n.norm_key, "name", [_name_target(n)], n.provenance_class, KG0_SOURCE,
+def _names(inputs: RouteInputs) -> list[Term]:
+    snap = inputs.snapshot
+    people = {} if inputs.pre_person_rules else k4_rules.person_rules(kin_tokens.corpus(
+        map(vars, snap.of("verse_units")), map(vars, snap.of("name_spans")), map(vars, snap.of("extra_spans"))))
+    return [_term(n.norm_key, "name", [_name_target(n, people, inputs.pre_person_rules)],
+                  n.provenance_class, KG0_SOURCE,
                   evidence_span_id=n.evidence_span_id, norm_rule_ids=list(n.norm_rule_ids))
-            for n in names]
+            for n in snap.of("names")]
 
 
 def _divine_target(surface: str, rule_of: Mapping[str, str]) -> dict[str, Any]:
@@ -195,7 +204,8 @@ def _dotless(names: Sequence[Any], mark: str, taken: Mapping[str, Term]
                             "already": taken[surface]["kind"]})
             continue
         first = min(spelled, key=lambda n: n.name_id)
-        terms.append(_term(surface, "dotless", [_name_target(n) for n in spelled], "pdf_rule",
+        targets = [taken[n.norm_key]["targets"][0] for n in spelled]
+        terms.append(_term(surface, "dotless", targets, "pdf_rule",
                            KG0_SOURCE, evidence_span_id=first.evidence_span_id,
                            rule_id="rt.dotless"))
     return terms, skipped
@@ -252,9 +262,14 @@ def _header(inputs: RouteInputs) -> dict[str, Any]:
     v = inputs.versions
     registries = {DIVINE: inputs.divine.version, NORMALIZATION: inputs.normalization.version,
                   "query_aliases": inputs.aliases.version}
+    rules = dict(k4_rules.RULES)
+    if inputs.pre_person_rules:
+        for key in ("rt.kin_person", "rt.speaker", "rt.collective"):
+            del rules[key]
+        rules["rt.untyped_place"] = "kg0 名稱沒有型別候選時算地點（L2 之前的暫行規則）"
     return {"inputs": {"text": v["text"], "kg0": v["kg0"], "events": v["events"],
                        "registries": registries, "books": inputs.books_version},
-            "rules": dict(k4_rules.RULES)}
+            "rules": rules}
 
 
 def _aliases_doc(inputs: RouteInputs, terms: Sequence[Term]) -> dict[str, Any]:
@@ -285,7 +300,7 @@ def compile_route(inputs: RouteInputs) -> Compiled:
     snap = inputs.snapshot
     names = list(snap.of("names"))
     divine, unprinted = _divine(inputs.divine, snap.of("extra_spans"))
-    taken = _by_surface([*_names(names), *divine, *_events(snap.of("events")), *_books()])
+    taken = _by_surface([*_names(inputs), *divine, *_events(snap.of("events")), *_books()])
     dotless, skipped = _dotless(names, inputs.normalization.interpunct, taken)
     taken = {**taken, **_by_surface(dotless)}
     aliases = [_alias(a, taken) for a in inputs.aliases.aliases]

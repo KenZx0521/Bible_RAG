@@ -43,7 +43,8 @@ def load_gen_expect(path: Path | str = GEN_EXPECT_PATH) -> Mapping[str, Any]:
     except (OSError, yaml.YAMLError) as exc:
         raise GateInputError(f"{path}: unreadable: {exc}") from None
     if not isinstance(doc, dict) or doc.get("schema") != EXPECT_SCHEMA \
-            or any(k not in doc for k in EXPECT_KEYS) or not isinstance(doc["absent_ok_regnal"], list):
+            or any(k not in doc for k in EXPECT_KEYS) or not isinstance(doc["absent_ok_regnal"], list) \
+            or not isinstance(doc.get("gen_names_by_lexicon", {}), dict):
         raise GateInputError(f"{path}: not a {EXPECT_SCHEMA} document with {list(EXPECT_KEYS)}")
     return doc
 
@@ -94,6 +95,11 @@ def check_gen(layer: bytes | None, names: bytes | None, regnal_sha: str | None,
     """``layer``/``names``: the two files' bytes (None if absent); ``regnal_sha``: the layer's
     regnal_layer.json sha256; ``lexicon_sha``: the depended-on route layer's routing_lexicon.json
     sha256 (None if route was not given)."""
+    # The names file pins its source lexicon even when the blockers are unchanged.
+    # Each reviewed lexicon has exactly one acceptable names file.
+    pins = expect.get("gen_names_by_lexicon", {})
+    if lexicon_sha in pins:
+        expect = {**expect, "gen_names_sha256": pins[lexicon_sha]}
     want = {"gen_layer_sha256": str(expect["gen_layer_sha256"])[:12],
             "gen_names_sha256": str(expect["gen_names_sha256"])[:12],
             "absent_ok_regnal": [str(s)[:12] for s in expect["absent_ok_regnal"]]}
