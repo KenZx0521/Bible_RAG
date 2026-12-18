@@ -1,127 +1,213 @@
-\section{Evaluation Design}
+\section{Experimental Design}
 \label{sec:eval}
 
-\subsection{Question Sets and Units of Analysis}
+\begin{table*}[!t]
+\centering
+\caption{Paired comparisons within the reference architecture. All conditions
+use the same translation, segmentation and question annotations.
+The outcome is measured on each question before averaging.}
+\label{tab:controls}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.17}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lp{4.0cm}p{5.35cm}p{4.65cm}@{}}
+\toprule
+ & Intervention & Held fixed within a question & Outcome and scope \\
+\midrule
+RQ1 & Change the walk or toggle replacement of the fifth result.
+& Original candidate pool, route, reranker, fusion weight, core limit and rules for adding passages.
+& Step recall on 154 complex questions and verse recall on 500 general questions. \\
+RQ2 & Allow the program to answer when every check passes.
+& Ordered initial sources, person graph, readings, resolved card and fallback answer.
+& Whole-answer correctness on 35 kinship questions and two genealogy sets. \\
+RQ3 & Vary role and relation information or render the conclusion directly.
+& For each of seven questions, the initial sources, episode, path and supporting verses.
+& Whole-answer correctness conditional on an episode match. \\
+\bottomrule
+\end{tabular*}
+\end{table*}
 
-We use two collections for retrieval. The general benchmark
-(\textbf{GT v2}) realigns the 500 Round~3 questions to verse slots
-in the rebuilt corpus.
-The complex benchmark (\textbf{V3}) contains 154 questions covering
-disambiguation (39), kinship (35), temporal reasoning (40) and
-multi-hop queries (40). V3 was authored and reviewed with language
-models. The questions were hidden from the implementer before an
-earlier service evaluation. They were available during the present
-work. All December comparisons here use development data.
+We compare conditions on the same questions. For an outcome
+$y_q$ and conditions $a$ and $b$, the paired difference in
+percentage points is
+\begin{equation}
+ \widehat{\Delta}_{a,b}=\frac{100}{n}\sum_{q=1}^{n}
+ \bigl(y_q(a)-y_q(b)\bigr).
+ \label{eq:paired}
+\end{equation}
+We compute differences before rounding the reported means.
+Table~\ref{tab:controls} specifies which inputs are shared.
+We use one corpus index, one set of graph construction rules and
+one model per task. We vary only the decisions described below.
 
-We use all 35 V3 kinship questions and two additional genealogy
-sets for the answer experiment. The first (\textbf{G8}) asks two
-questions about each of four chains in 1~Chronicles~4 and~6.
-The second (\textbf{G12}) asks two questions about each of six
-chains in Luke~3, 1~Chronicles~8 and Nehemiah~11. The chains were
-selected from the text with exclusions for previously seen target
-names. A typical pair asks for the name of a grandfather and then
-the direction of the relationship between two named people. These
-sets became development material as the resolver evolved. The 55
-items contain correlated questions. The 35 V3 items belong to 21
-of the 77 V3 clusters.
+\subsection{Questions and Dependence}
 
-\subsection{Evidence Measures}
+The \emph{complex} collection contains 154 questions in 77
+clusters, covering disambiguation (39), kinship (35), temporal
+reasoning (40) and multi-hop retrieval (40). The clusters group
+questions about shared people or events across categories.
+Language models helped author and review these questions. The \emph{general}
+collection contains 500 questions with annotated verse references.
+A text audit located 16 quoted clauses from ten general reference
+answers outside their annotated verses. These could be supplementary
+evidence. We retain all 500 questions and the original annotations
+in the primary analysis.
 
-For a V3 question $q$, let $H_q$ be its annotated evidence steps and
-$S_h$ the set of verse slots that can witness step $h$. Let $R_q$
-be the slots in all returned sources, including eligible additions,
-before the answering procedure consults further evidence. We compute
+For answering, we use the 35 kinship questions from the complex
+collection, spanning 21 clusters. We also study two sets of
+genealogies. Set~I has eight questions about four chains in
+1~Chronicles~4 and~6. Set~II has twelve questions about six chains
+in Luke~3, 1~Chronicles~8 and Nehemiah~11. Each chain supplies two
+related questions, typically asking for a grandfather's name and
+the direction of a relationship. We report the sets separately.
+All questions were available for system development.
+
+\subsection{RQ1. Candidate Expansion and Replacement}
+
+We gather a question's original candidates once. The \emph{no
+walk} control retains routing, reference lookup, dense retrieval,
+reranking, score fusion, chapter handling, the event registry and
+BM25. No condition uses kinship evidence during retrieval. Four
+nested candidate policies specify which terms of the walk are
+active.
+\begin{itemize}
+\item \emph{Literal} starts only from names in the question.
+\item \emph{Seeded} also propagates from dense passages, with
+the parallel-account term disabled.
+\item \emph{Parallel} adds that term to the first round.
+\item \emph{Two rounds} also propagates from first-round results.
+\end{itemize}
+We cross each policy with replacement off or on. Within each
+pair, both selections start from the same ranked core. Subsequent
+additions depend on the selected passages, so replacement can
+also affect these additions. The nine conditions share their
+results on routes that bypass the walk, including 179 general
+questions. We retain these questions to estimate the average
+change over the full collection. A fixed core limit does not
+guarantee equal context lengths.
+
+Three primary comparisons use the two-round walk with replacement
+as the reference. Comparing it with no walk measures the joint
+effect. Disabling replacement alone tests the selection rule.
+Removing the second round alone tests additional propagation.
+Secondary comparisons isolate candidate admission with replacement
+disabled and examine adjacent policies.
+
+\subsubsection{Separating core selection from later additions}
+In a post hoc analysis we rescore the saved source lists at three
+points. We take the ranked core alone, the core with any registry
+match, and the complete list including the BM25 result. We use
+each list's recorded core length because some routes return fewer
+than five items. For the replacement comparison we verify that
+core length and all positions other than the fifth are identical.
+We also measure the incremental recall from each addition in the
+two-round condition with replacement. Appending a passage gives
+the system more space, so these increments measure extra evidence
+at a larger context budget.
+
+\subsubsection{Evidence outcomes}
+For complex question $q$, let $H_q$ denote its annotated reasoning
+steps and $V_h$ the verse slots that can support step $h$. Let
+$R_q$ contain the slots covered by all sources in $S(q)$. We
+measure step recall and complete coverage as
 \begin{align}
  r_q &= \frac{1}{|H_q|}\sum_{h\in H_q}
-             \mathbf{1}[R_q\cap S_h\ne\varnothing],\\
+             \mathbf{1}[R_q\cap V_h\ne\varnothing],\\
  c_q &= \mathbf{1}[r_q=1].
 \end{align}
-We report mean step recall and the number of questions with all
-steps hit. A single verse suffices for each step, even when the
-complete argument requires more of its context. An alternative
-reasoning path may use different verses.
+A hit requires only one annotated slot per step. The evidence
+needed to substantiate an answer can be more extensive.
 
-For GT v2, let $G_q$ be the gold verse slots. Verse recall is
-$|R_q\cap G_q|/|G_q|$. An anchor is a gold reference segment within
-a chapter. Anchor coverage is the fraction of anchors sharing at
-least one slot with $R_q$. We average per-question scores. A long
-reference can contribute many verse slots and only one anchor.
+For general questions, verse recall is $|R_q\cap G_q|/|G_q|$,
+where $G_q$ contains the annotated verse slots. We divide
+references at chapter boundaries, intersect each segment with
+$G_q$ and retain distinct nonempty sets as anchors. Anchor coverage
+is the fraction of anchors intersecting $R_q$. We use the
+benchmark's four-decimal scores per question for both general
+measures. Each question receives equal weight within its collection.
 
-\subsection{Controlled Retrieval Comparisons}
-
-We gather each question's original candidates once. All conditions
-share the routing, dense search, SQL, reranker, fusion coefficient,
-chapter handling, event registry and BM25 procedure. R1 and R2 share
-their results across conditions, including 179 of 500 general
-questions. We use the following five candidate policies.
-\begin{itemize}
-\item \textbf{N} omits the generic walk. It retains the registered
-event lookup and keyword addition.
-\item \textbf{L} uses only the literal question names and their
-weighted links to passages.
-\item \textbf{B} adds the dense passage seeds for one round of
-propagation.
-\item \textbf{A} adds the parallel-passage term to B.
-\item \textbf{D} adds the second expansion to A.
-\end{itemize}
-The suffix 0 means that walk candidates compete in the ranked
-pool. Suffix 1 also permits last-position replacement. D1 mirrors
-the generic walk in r15 with the service's specialized cards off.
-We fixed this configuration for the subsequent answer comparisons
-to preserve the same input for each question.
-
-The planned contrasts were D1 against N, D0 and A1. For V3 we
-sample the 77 existing clusters with replacement, retaining every
-question in each sampled cluster. Each replicate uses the mean
-over its sampled questions. For GT v2 we resample 500 question
-pairs. We use the same draw across conditions within each of
-10,000 replicates (seed 20261217) and report percentile intervals.
-Differences use the archived per-question scores before rounding
-the displayed means. The intervals describe sampling variation
-conditional on these questions and this retrieval run. They are
-unadjusted for multiple contrasts and do not capture model
-generation or development bias.
-
-\subsection{Answer Conditions and Scoring}
+\subsection{RQ2. Verification and Direct Answers}
 \label{sec:conditions}
 
-We compare four stages on the same initial D1 sources. In
-\arm{plain}, the answer model sees the normal prompt with those
-sources. In \arm{evidence}, a card from the automatically revised
-graph can supply additional text and directed relationships.
-\arm{Linked} adds the second reading when needed, further identity
-checks and additional verse-linked relations. Both stages still
-use model generation. In \arm{checked}, the program renders an
-answer when it can substantiate the requested relation and all
-other supported fields. Otherwise it retains the model answer.
+We fix $S(q)$ from the two-round walk with replacement for all
+answer comparisons. This defines a common input independently
+of which retrieval policy has the highest recall. We evaluate
+two ways of using the same resolver output.
 
-Four alternatives branch from \arm{checked} on the seven items
-where an event path qualifies. \arm{Quotes} gives the model the
-supporting verses. \arm{Steps} also supplies role identities and
-elementary relationships, leaving the final term to the model.
-For a one-edge question, it gives the role clues. We introduced
-this condition after seeing the initial results. \arm{Full}
-includes the final term in the prompt. \arm{Event} renders the
-conclusion and references directly. We selected \arm{event} as the
-research baseline because readers can inspect the path behind
-a programmatic answer. The other 48 items keep their
-\arm{checked} answers within each run.
+\emph{Card} gives the model the initial sources and the available
+evidence card. The card can include extra verses, relations and a
+computed conclusion. \emph{Verified} uses the same readings, graph
+and card. It substitutes the program's answer if the verifier
+confirms the direction and all requested fields. Otherwise it
+reuses the Card answer within that run. The intervention includes
+field checks, any supporting references they identify and direct
+rendering. This comparison cannot distinguish their individual
+contributions.
 
-The local answer model is Gemma~4 E4B IT served through vLLM with
-reasoning enabled, temperature zero, a 10,000-token output limit
-and seed 20261217. Two answer runs share the question readings,
-retrieval outputs, graph and deterministic decisions. We reuse
-identical answer requests within each run. Model completions can
-still differ across runs. Two runs on the same questions provide
-a sensitivity check, with 35 distinct V3 kinship observations
-across both runs.
+Two additional conditions describe the system as a whole.
+\emph{Sources} gives the answer model only the initial sources
+and question in its usual prompt. \emph{Hybrid} retains Verified
+answers except when no card exists and an episode matches. In
+those cases it returns the episode answer directly. These
+comparisons change several operations together. In particular,
+the difference between Sources and Card includes the effect of
+supplementary text as well as structured information.
 
-One AI evaluator compared each answer with its reference. The
-main kinship comparisons were unblinded. Credit requires the right
-people, the correct relationship in the requested direction,
-all subquestions answered, and no material contradiction in the
-reasoning. For example, a correct conclusion about a grandmother
-loses credit if the explanation also assigns her to the wrong
-generation. References were inspected in individual cases. The
-binary outcome measures whole-answer correctness under this rubric
-and leaves sentence-level citation accuracy unmeasured.
+\subsection{RQ3. Information Supplied for Matched Episodes}
+
+We compare four alternatives on the seven questions for which
+Hybrid uses the episode branch. Every alternative starts from the
+same episode match and supporting verses. For the other 48
+questions, all four reuse the Verified answer. The conditions are
+alternatives for the same questions and do not form successive
+changes to the resolver.
+
+\begin{itemize}
+\item \emph{Verses} adds the supporting verse text to the model's
+initial context.
+\item \emph{Steps} adds role identification and the elementary
+relationships on the path. For the two one-edge paths, it gives
+only identification clues because the edge would reveal the
+answer. This condition is exploratory and was designed after
+inspecting the other results.
+\item \emph{Conclusion} supplies the supporting verses and an
+explanation including the derived term. This tests whether the
+model can convey a supplied conclusion.
+\item \emph{Direct} returns the program's explanation, term and
+references. This is the episode branch of Hybrid.
+\end{itemize}
+
+The three generation prompts vary in wording and length. Their
+contrasts measure the effect of presenting information in these
+forms. The design does not isolate a single word or estimate how
+often the system can discover an episode in an unseen story.
+
+\subsection{Generation, Grading and Uncertainty}
+
+We use Gemma~4 E4B IT~\cite{gemma4} at temperature zero with a
+fixed seed. The model can use up to 3,500 output tokens to
+interpret the question, 600 for a second reading with reasoning
+disabled, and 10,000 for answer generation with reasoning enabled.
+The two answer runs share question readings, retrieved evidence
+and programmatic answers. Identical generation requests within
+a run share the same completion. We report runs separately because
+they reuse the same questions and decisions.
+
+One AI evaluator, aware of the conditions, compared each answer
+with its reference. A correct answer must identify the right
+people, give the relationship in the requested direction, answer
+every subquestion and avoid material contradictions. A correct
+grandmother named in the conclusion loses credit if the explanation
+places her in the wrong generation. We inspected individual
+citations but did not score citation accuracy systematically.
+
+For retrieval we compute paired percentile intervals using
+10,000 bootstrap samples. We resample the 77 complex clusters or
+500 general questions with replacement. Within each replicate
+we retain every question in each sampled cluster and use the same
+draw for both conditions. We apply the same procedure separately
+to each run of Verified versus Card on the 21 kinship clusters
+as an exploratory analysis. The 95\% intervals are unadjusted
+for multiple comparisons and condition on the observed outputs.
+They omit uncertainty from rule design, generation and grading.
+We report individual outcomes for the small episode subset.

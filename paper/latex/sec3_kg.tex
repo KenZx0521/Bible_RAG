@@ -1,116 +1,42 @@
-\section{Representing Names, People and Event Roles}
+\subsection{Knowledge Graph Construction and Quality Remediation}
 \label{sec:kg}
 
-\subsection{What the Graph Can Establish}
+The retriever uses a bipartite graph linking passages to the
+normalized names they mention. The distinction between a name and
+a person is consequential. Of 2,926 names, 751 link to one person,
+363 link to several and 1,812 have no person link. The last group
+includes places. All three groups can help locate a passage.
+A separate registry links 31 events to 165 distinct passages
+through their literary sections. A registry match locates a scene
+without assigning its participants to roles.
 
-A \emph{Name} is a normalized surface form. A \emph{Person} is an
-identity inferred from mentions and their context. One surface can
-belong to several people, and one person can appear under several
-names. A \emph{role} can identify someone in a specific account
-without asserting that we know their name elsewhere.
+The answering procedure uses a directed graph of people. Parent,
+spouse and sibling information, titles and parallel accounts help
+resolve mentions. We reject a merge when it would make a person
+their own ancestor. A relationship carries references to the
+verses supporting it. We check endpoints against marked name spans
+and use the predicate to constrain their roles. For example, the
+statement that $x$ is a son of $y$ identifies $x$ as male but
+leaves the sex of $y$ unspecified. This edge alone cannot establish
+a maternal line.
 
-\begin{table}[!t]
-\centering
-\caption{December graph inventory. Listed node and edge types are
-selected subsets of the published totals.}
-\label{tab:layers}
-\footnotesize
-\setlength{\tabcolsep}{4pt}
-\begin{tabular}{@{}lr@{\hspace{14pt}}lr@{}}
-\toprule
-Node type & Count & Edge type & Count \\
-\midrule
-Verse unit & 31,021 & Parent & 1,494 \\
-Passage & 2,773 & Sibling & 40 \\
-Name & 2,926 & Spouse & 38 \\
-Person & 1,888 & All kinship & 1,572 \\
-\midrule
-All nodes & 42,504 & All edges & 95,573 \\
-\bottomrule
-\end{tabular}
-\end{table}
+To recover missing links, we join household records with birth
+and naming statements across verses. To resolve aliases we check
+regnal evidence and family relationships. For example, the names
+Azariah and Uzziah can refer to the same king when regnal records
+and the names of his father and son agree. Succession alone cannot
+establish parentage. The resulting graph for answering contains
+1,890 people and 1,586 kinship edges. It supplies no scores to the
+retriever.
 
-The passage walk uses \textsc{mentions} edges to names. Of the
-2,926 names in Table~\ref{tab:layers}, 751 link to one person,
-363 link to multiple people, and 1,812 have no person link. This
-last group includes places. A missing person link therefore does
-not by itself indicate an extraction failure. The separate event
-registry associates 31 curated events with 179 passage anchors.
-A registry lookup can locate an account without identifying its
-participants.
-
-For person resolution, the build groups mentions using evidence
-such as parents, spouses, sibling names and titles. It considers
-parallel accounts and nearby passages, subject to stricter rules
-in name lists. It rejects a proposed merge if one cluster is already
-the ancestor of the other. This protects a genealogy in which two
-people several generations apart share a name. An unresolved
-mention can remain unassigned.
-
-\subsection{Diagnosing Missing Relationships}
-
-For a diagnostic on 35 kinship questions we manually specified
-relation patterns from the reference answers. We allowed siblings
-to share a parent and required a consistent person identifier at
-every junction and a verse for each edge. A pattern counted as
-present if any compatible assignment matched. Fourteen patterns
-matched. Fourteen lacked at least one requested edge, and three
-had individually present edges that failed to join. Four questions
-fell outside this test, including three with unnamed participants.
-In one failed join, Hannah's edge to Samuel ended at a different
-identifier from the Samuel linked to Joel and Abijah. Merging on
-the string alone would risk connecting unrelated families.
-
-The diagnostic had access to the expected path. It measures whether
-a specified path exists under the chosen representation. It cannot
-measure whether a system finds the right people from the question.
-A manually edited graph raised the number of matching patterns to
-31. We use that edit only as a diagnostic in
-Section~\ref{sec:results}. The main answering policy reads neither
-the manual edits nor reference answers or question identifiers.
-
-\subsection{Evidence Derived from the Text}
-
-The research process first aligns relationship endpoints with the
-PDF name spans in the cited verses. It checks the predicate, the
-local identity of each endpoint and the role implied by the wording.
-For example, the statement that $x$ is a son of $y$ identifies $x$
-as male but does not establish whether $y$ is the father or the mother.
-A query specifying the maternal line can require more evidence than
-the presence of a generic parent edge. Conflicting role assignments
-suppress the inference.
-
-Regnal records and explicit parent names help distinguish the two
-kings named Jeroboam. A succession alone cannot establish parentage.
-Conversely, a recorded change of name and matching relatives can
-support an alias. In one example the procedure associates Azariah
-and Uzziah through regnal evidence and their shared father and son.
-The first automatic revision yields 1,886 people and 1,579 kinship
-edges. It matches 23 of the reference patterns. A further pass
-checks linked households, birth and naming statements across
-verses, and additional evidence for ambiguous names. It produces
-1,890 people and 1,586 kinship edges in memory. These figures count
-records after merging and adding individuals. They are separate
-from the published totals in Table~\ref{tab:layers}.
-
-\subsection{Roles Scoped to an Episode}
-
-We represent a local participant by its source location and role.
-The daughter who goes out to meet Jephthah in Judges~11:34 requires
-no global person named “daughter.” We link her to her father and
-use Judges~11:1--3 to identify his paternal half-brothers. Following
-the relation in both directions yields her paternal uncles and
-their niece. The program keeps this group distinct from the person
-who returns home. Reversing who greets whom changes whether the
-episode qualifies.
-
-An episode can also constrain a named person. In Genesis~4:17--18,
-the birth and the next generation disambiguate Cain's son Enoch from
-the Enoch in Jared's line. Figure~\ref{fig:chain} shows how this
-identity decision connects a narrative description to a
-three-generation path. Such decisions are interpretations of
-textual evidence. More than one episode can fit a short description,
-and some rules were designed for a single account.
+A participant who lacks a global identity can be represented by a
+role scoped to an episode. The daughter who greets Jephthah in
+Judges~11:34 needs no personal name. Judges~11:1--3 supplies her
+father's paternal half-brothers. The resulting path identifies
+her as their niece. A local role can also disambiguate a name.
+In Genesis~4:17--18 the birth and the next generation distinguish
+Cain's son Enoch from the Enoch in Jared's line
+(Fig.~\ref{fig:chain}).
 
 \begin{figure}[!t]
 \centering
@@ -135,8 +61,8 @@ and some rules were designed for a single account.
 \node[font=\sffamily\scriptsize\bfseries,text=inkblue] at (2.15,-1.22)
   {Eve is Irad's great-grandmother};
 \end{tikzpicture}
-\caption{Following the path from Irad (question A11). Each solid
-arrow points to the relative named above it. D1 retrieved the
+\caption{Following the path from Irad. Each solid
+arrow points to the relative named above it. The initial sources included the
 Genesis~3 scene. The three Genesis~4 verses came from the subsequent
 evidence lookup. The dashed arrow marks an inferred identity.}
 \label{fig:chain}

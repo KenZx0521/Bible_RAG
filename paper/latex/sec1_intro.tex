@@ -1,143 +1,81 @@
 \section{Introduction}
 \label{sec:intro}
 
-\IEEEPARstart{W}{hen} Jehu arrived at Jezreel, a woman was thrown
-from a window. How was her father related to King Joram of Israel?
-To answer this question, we first need to identify the woman.
-The narrative in
-2~Kings~9 identifies the woman as Jezebel. A different book gives
-her father's name, Ethbaal (1~Kings~16:31). To choose the correct
-term in Traditional Chinese, a system must follow the line through
-the king's mother. In our experiments a language model named both
-people correctly, then called Ethbaal the king's paternal grandfather
-in one run and his father-in-law in another. The error survived even
-when we supplied the intermediate relationships.
+\IEEEPARstart{A}{n} explicit reference to 2~Kings~9:30--35 calls
+for direct lookup. A reader might instead ask how the father of
+the woman thrown from a window at Jezreel was related to King
+Joram of Israel. The system must find the scene, identify Jezebel
+and connect her father Ethbaal (1~Kings~16:31) to her son Joram
+(2~Kings~9:22). The answer is \emph{maternal grandfather}.
 
-The use of language models in faith-related settings has motivated
-broad evaluations of alignment~\cite{hilliard2025flourishing}. Here
-we address a narrower question that admits a check against a specific
-text. Given a question in Traditional Chinese, which passages support
-the requested claims, and what follows from those passages in the
-Revised Chinese Union Version (RCUV)? Retrieval-augmented generation
-(RAG)~\cite{lewis2020rag} lets a reader inspect what a model received.
-Graph-based RAG (GraphRAG)~\cite{edge2024graphrag,peng2026graphragsurvey}
-also lets a system represent relations that span passages. A shared
-name can nominate a passage for retrieval. A claim about a person's
-mother requires evidence about the identity and role of each endpoint.
+Retrieval-augmented generation (RAG)~\cite{lewis2020rag} makes
+passages available to a language model. In graph-based RAG
+(GraphRAG)~\cite{edge2024graphrag,peng2026graphragsurvey}, a graph
+can help retrieve a missing passage, connect facts about one
+person or supply a derived conclusion. An overall accuracy score
+cannot distinguish these contributions.
 
-We encountered this distinction in an earlier deployment. Adding
-entity anchors and cross-references from the \emph{Treasury of
-Scripture Knowledge} (TSK)~\cite{tsk} greatly increased the number of
-links. On the original 100 questions the fraction with a relevant
-result in the first five fell from 0.95 to 0.93. Subsequent changes
-to event aliases, duplicate handling, ranking constraints and score
-fusion raised it to 0.97. A later control retained the routing logic
-and disabled graph retrieval. It recovered most of the advantage over
-dense retrieval. These results motivated separate tests of candidate
-selection and answer construction.
+We present a signal-adaptive GraphRAG architecture for the Revised
+Chinese Union Version (RCUV). Query signals select retrieval
+strategies, and rank fusion combines their priors with a common
+relevance score. We address namesakes and aliases by separating
+the names used for retrieval from the people linked by
+verse-supported relations. Kinship provides a case study of
+reasoning over these links.
 
-Following an audit of the source text and entity identifiers, we
-rebuilt the corpus and its graph. The new design separates names on
-the page, people who bear those names, and roles that only make sense
-within an episode. This distinction makes it possible to represent a
-daughter whose name the text never supplies. It also exposes a
-specific failure mode. Two passages may mention the right names while
-their edges refer to different people. Document-level relation
-extraction~\cite{yao2019docred} and coreference-aware graph
-construction~\cite{meher2025corekg,meher2025insidecorekg,meher2025linkkg}
-motivate this attention to identity. Work on incomplete
-graphs~\cite{zhou2025brink} and evaluation bias~\cite{zeng2025unbiased}
-motivates our separation of retrieval scores, path availability, and
-judgments of whole answers.
+\begin{itemize}
+\item \textbf{RQ1. Evidence retrieval.} How do candidate expansion,
+walk depth and replacement of the last ranked result affect
+evidence recall?
+\item \textbf{RQ2. Answer verification.} Given the same sources
+and resolved identities, how often does returning a verified
+answer correct or introduce an error?
+\item \textbf{RQ3. Role and relation composition.} Given the same
+verses, what does the model gain from role clues, intermediate
+relations or the derived term? Does direct rendering help further?
+\end{itemize}
 
-We investigate three questions.
-\begin{enumerate}
-\item \emph{Which evidence does a passage--name walk recover or
-displace?} We vary literal matching, expansion from dense results,
-parallel passages, a second round of expansion, and replacement of the
-last ranked item. We measure both complex and general questions.
-\item \emph{What can a directed person graph contribute after
-retrieval?} We hold the initial sources fixed and separate the effects
-of attaching evidence, resolving identities, and checking every
-requested part before returning a programmatic answer.
-\item \emph{What information does the model need when the question
-describes a role?} On the same seven affected items, we vary whether
-the model sees the verses, the intermediate relations, or the final
-kinship term. We also return that conclusion directly.
-\end{enumerate}
-
-The December research system uses the deployed data in a read-only
-process. We report its results separately from the earlier deployment
-(Section~\ref{sec:legacy}). The design evolved on the evaluation
-questions. The comparisons document which errors specific changes
-resolved and where the rules failed to apply. An independent estimate
-of performance on new stories remains open.
+We pair conditions by question, score retrieval before any
+supplementary lookup and fix the initial sources for the answering
+experiments. All estimates describe development data.
 
 \section{Related Work}
 \label{sec:related}
 
-\subsection{Retrieval and Score Fusion}
+\subsection{Graph Expansion and Passage Selection}
 
-RAG systems vary in the unit they index and the stage at which they
-combine evidence~\cite{gao2023ragsurvey}. Dense passage
-retrieval~\cite{karpukhin2020dpr} and BM25~\cite{robertson2009bm25}
-exploit complementary signals. Reciprocal rank fusion
-(RRF)~\cite{cormack2009rrf} combines ranked lists. Our retriever uses
-BGE-M3~\cite{chen2024bgem3} for candidate generation. An early
-implementation indexed sparse vectors with CKIP~\cite{ckip}, but the
-serving client fell back to dense search. In the December experiments
-BM25 has a separate opportunity to append a passage after ranking.
-Our fusion term instead combines a cross-encoder's score with a
-prior assigned by the proposing retrieval strategy. Calibrated
-graph--vector fusion~\cite{bacellar2026calibrated} addresses the
-broader problem of heterogeneous score scales. We can test the
-effect of the prior by setting its coefficient to zero.
+Dense retrieval~\cite{karpukhin2020dpr} and BM25~\cite{robertson2009bm25}
+can locate passages by semantic similarity and lexical overlap,
+respectively. GraphRAG groups related entities into
+communities~\cite{edge2024graphrag}, while HippoRAG~2 propagates
+relevance through a graph with personalized
+PageRank~\cite{gutierrez2025hipporag2}. Evaluations of when graphs
+help retrieval~\cite{xiang2025whengraphs} motivate a distinction
+between expanding the candidate pool and allocating space in the
+answer context. Even a useful new candidate can displace evidence
+needed for another part of a question. We test both decisions while
+holding the reranker and its fusion weights fixed.
 
-\subsection{Graphs for Retrieval and Reasoning}
+\subsection{Identity and Relations Across Passages}
 
-Community summaries in GraphRAG~\cite{edge2024graphrag}, dual-level
-retrieval in LightRAG~\cite{guo2024lightrag}, personalized PageRank
-in HippoRAG~2~\cite{gutierrez2025hipporag2}, attributed community
-hierarchies~\cite{wang2025archrag} and recursive summaries in
-RAPTOR~\cite{sarthi2024raptor} organize evidence at different scales.
-Our generic walk propagates relevance between passages and surface
-names for at most two rounds. It cannot tell which of two people
-called Enoch a passage describes.
+Document-level relation extraction~\cite{yao2019docred} and work on
+coreference in graph construction~\cite{meher2025insidecorekg}
+address the problem of joining facts across mentions.
+Canonicalization~\cite{zhang2024edc} can unify different names for
+the same person, but a surface form may also refer to several
+individuals. Event-based methods~\cite{zhang2025entityevent,sun2025dygrag}
+associate entities with events and their context. Our question
+is whether a participant identified only by an action can serve as
+the endpoint of a directed kinship path. This requires checking
+the local role and the direction of each relation.
 
-Event-oriented systems encode events and temporal relationships
-explicitly~\cite{zhang2025entityevent,sun2025dygrag}. In our setting
-the event registry links a trigger to a passage, while an additional
-procedure binds a participant to a local role and follows a directed
-relationship. These two operations can succeed independently. This
-provides a way to study the question of when graphs help
-retrieval~\cite{xiang2025whengraphs} while also examining the graph's
-contribution to the answer itself.
+\subsection{Interpreting Answer Gains}
 
-\subsection{Quality of Graph Evidence}
-
-An extraction schema limits the types of triples that a system can
-produce~\cite{bian2025kgsurvey}. Establishing that two mentions denote
-one individual remains a separate decision. Cross-sentence
-evidence~\cite{yao2019docred} makes small extraction windows risky,
-while long inputs can make relevant information hard to
-use~\cite{liu2024lost}. Work on post-extraction
-repair~\cite{loconte2026betterlater}, canonicalization~\cite{zhang2024edc}
-and graph denoising~\cite{zheng2025lessismore} addresses different
-parts of this problem. Other approaches retrieve context during
-construction~\cite{zhang2025rakg}, restore the context of
-triples~\cite{huang2025tcrqf}, or connect evidence across
-chunks~\cite{zhang2026crossaug}. Atomic facts and temporal
-structure~\cite{lairgi2025atom} are especially relevant to succession
-and genealogy. We retain a verse identifier for a relationship and
-distinguish the words in that verse from inferences that link it to
-another episode.
-
-\subsection{Evaluation}
-
-Our historical experiments used RAGAS~\cite{es2023ragas} and an
-answer-coverage judge. A statement can agree with its context while
-omitting a subquestion. Conversely, a correct kinship term can be
-paired with a wrong citation. We therefore report separate retrieval
-and whole-answer measures and give examples of citation errors.
-Because chunking affects retrieval~\cite{shaukat2026chunking}, we
-map the current sources to a common verse grid before scoring.
+Incomplete graphs~\cite{zhou2025brink}, the position of evidence
+in long contexts~\cite{liu2024lost} and differences in evaluation
+conditions~\cite{zeng2025unbiased} can all affect comparisons.
+Even with a common retrieval result, one system may look up extra
+verses or place the expected conclusion in the prompt. We therefore
+distinguish recovering evidence, deriving a relationship and
+expressing a supplied relationship. Only the last task gives the
+model the target term explicitly.

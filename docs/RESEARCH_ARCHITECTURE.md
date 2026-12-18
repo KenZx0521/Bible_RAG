@@ -16,6 +16,29 @@ bash evaluation/research.sh ask '在園中被蛇引誘、摘下樹上的果子�
 
 `summary` 核對已記錄的程式指紋並按題號重建基準表，再顯示兩輪分數。`check` 另重算歷次親屬實驗的判讀與配對統計。`ask` 在獨立程序讀取本機 staging 及模型，支援一次多題和 `--evidence-only`，詳見[環境與重跑說明](../evaluation/experiments/2026-12-17_kin_events/README.md)。正式 API 繼續使用 r15 流程。本次決策沒有切換服務或寫回圖層。
 
+## 論文的配對實驗與重算
+
+[主文](../paper/latex/main.pdf)的三個研究問題共用本頁的研究架構。主文以功能命名，以下保留程式欄位，供逐題查核。檢索採 BGE-M3、BGE-reranker-v2-m3 及固定融合權重 0.3。所有作答比較固定每題 D1 的完整來源與順序。
+
+| 研究問題 | 主文條件與資料欄位 | 能估計的差異 |
+|---|---|---|
+| RQ1 候選與選段 | [檢索分數](../evaluation/experiments/2026-12-17_kg_ablation/scores.csv)的 No walk、Literal、Seeded、Parallel、Two rounds 對應 N、L、B、A、D。後四種各有末位替換關閉（0）和開啟（1）兩組。 | 主要比較為 D1−N、D1−D0、D1−A1。D0−N 是關閉替換時的候選擴展效果。|
+| RQ1 核心段落敏感度 | [逐題分數](../paper/record/retrieval_prefixes.csv)的 `*_core` 依實際核心長度截取，`D1_registry` 包含可用的事件段落，尚未加入 BM25。 | 事後比較 D1 與 D0 的核心清單，只允許第五項不同。另計算事件段落及 BM25 順序附加後的增量，兩者增加了可用篇幅。 |
+| RQ2 核對後直接作答 | [作答分數](../evaluation/experiments/2026-12-17_kin_events/baseline.csv)的 Sources、Card、Verified、Hybrid 對應 plain、linked、checked、event。 | checked−linked 固定人物解析與證據卡，評估欄位核對及程式作答的合併效果。先前的 evidence 使用另一套人物圖，排除於主文。 |
+| RQ3 敘事角色與稱謂 | Verses、Steps、Conclusion、Direct 對應 quotes、steps、full、event。僅比較 `method=event` 的七題。 | 四組共用同一組支持經節。Steps 為事後對照。提示長度和措辭也有變化。Direct 和 Conclusion 同分。 |
+
+各表分別使用複雜題 77 群、一般題 500 題及親屬題 21 群進行配對重抽。親屬核對的區間屬探索性分析，兩輪各自計算。七題事件子集只呈現逐題判讀。主方案重新生成的分數另見[重現查核](records/2026-12-18_reproduction_audit.md)，不與原對照組相減。
+
+下列指令可從專案根目錄核對配對資料、數表與引用順序。數表程式需要 NumPy。
+
+```bash
+bash evaluation/research.sh check
+evaluation/.venv/bin/python paper/tools/december_tables.py --check
+python3 paper/tools/check_cite_order.py
+```
+
+若有本機原始檢索輸出、題庫與經節對齊檔，另可執行 `evaluation/.venv/bin/python paper/tools/retrieval_prefixes.py --check`。程式會核對完整清單的原始分數，再重算核心段落與事件段落分數。可用 `ABLATION_DIR` 指向同設定的另一份檢索輸出。兩支數表工具省略 `--check` 時會更新各自的衍生檔案，先重算逐題分數，再產生 LaTeX 表格。
+
 ## 查詢如何產生答案
 
 ```mermaid
@@ -46,7 +69,7 @@ flowchart TD
 | plain　D1 無卡 | 5、2 | 6、6 | 6、8 |
 | evidence　自動補強圖與模型 | 18、15 | 7、7 | 11、11 |
 | linked　再補人物和關係 | 24、20 | 7、7 | 11、11 |
-| checked　核對子問後選擇作答方式 | 28、26 | 7、7 | 11、11 |
+| checked　核對子問後選擇作答方式 | 28、26 | 7、7 | 12、12 |
 | quotes　缺卡題補事件原文 | 27、27 | 7、7 | 12、12 |
 | steps　再提供角色和中間關係 | 30、30 | 7、7 | 12、12 |
 | full　再提供最後稱謂給模型 | 33、32 | 7、7 | 12、12 |

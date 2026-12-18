@@ -1,5 +1,5 @@
-\section{Corpus and Research Architecture}
-\label{sec:preprocessing}
+\section{Signal-Adaptive GraphRAG Architecture}
+\label{sec:method}
 
 \begin{figure*}[!t]
 \centering
@@ -11,32 +11,32 @@
   arrow/.style={-{Stealth[length=2mm]},line width=.65pt,draw=inkblue},
   cue/.style={font=\sffamily\scriptsize,fill=white,inner sep=1.5pt},
   head/.style={anchor=west,font=\sffamily\bfseries\footnotesize,text=inkblue}]
-\node[head] at (-.05,0) {1 \quad Retrieve evidence};
-\node[head] at (5.40,0) {2 \quad Check identities and relations};
-\node[head] at (13.05,0) {3 \quad Answer};
+\node[head] at (-.05,0) {Signal-adaptive retrieval};
+\node[head] at (5.40,0) {Evidence and identity checks};
+\node[head] at (13.05,0) {Answer selection};
 \draw[inkblue!35] (5.08,.20)--(5.08,-5.25) (12.75,.20)--(12.75,-5.25);
 \node[box,text width=4.0cm] (query) at (2.23,-.86)
-  {Chinese question\\Reference and name signals};
+  {\textbf{Route the question}\\References, books, names,\\event clues};
 \node[box,text width=4.0cm] (walk) at (2.23,-2.63)
-  {Route candidates\\Dense search, SQL, name walk};
+  {\textbf{Gather candidates}\\Verse and chapter lookup,\\dense search, name walk};
 \node[box,text width=4.0cm] (d) at (2.23,-4.47)
-  {\textbf{D1 sources}\\Rerank and fuse, select five,\\append event and BM25 matches};
+  {\textbf{Rank fusion}\\Select the core, then append\\event and BM25 matches};
 \node[proof,text width=2.55cm] (read) at (7.03,-.86)
   {Resolve people\\and collect evidence};
 \node[proof,text width=2.82cm] (card) at (10.80,-.86)
-  {Evidence card covers\\all requested fields?};
+  {Verified support for\\all requested fields?};
 \node[proof,text width=2.55cm] (try) at (7.03,-2.63)
   {Check a local episode};
 \node[proof,text width=2.82cm] (role) at (10.80,-2.63)
   {Unique supported\\role and path?};
 \node[box,text width=6.56cm,fill=white,dashed] (data) at (8.99,-4.47)
-  {Additional evidence available to both checks\\Verse text, PDF name spans, person graph, regnal records};
+  {Evidence for supplementary lookup\\Verses, name spans, person graph, regnal records};
 \node[proof,text width=3.89cm] (c) at (15.38,-.86)
-  {\textbf{Checked path}\\Render relation and fields};
+  {\textbf{Verified answer}\\Render relation and fields};
 \node[proof,text width=3.89cm] (e) at (15.38,-2.63)
-  {\textbf{Event path}\\Render role and kinship term};
+  {\textbf{Episode answer}\\Render role and kinship term};
 \node[box,text width=3.89cm] (g) at (15.38,-4.47)
-  {\textbf{Model generation}\\D1 and any available card};
+  {\textbf{Model generation}\\Initial sources and any card};
 \draw[arrow] (query)--(walk);
 \draw[arrow] (walk)--(d);
 \draw[arrow] (d.east) -- (4.79,-4.47) |- (read.west);
@@ -52,64 +52,45 @@
 \node[cue] at (11.18,-3.52) {No};
 \fill[inkblue] (12.55,-3.52) circle (1.25pt);
 \end{tikzpicture}
-\caption{December research architecture. The name walk operates only on eligible routes. A card records people, directed relations and verse references. An incomplete card goes to the model. The event branch handles eligible cases with no card. Direct answers can still depend on an earlier model reading of the question.}
+\caption{End-to-end signal-adaptive GraphRAG. The route determines
+which candidate sources enter rank fusion. The ordered passages
+support model generation and, for kinship questions, the two
+verification branches shown here. RQ1 examines passage selection,
+RQ2 the use of evidence cards and RQ3 the use of episode roles.}
 \label{fig:architecture}
 \end{figure*}
 
-Figure~\ref{fig:architecture} shows the pipeline we use for the
-remaining experiments. Its interface between retrieval and reasoning
-is a list of sources with verse identifiers. We refer to the fixed
-retrieval configuration as \textbf{D1} and to the full answering policy
-as \arm{event}. We distinguish the initial retrieved sources from
-additional verses consulted during reasoning. This lets us determine
-when two answers used different evidence even though their first
-retrieval step was identical.
+The architecture links corpus preparation, retrieval and answering
+through verse identifiers (Fig.~\ref{fig:architecture}). We align
+the text of the 66 source PDFs with passage boundaries, index the
+passages and extract names and relations. At query time, PostgreSQL
+provides verse and passage text, Qdrant supplies dense candidates
+and Neo4j supports the passage--name walk.
 
-\subsection{Source, Verse Units and Passages}
+The retriever maps a question $q$ to an ordered source list $S(q)$.
+An explicit verse reference gives priority to the requested text.
+A narrative description can instead activate graph expansion from
+dense results. The answer model receives the selected sources and
+any available evidence card unless the system can return a verified
+answer directly. We track supplementary verses used for verification
+separately from $S(q)$ when measuring retrieval.
 
-We use the Traditional Chinese RCUV, the edition that renders God as
-Shangdi. The text audit identified the translation from its contents
-despite a different edition label on the PDF copyright page. The
-rebuild reads all 66 book PDFs directly. The earlier conversion
-through Markdown had lost 4,446 characters across 268 verses, omitted
-all 116 psalm superscriptions and introduced ten spurious verses.
-The rebuilt text preserves source characters separately from the
-normalized reading text, including 25 recorded character corrections.
+\subsection{Corpus and Evidence Units}
 
-We distinguish a \emph{unit}, the text under one printed verse label,
-from a \emph{slot}, a numbered position used to align references.
-Of 31,021 units, 70 combine several verse numbers. These merged units
-occupy 141 slots. Together with 30,951 single-number units they cover
-31,092 positions. The reference grid contains another 11 positions
-for textual variants whose numbers occur only in footnotes. We keep
-their status explicitly and never synthesize a verse for them.
+We use all 66 books of the Traditional Chinese RCUV (Shangdi
+edition). A \emph{unit} contains text under one printed verse label.
+A \emph{slot} is a numbered position against which we align
+references. Of 31,021 units, 70 span 141 slots and 30,951 occupy
+one slot each. Eleven additional positions correspond to variant
+numbers found only in footnotes. The alignment grid thus contains
+31,103 slots.
 
-Headings and chapter boundaries organize the text into 2,610
-pericopes (literary sections) and 2,773 retrievable passages.
-A passage may start within a verse. When context contains only part
-of a verse, a slot match alone cannot establish that the relevant
-clause is visible. We retain passage boundaries for subsequent
-checks. The index represents 2,604 passages directly and the other
-169, which exceed 768 tokens, as 433 chunks. With one additional
-record per verse unit, the index contains 34,058 dense vectors of
-dimension 1,024. Chunks map back to their passage before the walk
-selects its seeds.
-
-\subsection{Consistent Versions Across Stores}
-
-The build records nine layers covering the source, normalized text,
-structure, embeddings, names and parallel references, registered
-events, routing vocabulary, structured relations and graph.
-PostgreSQL stores the text for each source. Qdrant returns
-dense candidates, and Neo4j exposes the versioned graph. An
-intermediate October release ran without Neo4j. The November build
-restored the graph with the new identity rules. Every December
-comparison here uses build \code{b20261103\_615c1ceb} and graph
-revision \code{46c0eefacbf2}.
-
-The research process reads a staging copy of this build. It can
-construct additional relations in memory and retrieve their supporting
-verses. These operations leave the published graph unchanged. The
-production service (r15) has separate kinship, reign and age features.
-We disable those features for the initial retrieval comparison so
-that adding a relationship cannot silently change the baseline list.
+Headings and chapter boundaries divide the 1,189 chapters into
+2,610 literary sections and 2,773 retrievable passages. A passage
+can begin within a verse, so a slot match can cover only part of
+the relevant text. We encode each verse unit and each passage
+using BGE-M3~\cite{chen2024bgem3}. We split the 169 passages that
+exceed 768 tokens into 433 chunks. Together with 2,604 unsplit
+passages and the verse units, the index contains 34,058 vectors
+of dimension 1,024. Chunks map to their parent passage for graph
+expansion.

@@ -1,229 +1,276 @@
-\section{Results on the Rebuilt System}
+\section{Results}
 \label{sec:results}
 
-\subsection{The Earlier Service Comparison}
-
-The first V3 evaluation compared the routed control N with the
-service's complete graph configuration G, including its specialized
-cards. An AI judge scored coverage of the expected answer points,
-allowing partial credit. Across two runs, mean coverage was 50.88\%
-for N and 55.23\% for G. Resampling the 77 clusters gave a paired
-difference of $+4.35$ percentage points ($[1.88,6.84]$).
-Mean step recall rose from 77.16\% to 79.87\%. Both conditions
-averaged 6.02 sources, but the cards increased the total length of
-the supplied evidence. The comparison changed both retrieval and
-the information in the prompt. We now separate the walk from those
-cards and later score complete answers on the kinship subset.
-
-\subsection{Evidence Recovered and Displaced}
+\subsection{RQ1. Where Does the Walk Help?}
 
 \begin{table}[!t]
 \centering
-\caption{Retrieval from the complete source list. All values are
-percentages except the number of V3 questions with every step hit.}
+\caption{Evidence recovery from the complete initial list. Replace
+indicates whether the fifth position can change. All gives the
+number of questions with every step hit. Other outcomes are percentages.}
 \label{tab:retrieval}
 \footnotesize
-\setlength{\tabcolsep}{5pt}
-\begin{tabular}{@{}lrrrr@{}}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}llrrrr@{}}
 \toprule
- & \multicolumn{2}{c}{V3 ($n=154$)} & \multicolumn{2}{c}{GT v2 ($n=500$)} \\
-\cmidrule(lr){2-3}\cmidrule(l){4-5}
-Policy & Step recall & All steps & Verse recall & Anchors \\
+ & & \multicolumn{2}{c}{Complex ($n=154$)} & \multicolumn{2}{c}{General ($n=500$)} \\
+\cmidrule(lr){3-4}\cmidrule(l){5-6}
+Walk & Replace & Steps & All & Verses & Anchors \\
 \midrule
 \retrievalRows
 \bottomrule
-\end{tabular}
+\end{tabular*}
 \end{table}
 
 \begin{table}[!t]
 \centering
-\caption{Planned retrieval contrasts in percentage points with
-paired 95\% bootstrap intervals.}
+\caption{Paired changes in recall in percentage points with
+95\% bootstrap intervals. The first three rows are primary.
+Walk alone and literal names use no replacement and compare with
+no walk. Dense seeds and parallel links each add one component
+with replacement enabled.}
 \label{tab:differences}
 \footnotesize
-\setlength{\tabcolsep}{4pt}
-\begin{tabular}{@{}lcc@{}}
+\setlength{\tabcolsep}{2pt}
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lcc@{}}
 \toprule
-Contrast & V3 step recall & GT v2 verse recall \\
+Change & Complex steps & General verses \\
 \midrule
 \differenceRows
 \bottomrule
-\end{tabular}
+\end{tabular*}
 \end{table}
 
-Tables~\ref{tab:retrieval} and~\ref{tab:differences} show a
-trade-off. Compared with N, D1 increased step recall on 14 complex
-questions and reduced it on two. Six more questions had every step
-hit, a difference of 3.90 percentage points (95\% interval
-$[0.65,7.38]$). On the general set, verse recall rose on nine
-questions and fell on 23. The mean difference was $-0.78$
-percentage points. The two benchmarks use different units of
-evidence, so the magnitudes should be read within each benchmark.
+The two-round walk with replacement recovered more evidence on
+complex questions and displaced evidence on general questions
+(Tables~\ref{tab:retrieval} and~\ref{tab:differences}). Relative
+to no walk, step recall improved on 14 complex questions and fell
+on two. Eight questions gained complete coverage and two lost it,
+a net gain of six out of 154. On the general collection, verse
+recall improved on nine questions and fell on 23. Excluding the
+ten questions with potentially incomplete annotations in a
+sensitivity analysis gave a similar decrease, from 81.54\% to
+80.82\%. The two collections measure different units of evidence,
+so we interpret their changes separately.
 
-Most of the reduction on general questions is visible when we
-enable replacement alone. D1 changed the final sources on 213
-general questions relative to D0. Verse recall rose on eight and
-fell on 19. D0 differed from N by just $-0.08$ percentage points
-($[-0.22,0.03]$). On V3 the replacement contrast was positive on
-average, with an interval spanning zero. The change can affect both
-the fifth passage and the later additions.
+\subsubsection{Candidate admission versus displacement}
+With replacement disabled, admitting two-round candidates raised
+step recall by 1.79 points and changed general verse recall by
+$-0.08$ points. Enabling replacement with the same ranked pool
+increased step recall on six questions and reduced it on one.
+The mean increase of 1.14 points has an interval spanning zero.
+On general questions, eight improved and 19 declined. The decrease
+of 0.70 points accounts for most of the joint decrease of 0.78
+points. For example, a complex question asks who anointed Jehu,
+where, and at whose instruction. The ranked list contained the
+passage beginning at 2~Kings~9:1. Replacement displaced it with
+a passage beginning at 1~Kings~1:5, losing evidence required
+for the subquestions.
 
-Adding the second round changed source identifiers or ordering for
-33 V3 questions. Step recall improved for five and fell for three.
-Three questions gained and three lost complete step coverage.
-The mean improvement of 0.27 percentage points relative to A1
-is small compared with the D1 versus N difference. Adding the
-parallel term alone (A1 versus B1) changed the final list on two
-complex and nine general questions, with identical item-level
-retrieval scores.
+\subsubsection{Expansion depth}
+A second round improved step recall on five questions and reduced
+it on three. The number with every step hit stayed at 84, with
+three gains and three losses. Adding parallel links alone changed
+the source list on two complex and nine general questions without
+changing any measured retrieval outcome. Literal matching with
+replacement had the highest observed step recall (81.76\%).
+Its advantage over two rounds with replacement was 1.68 points
+(95\% interval $[-0.37,3.55]$). We find no clear benefit from
+deeper propagation on these questions.
 
-The simpler literal-name condition L1 had the highest V3 mean
-(81.76\%) and 90 complete hits. Its difference from D1 was
-$+1.68$ points ($[-0.37,3.55]$). In a post hoc sensitivity check
-on an older set of 113 complex questions, L1 and D1 respectively
-retrieved every step for 35 and 37 questions. D1 serves as a fixed
-reference for the answering experiments. These results provide no
-basis for selecting a universally optimal number of expansions.
+\begin{table}[!t]
+\centering
+\caption{Exploratory changes in recall at successive points in
+retrieval. The first three contrasts score the core alone. The
+last two measure each addition to the two-round policy with
+replacement, in the order shown. Units are percentage points
+with paired 95\% intervals.}
+\label{tab:prefix}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lcc@{}}
+\toprule
+Change & Complex steps & General verses \\
+\midrule
+\prefixRows
+\bottomrule
+\end{tabular*}
+\end{table}
 
-\subsection{A Paired Reading of Changed Cases}
+\subsubsection{Isolating the fifth position}
+The general-question loss was already present in the core
+(Table~\ref{tab:prefix}). Changing only the fifth position
+improved verse recall on ten questions and reduced it on 25,
+a mean change of $-1.12$ points. The corresponding full-list
+difference was $-0.70$ points. Subsequent additions therefore
+offset part of the loss. For complex questions, the core and
+full-list estimates were similar ($+1.24$ and $+1.14$ points).
 
-The planned diagnostic selected the 16 V3 questions whose step
-recall differed between D1 and N. With no cards, N, D0, A1 and D1
-produced 1, 4, 6 and 6 completely correct answers, respectively,
-in a single generation pass. We hid the condition labels during
-this diagnostic. Selection by a change in retrieval excludes many
-questions on which answers could still differ. These counts apply
-only to the selected cases.
+With two rounds and replacement enabled, the registry appended
+a passage on three complex and 24 general questions. This covered
+additional annotated verses on 15 general questions and no
+additional steps on complex questions. BM25 appended a passage
+on every question, increasing recall on 18 complex and 51
+general questions. An extra passage cannot reduce these coverage
+measures. These results do not compare alternative ways of
+spending the same passage budget.
 
-One question starts with the foot washing and asks who brought
-Peter to Jesus. Literal matching found no useful name candidate.
-One round of expansion brought John~1:35 onward to rank two,
-allowing the answer to identify Andrew and his declaration about
-the Messiah. In a different question asking who anointed Jehu,
-where, and at whose instruction, D0 retained the account beginning
-at 2~Kings~9:1. Replacement selected a passage beginning at
-1~Kings~1:5 instead. The generated answer retained Jehu's name
-but lost the other requested details.
+\subsection{RQ2. Which Answers Change Under Verification?}
+
+\begin{table}[!t]
+\centering
+\caption{Correct answers in runs 1 and 2. The final column is the
+subset of the 35 kinship questions accepted by the card verifier.
+The genealogy sets contain paired questions about each chain.}
+\label{tab:answers}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lcccc@{}}
+\toprule
+Policy & Kinship & Genealogy I & Genealogy II & Accepted \\
+Questions & 35 & 8 & 12 & 17 \\
+\midrule
+\answerRows
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\begin{table}[!t]
+\centering
+\caption{Verified versus Card on 35 kinship questions. Gains and
+losses count changes in binary correctness. The last column gives
+the change in percentage points and an exploratory 95\% interval
+from resampling 21 clusters.}
+\label{tab:card-effects}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lrrrc@{}}
+\toprule
+Run & Gains & Losses & Unchanged & Difference [interval] \\
+\midrule
+\cardEffectRows
+\bottomrule
+\end{tabular*}
+\end{table}
+
+The resolver produced a card on 25 of 35 kinship questions.
+The verifier accepted 17, leaving eight with a card and ten
+without one for model generation under Verified. On the same 17
+accepted questions, the model using Card answered 13 and 11
+correctly, compared with 17 programmatic answers graded correct
+in both runs (Table~\ref{tab:answers}). The remaining 18 answers
+were identical between these policies by construction.
+
+Across all 35 questions, verification raised correct counts from
+24 to 28 and from 20 to 26. No correct answer became incorrect
+(Table~\ref{tab:card-effects}). The four gains in the first run
+occurred in three clusters, and the six in the second occurred
+in five. The first interval includes zero. The intervals describe
+how sensitive the gains are to the mix of question clusters under
+each set of model outputs.
+
+In genealogy set~I, the verifier accepted seven questions and
+the model already answered those seven correctly. The remaining
+question names Shammai without specifying a chapter. The reference
+uses 1~Chronicles~6 and the model selected a namesake in
+1~Chronicles~8. In set~II, the program answered all twelve
+questions, correcting one model error per run. These small sets
+illustrate how the benefit of verification depends on both
+coverage and errors in the generated answers.
+
+\subsection{RQ3. Can the Model Compose the Relationship?}
 
 \begin{table*}[!t]
 \centering
-\caption{The seven V3 questions handled by event rules. Extra/total
-counts verse positions outside D1 among all those cited for that
-question. Each pair gives binary correctness in runs 1 and 2.
-Direct rendering matched \arm{full} on all seven questions.}
+\caption{The seven questions with an episode match. Extra/total
+counts supporting verse positions outside the initial sources
+among all positions used for that question. Cells show correctness
+in runs 1 and 2. Direct answers are shared across runs.}
 \label{tab:cases}
 \footnotesize
-\setlength{\tabcolsep}{4pt}
-\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lllccccc@{}}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}llccccc@{}}
 \toprule
-ID & Narrative clue & Relation under the reference reading & Extra/total &
-\arm{checked} & \arm{quotes} & \arm{steps} & \arm{full} \\
+Narrative clue & Relation under the reference reading & Extra/total &
+Verses & Steps & Conclusion & Direct \\
 \midrule
 \caseRows
 \bottomrule
 \end{tabular*}
 \end{table*}
 
-\subsection{Effects of Identity and Direction Checks}
+Seven of the ten questions without cards matched an episode.
+These seven span six clusters. Six required supplementary lookup
+to obtain the full set of supporting verses. Counting positions
+separately for each question, 14 of 44 came from outside $S(q)$.
+The three generation conditions used the same verse positions in
+42 completions. Mean prompt lengths were 3,531 tokens for Verses,
+3,582 for Steps and 3,598 for Conclusion.
 
-In the preliminary manual diagnostic, inserting hand-edited
-relationships and giving the model a derived conclusion raised
-whole-answer correctness from 5 to 22 of 35 V3 questions in the
-first run. The same procedure reduced G8 correctness from 6 to 4
-of 8. A generic parent edge could lead the model to choose a
-paternal relation without evidence for the parent's role. We
-subsequently derived role constraints from the text and withheld
-a specific direction when the evidence was incomplete.
+With the supporting verses alone, the model answered one and two
+questions correctly. Steps yielded four and five correct answers
+(Table~\ref{tab:cases}). Each run gained three correct answers
+without losing any. For Jephthah's daughter, all four supporting
+verses were already present. In both runs, identifying the roles
+and the intermediate relationships changed the answer from
+granddaughter to niece.
 
-\begin{table}[!t]
-\centering
-\caption{Completely correct answers in runs 1 and 2. The last
-column is a subset of V3. The last four policies each modify
-\arm{checked} only for this subset.}
-\label{tab:answers}
-\footnotesize
-\setlength{\tabcolsep}{5pt}
-\begin{tabular}{@{}lcccc@{}}
-\toprule
-Policy & V3 kin & G8 & G12 & Event subset \\
-Items & 35 & 8 & 12 & 7 \\
-\midrule
-\answerRows
-\bottomrule
-\end{tabular}
-\end{table}
+The model still failed on the woman in the garden and the woman
+at the window in both runs. For the latter, it identified Jezebel
+and Ethbaal but called Ethbaal Joram's paternal grandfather in one
+run and his father-in-law in the other. Giving the derived term
+and explanation corrected all remaining errors. Conclusion and
+Direct thus agreed in correctness on all seven items. The observed
+tie leaves no evidence of a further accuracy gain from direct
+rendering once the conclusion is supplied.
 
-Table~\ref{tab:answers} reports the automatic procedure. Compared
-with \arm{plain}, the first evidence cards yielded 13 more correct
-V3 answers in each run. Better resolution and additional relations
-increased card availability from 19 to 25 of 35 questions, and
-increased correct answers by six and five. Checking all subquestions
-and rendering supported answers added a further four and six.
-In G12 the totals can hide opposing changes. At the \arm{linked}
-stage the model corrected the grandfather direction in one answer
-and reversed father and son in the last sentence of another.
-The program resolved both at the \arm{checked} stage.
-
-\subsection{What the Event Rules Contributed}
-
-The seven event questions span six V3 clusters. Across the seven
-paths the system cited 44 verse positions, counted per question.
-Fourteen came from outside D1. The three generation alternatives
-used these same 44 positions. Their mean prompt lengths were 3,531
-tokens for \arm{quotes}, 3,582 for \arm{steps} and 3,598 for
-\arm{full}. The comparison involved 42 new generations across the
-two runs. Table~\ref{tab:cases} gives the paths and individual
-outcomes.
-
-Simply supplying the verses yielded one and two correct answers
-among the seven. The intermediate roles and relations yielded four
-and five. For Jephthah's daughter (B22) the model switched from
-granddaughter to niece in both runs. For Joram (B16) it identified
-Jezebel and Ethbaal in both runs, yet gave the wrong term for
-the mother's father. Providing the term in \arm{full} yielded seven
-correct answers in each run. The program also returned seven
-correct answers directly. This tie gives no evidence that direct
-rendering improved correctness beyond supplying the conclusion.
-
-The final system rendered 17 V3 answers from checked cards and
-seven from event paths. All 24 were graded correct. Of the 11
-remaining model answers, nine and eight were correct. In total the
-system answered 33/35 (94.3\%) and 32/35 (91.4\%) correctly.
-Relative to \arm{checked}, five questions became correct in both
-runs and one additional question became correct in run two. No
-previously correct answer became incorrect in this comparison.
-The two genealogy sets stayed at 7/8 and 12/12. None of the new
-event paths applied there.
-
-\subsection{Does Retrieving Every Step Suffice?}
+\subsection{Overall Performance and Sensitivity}
+\label{sec:sensitivity}
 
 \begin{table}[!t]
 \centering
-\caption{Post hoc comparison by initial D1 step coverage on the
-35 V3 kinship questions. Cells give correct counts in runs 1 and 2.}
+\caption{Exploratory breakdown by initial step coverage. Each
+cell gives correct kinship answers in runs 1 and 2. Supplementary
+lookups do not count toward initial coverage.}
 \label{tab:strata}
 \footnotesize
-\setlength{\tabcolsep}{5pt}
-\begin{tabular}{@{}lrccc@{}}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lrccc@{}}
 \toprule
-D1 coverage & $n$ & \arm{plain} & \arm{checked} & \arm{event} \\
+Initial coverage & $n$ & Sources & Verified & Hybrid \\
 \midrule
 \stratumRows
 \bottomrule
-\end{tabular}
+\end{tabular*}
 \end{table}
 
-We joined the retrieval and answer records by question identifier
-after completing the experiments (Table~\ref{tab:strata}). D1
-hit every annotated step for 15 kinship questions. The model
-answered only two of these correctly in the first run and one in
-the second. Complete step coverage therefore left substantial room
-for errors in interpretation and composition. Both questions that
-the final system missed in both runs belong to this stratum.
+Hybrid returned 17 answers from cards and seven from episodes,
+all graded correct. The model answered nine and eight of the
+remaining eleven correctly, yielding 33/35 and 32/35 overall.
+The episode branch corrected five and six Verified answers,
+respectively. This difference combines episode matching, extra
+evidence and programmatic answering. Neither genealogy set triggered
+the episode branch.
 
-Among the other 20 questions the final policy answered 20 and 19
-correctly. An apparent success with missing steps can reflect
-supplementary lookup, a different valid path, or model knowledge.
-The groups also differ in question content. The result cannot
-establish that removing evidence helps or that the model inferred
-facts from incomplete context alone.
+Table~\ref{tab:strata} links initial retrieval and answering on the
+same 35 questions. The initial sources hit every annotated step
+for 15 questions. Sources answered only two and one of these
+correctly. Both questions that Hybrid missed in both runs also
+fell in this group. One answer identified Asaph's grandfather
+when asked about the grandfather of Asaph's son Joseph. The other
+failed to connect David's uncle Jonathan (1~Chronicles~27:32)
+to David's son Ithream (1~Chronicles~3:3). The groups differ in
+content, and Hybrid can look up more evidence. Their relative
+scores cannot establish the effect of withholding a passage.
+
+We also tested sensitivity to regenerating question readings and
+answers for Hybrid alone. The ordered initial sources and first
+reading prompts matched on all 55 questions. All seven episode
+answers and their citations were unchanged. One question about
+Chilion moved from a verified card to generation, leaving 16
+verified answers and 12 model answers. The model answered seven
+of these twelve correctly in each run. Both totals were 30/35,
+counting one incomplete response as incorrect. Genealogy scores
+remained 7/8 and 12/12. This check evaluates variability in the
+complete policy. The other conditions were not regenerated in
+this check.

@@ -1,62 +1,58 @@
-\section{Signal-Adaptive Retrieval and Answering}
+\subsection{Signal-Adaptive Retrieval and Rank Fusion}
 \label{sec:retrieval}
 
-\subsection{Routing the Question}
+\subsubsection{Query signals and routing}
+The router recognizes six signals for verse references, chapter
+references, multiple people, events, multiple books and places.
+It masks book names before searching for other names.
+It takes the longest non-overlapping matches and retains all
+associated targets. Explicit verse references receive direct
+lookup. Chapter requests can combine direct lookup with dense
+search and represent up to three chapters in one result. These
+two routes bypass graph expansion. Requests involving several
+books can trigger book-specific search, which takes precedence
+over a chapter-only lookup. Multi-book, person, event, place and
+fallback routes permit graph expansion. We use benchmark
+annotations to identify kinship questions because the routing
+lexicon groups many untyped names with places.
 
-The routing lexicon masks book names before matching other surfaces.
-It prefers longer non-overlapping matches, retaining all associated
-targets. Explicit verse references (R1) trigger direct SQL lookup.
-The requested verse and its owning passage receive priority. A
-chapter reference (R2) combines SQL and dense retrieval. For
-eligible ranges of up to three chapters, a chapter block can occupy
-one position. R1 and R2 bypass the walk.
-
-A question naming multiple books (R5) can request book-specific
-dense candidates. This route takes precedence over a chapter-only
-lookup for a multi-book question. The remaining signals include
-multiple people (R3), an event trigger (R4), and a place (R6).
-R3--R6 and the fallback route can add walk candidates. The route
-labels reflect vocabulary rules. The current dictionary provisionally
-assigns many untyped surfaces to the place class. R6 therefore
-received 142 of 154 complex questions, including questions about
-people. We use the benchmark annotations to identify kinship
-questions in the analysis.
-
-\subsection{The Passage--Name Walk}
+\subsubsection{The Passage--Name Walk}
 
 Let $P_0$ contain the first ten distinct dense passages with weights
 $b_p=1/\mathrm{rank}(p)$, and let $Q$ be the set of names literally
 matched in the question. Write $p\sim n$ for a mention of name $n$ in
-passage $p$, and $d_n$ for its inverse document frequency in the
-build. The first round assigns activation
+passage $p$. With $\mathrm{df}_n$ the number of passages mentioning
+$n$, we use $d_n=\ln(2773/\max(1,\mathrm{df}_n))$.
+The first round assigns activation
 \begin{equation}
  a_n=d_n\left(\mathbf{1}[n\in Q]+
               \sum_{p\in P_0:\,p\sim n} b_p\right).
 \end{equation}
-We exclude names occurring in more than 150 passages and keep up to
-30 names with the largest activation in $T$. The score of passage
+We exclude names occurring in more than 150 passages. The set $T$
+contains up to 30 remaining names with the largest activations.
+The score of passage
 $u$ after the first round is
 \begin{equation}
  s_1(u)=\sum_{n\in T:\,u\sim n}a_n d_n+
        0.5\sum_{p\in P_0:\,p\parallel u}b_p ,
 \end{equation}
 where $\parallel$ links the parent pericopes of parallel accounts.
-The second round uses the 20 highest positive first-round candidates
+The second round uses up to 20 top-scoring first-round passages
 as seeds, with weights normalized by the largest score. It repeats
 the name propagation with $Q$ empty and omits the parallel term.
 We retain up to ten passages ranked by $s_1+0.5s_2$. Both rounds
 operate on names. A parent or spouse edge cannot directly increase
 this score.
 
-\subsection{Rank Fusion and Conditional Replacement}
+\subsubsection{Rank Fusion and Conditional Replacement}
 \label{sec:fusionlayer}
 
 We merge walk candidates with the route's candidates, including
 dense search (configured depth 20). Each candidate records all
 strategies that found it. A newly proposed walk passage receives
 prior weight 0.5. Overlap preserves the higher applicable prior.
-BGE-reranker-v2-m3 scores query--candidate pairs. For each reranked
-item $u$ we use
+A multilingual BGE cross-encoder scores query--candidate pairs.
+For each reranked item $u$ we use
 \begin{equation}
  s_{\mathrm{fused}}(u)=(1-\alpha)s_{\mathrm{rr}}(u)+\alpha w(u),
  \qquad \alpha=0.3,
@@ -64,11 +60,9 @@ item $u$ we use
 \end{equation}
 where $w$ is the strategy prior. The walk's activation determines
 candidate admission. Its magnitude has no further term in
-(\ref{eq:fusion}). The same coefficient applies to all December
-conditions. The older coefficient ablation in
-Section~\ref{sec:legacy} used a different candidate pool.
+(\ref{eq:fusion}). We use the same coefficient in every condition.
 
-The ranked core has five positions with protections for requested
+The ranked core has up to five positions with protections for requested
 books and chapters. The replacement rule requires a full list, an
 unprotected last position, and no existing result found solely by
 the walk. It chooses the walk-supported candidate with highest
@@ -77,19 +71,20 @@ the first four items. If no candidate qualifies, the list stays
 unchanged. This rule can both recover a missing step and displace
 unique evidence.
 
-Finally, routes R4 and R5 can append one registered event anchor
-when the core is full and a trigger matches. A BM25 index over
-3,037 passage and chunk records uses character bigrams,
-$k_1=1.2$ and $b=0.75$. It appends the first of its top 30 results
+The event and multi-book routes can append one registered event
+anchor when the core is full and a trigger matches. A BM25 index over
+3,037 passage and chunk records uses character bigrams, retaining
+single-character runs, with $k_1=1.2$ and $b=0.75$. It appends
+the first of its top 30 positive matches
 sharing no verse with the current list, if available. We recompute
-both additions after core selection in each condition. All current
-retrieval scores cover the resulting source list, which can contain
-more than five items.
+both additions after core selection in each condition. The resulting
+list $S(q)$ can therefore contain more than five items.
 
-\subsection{From an Evidence Card to an Answer}
+\subsection{Evidence-Guided Answering}
 \label{sec:decision}
 
-The kinship procedure reads the question and D1 sources. Rules
+\subsubsection{Resolving people}
+The kinship procedure reads $q$ and $S(q)$. Rules
 and a language model identify references to people, requested
 directions and supporting verses. When endpoint resolution fails,
 a second reading can propose a name from the retrieved text.
@@ -100,22 +95,24 @@ checks each step for a unique eligible relative. A resulting
 \emph{card} records available evidence, which may include additional
 verses, role information and a derived relationship.
 
-The decision to return a direct answer requires a supported query
+\subsubsection{Verifying an answer}
+A direct answer requires a supported query
 form, consistent identities, evidence for the direction of the
 path and support for each requested field. For example, identifying
 a man's grandmother is insufficient when the question also asks
 whether she was a widow. For a paternal uncle, the checker retains
 both possibilities for relative age if the text does not establish
-which brother was older. For an unsupported form or incomplete card
-the model answers with the evidence available to it.
+which brother was older. For an incomplete card or unsupported
+form, the model receives the available card and the initial sources.
 
+\subsubsection{Matching a local episode}
 If no card is available after an eligible resolution failure, the
 system attempts to match a local episode. It checks the direction
 of the action, stated names, outcome and overlap of Chinese character
 bigrams with the retrieved scene. In the usual case the rule
 requires at least four shared bigrams. Birth and daughter patterns
 have additional or different thresholds. The scene itself must be
-present in D1. The procedure checks the complete verse text, with
+present in $S(q)$. The procedure checks the complete verse text, with
 one exception for a complete birth clause after a sentence boundary.
 It rejects unsupported extra requests and searches simple directed
 paths of up to three edges in the episode. The rule must yield

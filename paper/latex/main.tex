@@ -1,8 +1,4 @@
-%% ============================================================================
-%% Signal-Adaptive GraphRAG for Traditional Chinese Bible QA — full paper
-%% IEEE journal format (IEEEtran). Compile: pdflatex main && pdflatex main
-%% (bibliography is a manual thebibliography, ordered by first citation)
-%% ============================================================================
+% Compile with pdflatex until references stabilize.
 \documentclass[journal]{IEEEtran}
 
 \usepackage{cite}
@@ -12,8 +8,6 @@
 \usetikzlibrary{arrows.meta}
 \usepackage[hidelinks,pdfusetitle]{hyperref}
 
-\newcommand{\code}[1]{\texttt{#1}}
-\newcommand{\arm}[1]{\textsc{#1}}
 \definecolor{inkblue}{HTML}{204869}
 \definecolor{jade}{HTML}{11665E}
 \input{measurements}
@@ -27,60 +21,51 @@ and Rank Fusion}
 \author{Ko-Han~Chung, Yoke-Hou~Tan%
 \thanks{K.-H. Chung and Y.-H. Tan are with the Department of Intelligent
 Computing and Big Data, Chung Yuan Christian University, Taoyuan City,
-Taiwan (corresponding author: Y.-H. Tan).}%
-\thanks{Manuscript drafted July 7, 2026. Revised December 18, 2026.
-The December experiments use a separate research pipeline on the
-rebuilt corpus. Appendix~\ref{app:repro} identifies the archived runs.}}
+Taiwan (corresponding author: Y.-H. Tan).}}
 
-\markboth{Preprint --- December 2026}%
+\markboth{Signal-Adaptive GraphRAG for Traditional Chinese Bible Question Answering}%
 {Chung and Tan: Signal-Adaptive GraphRAG for Traditional Chinese Bible QA}
 
 \maketitle
 
 \begin{abstract}
-A retrieval system can find a passage about each person in a question
-and still confuse a maternal grandfather with a father-in-law. We study
-where a knowledge graph helps answer questions over the 66 books of the
-Revised Chinese Union Version. We separate two uses of the graph.
-A walk over names and passages proposes candidates for a signal-adaptive
-retriever that combines cross-encoder scores with retrieval priors.
-A second stage resolves people, checks directed family relationships,
-and can answer from verse-linked paths. When a question describes an
-unnamed participant, the system can bind a role within a single episode.
-Other questions go to a language model. On 154 complex questions, adding
-the walk and a conditional replacement of the last ranked passage raised
-mean evidence-step recall from 77.16\% to 80.09\%. On 500 general
-questions, mean verse recall fell from 80.88\% to 80.10\%. With initial
-retrieval fixed, the model alone answered 5 and 2 of 35 kinship questions
-completely in two generation runs. The combined system answered 33 and
-32 with access to additional verses. On the seven questions handled
-by event rules, giving the model the same verses yielded 1 and 2 correct
-answers. Adding intermediate relations yielded 4 and 5, and supplying the
-derived kinship term yielded 7 in both runs. Direct rendering matched
-that result. These are development results with shared inputs and one
-unblinded evaluator. The event rules did not activate on six additional
-birth narratives, leaving transfer to unseen families unresolved.
+We present a signal-adaptive GraphRAG architecture for Traditional
+Chinese question answering over all 66 books of the Revised Chinese
+Union Version. Verse references, book names and narrative clues
+determine how the retriever combines direct lookup, dense search
+and graph expansion. The retriever fuses cross-encoder relevance
+scores with strategy priors. The graph distinguishes names from
+individuals to avoid merging unrelated people. Verse evidence
+and narrative roles help resolve identities across passages.
+The system answers directly when it can verify every requested
+field and otherwise passes the evidence to a language model.
+With routing and rank fusion fixed, adding a passage--name walk
+and conditional replacement of the fifth result raised mean
+step recall from 77.16\% to 80.09\% on 154 complex questions.
+Mean verse recall fell from 80.88\% to 80.10\% on 500 general
+questions. With initial retrieval fixed on 35 kinship questions,
+verification and direct answering increased correct counts from
+24 to 28 and from 20 to 26 in two runs. The full system, including
+episode matching and supplementary lookup, scored 33/35 and
+32/35. These comparisons use development data and a single
+unblinded AI evaluator for answer grading.
 \end{abstract}
 
 \begin{IEEEkeywords}
-GraphRAG, knowledge graphs, kinship, question answering, rank
-fusion, retrieval-augmented generation, Traditional Chinese.
+GraphRAG, knowledge graphs, question answering, rank fusion,
+retrieval-augmented generation, Traditional Chinese.
 \end{IEEEkeywords}
 
 \IEEEpeerreviewmaketitle
 
 \input{sec1_intro}
-\input{sec6b_round3}
 \input{sec2_preprocessing}
 \input{sec3_kg}
 \input{sec4_retrieval}
 \input{sec5_evaluation}
 \input{sec6_experiments}
 \input{sec7_discussion}
-\input{appendix}
 
-\clearpage
-\IEEEtriggeratref{22}
 \input{refs}
 
 \end{document}

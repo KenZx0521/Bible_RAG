@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Recompute every Round 3 number in the paper (sec6b_round3.tex).
+"""Recompute Round 3 statistics for paper/archive/sec6b_round3.tex.
 
 Reads the three September 2026 evaluation archives
-(evaluation/results_{graph,no_graph,semantic}/) and prints:
+(evaluation/archive/round3_2026-09/results_{graph,no_graph,semantic}/) and prints:
 
   1. overall / legacy-100 / expansion-400 means per configuration
   2. paired differences with 95% bootstrap CIs (fixed seed)
@@ -29,7 +29,7 @@ from pathlib import Path
 
 import numpy as np
 
-EVAL_DIR = Path(__file__).resolve().parents[2] / "evaluation"
+EVAL_DIR = Path(__file__).resolve().parents[2] / "evaluation" / "archive" / "round3_2026-09"
 CONFIGS = ("graph", "no_graph", "semantic")
 GRAPH_STRATEGIES = {
     "graph_person", "graph_event", "graph_place", "graph",

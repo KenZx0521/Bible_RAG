@@ -1,136 +1,102 @@
-\section{Discussion and Limitations}
+\section{Discussion}
 \label{sec:discussion}
 
-\subsection{Which Decision Did the Graph Change?}
+\subsection{Evidence Recovery and Answer Construction}
 
-A name match can be useful for retrieval even if the name is
-ambiguous. Following a family relation through that same ambiguity
-can silently join two unrelated households. The two operations
-therefore have different requirements. The retriever can propose
-several passages and let a reranker compare them. A direct answer
-commits to a particular person and direction. The evidence needed
-for that commitment may lie outside the initial list.
+The results support different uses of graph information at
+different stages. A name shared by several people can help the
+retriever find a useful passage. The same ambiguity can invalidate
+a family relationship. For retrieval, allowing two-round
+candidates to compete in the ranked pool recovered evidence on
+complex questions with little average change on general questions.
+Reserving the opportunity to replace a result incurred a measurable
+cost on the general collection. The literal policy also performed
+well, so additional propagation needs a justification beyond the
+presence of multiple reasoning steps in a question.
 
-The B16 example illustrates a further distinction between
-recognizing an individual and choosing a Chinese kinship term.
-The route from the king through his mother to her father specifies
-\emph{w\`aiz\v{u}f\`u} (maternal grandfather). Substituting
-\emph{z\v{u}f\`u} makes the relationship paternal in the rubric used
-here. The model's other answer, \emph{yu\`ef\`u}, introduces a
-marriage link absent from the path. Both mistakes survive a check
-that asks only whether the names occur in the supplied verses.
+The verifier corrected errors on questions that the resolver
+could already represent. The episode procedure extends coverage
+when a description identifies an unnamed participant. Even on a
+matched episode, naming the participants can leave the direction
+of a relationship unresolved. In the opening example, the path
+through Joram's mother specifies \emph{w\`aiz\v{u}f\`u} (maternal
+grandfather). Under the reference reading, \emph{z\v{u}f\`u}
+(paternal grandfather) changes the first link in the path, and
+\emph{yu\`ef\`u} (father-in-law) introduces a marriage link.
+Both errors survive a check that considers only the names in
+the answer. Supplying the term lets us test whether the model
+can convey it, while withholding it tests composition.
 
-The most informative comparison on the seven event items holds
-the verse positions fixed. The change from \arm{quotes} to
-\arm{steps} was three additional correct answers in each run.
-From \arm{steps} to \arm{full} the differences were three and two.
-The former comparison was exploratory and the prompts differed in
-length. The latter gives the model the target relation explicitly.
-It measures the utility of supplying a conclusion and the model's
-ability to convey it. The model's independent ability to derive
-that conclusion remains a separate question.
+\subsection{Rule Coverage and Transfer}
 
-\subsection{Residual Errors and Citation Quality}
+We designed episode rules with access to development errors,
+including five recurring failures to identify people. Some rules
+describe a single family. On six additional birth narratives,
+five questions already had cards and the other lacked a qualifying
+path. The episode branch handled none of them. These questions
+share some people and verses with the development data, and no
+accuracy estimate for newly matched stories follows from this
+probe.
 
-Three V3 questions account for the remaining errors. In B18,
-Jonathan is David's uncle (1~Chronicles~27:32) and Ithream is
-David's son (1~Chronicles~3:3). The resolver could not connect
-the two to identify Jonathan as Ithream's great-uncle. In B20,
-the question asks for the grandfather of Joseph, the son of Asaph.
-The generated answer instead identifies Asaph's grandfather.
-A19 has no accepted path and loses the maternal great-grandfather
-relation in the second run. The G8 error F02a names Shammai without
-enough context to distinguish namesakes in 1~Chronicles~6 and~8.
-For such questions a request for a passage or family could be
-more useful than a single confident answer.
+With the initial evidence held fixed, the rules accepted seven
+valid paraphrases and rejected seven negative controls, including
+a reversal of who greeted Jephthah. These examples informed rule
+design and serve as regression tests. On the other 119 complex
+questions outside the kinship subset, no episode rule fired.
+We checked activation only. The whole-answer scores apply to
+the kinship and genealogy sets.
 
-An answer can also pass the whole-answer rubric despite a citation
-error. In a generated answer to B21 the model named Chilion correctly
-but cited Ruth~3:2 for a family detail given in Ruth~1:2. The
-checked version records the relevant verses. A list of identifiers
-makes inspection possible, but a reviewer must still decide whether
-each cited verse supports the assigned identity or edge. For A13
-the system connects the young priest in Judges~17 with Jonathan in
-Judges~18 by following his service across chapters. We report this
-as an inference under the reference interpretation.
+\subsection{Threats to Validity}
 
-\subsection{Transfer and False Matches}
-\label{sec:transfer}
+The study uses one translation, one answer model and questions
+available during development. We cannot infer generalization to
+unseen families from two runs over the same items. The small
+number of matched episodes also limits what can be inferred from
+the tie between Conclusion and Direct. Further tests should hold
+out families and episodes before designing rules and include
+ambiguous and unanswerable questions.
 
-After freezing the initial event rules, we sampled six additional
-birth questions from textual patterns and ran D1 again. Five already
-had cards. One lacked an eligible path. The new branch activated
-on none of them, and both versions answered four of six correctly.
-These questions share some people and verses with the development
-data. The comparison measures how often the branch applied here.
-It gives no estimate of its accuracy on a newly matched story.
+A single unblinded evaluator can favor a familiar explanation or
+miss a citation error. For instance, one generated answer named
+Chilion correctly but cited Ruth~3:2 for a family detail given in
+Ruth~1:2. In the regeneration check, one answer correctly identified
+two brothers but added an unsupported detail about the child's
+mother. Penalizing that detail would reduce the second score from
+30/35 to 29/35. Blinded independent judgments for each requested
+field and each citation would make these distinctions measurable.
 
-A separate check kept the original D1 evidence and changed only
-the wording. Initially the system accepted four of seven valid
-paraphrases and wrongly accepted three of seven negative controls.
-Among the errors were a counterfactual recovery of the child who
-died and a reversal of the person who greeted Jephthah. We revised
-the action and outcome checks using these examples. The final
-rules accepted all seven paraphrases and rejected all seven
-controls. These are regression tests. They cannot estimate a
-false-acceptance rate on unseen questions.
+The comparisons leave several effects unidentified. The primary
+retrieval comparisons hold the fusion weight and the lexical
+retrieval procedure fixed. The card comparison holds the resolver
+fixed, so it cannot measure the separate value of identity resolution. The
+episode prompts vary in length, and the answer policies use
+different numbers of model calls. A separate experiment with
+matched context lengths and inference budgets would help distinguish
+the effects of structured evidence from additional computation.
 
-The event branch also left the other 119 V3 questions on their
-previous paths. We checked the routing decisions without rerunning
-answer evaluation on those questions. Consequently the kinship
-results do not estimate answer accuracy for the full V3 collection
-or the general benchmark.
+\subsection{Reproducibility}
 
-\subsection{Threats to Validity and Next Evaluation}
-\label{sec:limitations}
-
-We designed the episode rules after inspecting five repeated
-failures to identify people. Individual patterns sometimes describe
-a single family. Selecting the seven matching questions conditions
-on the system's own decision to act. The high direct-answer scores
-combine this selection with prior exposure to the examples.
-Correlated questions, shared readings and reused answers further
-limit the effective sample size. One AI evaluator made the main
-judgments without blinding. A change in interpretation or in how
-strictly one grades an explanation can change a small-set result.
-
-The initial D1 sources are fixed across answer conditions. The
-additional lookups, reading calls and answer lengths are not
-matched. We did not measure deployment latency for this pipeline.
-A comparison at fixed token and inference budgets would help
-separate access to additional text from the use of structured
-relations. Results concern this translation and local model.
-Ambiguities in another translation may require different rules.
-
-A confirmatory study should hold out whole families and stories
-before rule design, grouping shared people and source passages to
-reduce leakage. Independent annotators should judge identities,
-relationship direction, each requested field and support for
-each inference with condition labels hidden. Evaluation should
-include ambiguous, contradictory and unanswerable questions.
-Reporting how often the program acts alongside its correctness
-when it acts would reveal the trade-off between coverage and
-incorrect commitments. An end-to-end comparison should also score
-the remaining generated answers under the same budget.
+The \href{https://github.com/KenZx0521/Bible_RAG}{study repository}
+contains the experiment definitions, per-question scores, episode
+paths and scripts for paired analysis. We match records by question
+and verify that the two card policies give identical scores wherever
+the verifier declines to answer. We apply the same check outside
+the matched subset for all episode conditions. The retrieval
+analysis also checks the complete lists against the original scores
+before measuring their shorter prefixes. Regenerating the outputs
+requires local corpus and alignment files, question data and model
+weights. The full completions remain local, which limits independent
+review of the judgments.
 
 \section{Conclusion}
 \label{sec:conclusion}
 
-The graph influences both which passages the system retrieves
-and what relationship it reports. Adding the generic walk and conditional
-replacement to a routed baseline recovered all annotated steps for
-six more complex questions overall, while reducing mean verse
-recall on the general benchmark. The second expansion alone
-accounted for little of the change.
-
-At answer time, the clearest evidence comes from tracing the
-decision from a person to a directed relationship. On seven
-development questions, supplying the same verses with intermediate
-relations improved the model's answers, and supplying the final
-term resolved the remaining mistakes. The research system retains
-direct rendering for supported paths so that a reader can inspect
-the people, direction and sources behind each conclusion. Its
-33 and 32 complete answers on 35 kinship questions document the
-development cases it now handles. The six additional birth
-questions show why testing coverage on new stories is the next
-step.
+Our signal-adaptive GraphRAG architecture uses names to retrieve
+passages and verse-supported identities to reason across them.
+With routing and rank fusion fixed, graph expansion improved
+complex-question step recall. Replacing the fifth result accounted
+for most of the loss in general-question verse recall. In the
+kinship case study, verification corrected four and six answers
+across two runs. On seven matched episodes, supplying the derived
+term and rendering it directly yielded the same accuracy. Tests on
+unseen stories should measure both rule coverage and correctness.
