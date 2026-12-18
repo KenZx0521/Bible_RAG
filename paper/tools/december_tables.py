@@ -7,6 +7,7 @@ import csv
 import json
 import runpy
 from pathlib import Path
+from statistics import mean
 
 import numpy as np
 
@@ -14,6 +15,7 @@ PAPER = Path(__file__).resolve().parents[1]
 RUNS = PAPER.parent / "evaluation" / "experiments"
 WALK = RUNS / "2026-12-17_kg_ablation"
 KIN = RUNS / "2026-12-17_kin_events"
+R3 = RUNS / "2026-12-18_r3"
 TARGET = PAPER / "latex" / "measurements.tex"
 
 # English glosses of the episode paths in role_paths.json.
@@ -94,6 +96,30 @@ def prefix_effects(retrieval, seed):
         diff = np.array([[float(q[a]) - float(q[b]) for _, a, b in comparisons] for q in group])
         columns.append(paired_deltas(diff, [r["cluster"] for r in group], seed))
     return zip(*columns, strict=True)
+
+
+def multi_person_rows(original):
+    revised = rows(R3 / "retrieval_scores.csv")
+    routes = {(r["dataset"], r["qid"]): r["route"] for r in original}
+    ids = {(r["dataset"], r["qid"]) for r in revised}
+    if len(routes) != len(original) or len(ids) != len(revised) or ids != routes.keys():
+        raise ValueError("Unexpected question set in the R3 follow-up")
+    changed = set()
+    for row in revised:
+        key = row["dataset"], row["qid"]
+        old, new = routes[key], row["route"]
+        if old != new and (old not in ("R4", "R6") or new != "R3"):
+            raise ValueError(f"Unexpected route change for {key}")
+        if row["changed"] == "1":
+            changed.add(key)
+    graded = rows(R3 / "answer_pairs.csv")
+    if len(graded) != len(changed) or changed != {(r["dataset"], r["qid"]) for r in graded}:
+        raise ValueError("Graded pairs must cover exactly the changed input lists")
+    for code, name in (("gt", "General"), ("v3", "Complex"), ("dev", "Earlier development")):
+        subset = [r for r in revised if r["dataset"] == code]
+        recall = [100 * mean(float(r[col]) for r in subset) for col in ("recall_before", "recall_after")]
+        yield [name, len(subset), sum(r["route"] == "R3" for r in subset),
+               sum(int(r["changed"]) for r in subset), *(f"{v:.2f}" for v in recall)]
 
 
 def render():
@@ -180,6 +206,7 @@ def render():
         strata.append([label, len(subset), *(scores(subset, stage)
                         for stage in ("plain", "checked", "event"))])
     data.append(macro("stratumRows", strata))
+    data.append(macro("multiPersonRows", multi_person_rows(retrieval)))
     return "\n".join(data)
 
 
