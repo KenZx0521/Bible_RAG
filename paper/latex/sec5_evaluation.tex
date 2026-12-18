@@ -243,3 +243,37 @@ as an exploratory analysis. The 95\% intervals are unadjusted
 for multiple comparisons and condition on the observed outputs.
 They omit uncertainty from rule design, generation and grading.
 We report individual outcomes for the small episode subset.
+
+\subsection{Follow-up Study of Multi-Person Questions}
+\label{sec:r3design}
+
+After completing the three comparisons, we replayed routing on
+the 500 general and 154 complex questions and on 113 earlier
+development questions. We first varied the lexicon within the
+same retrieval implementation. We then fixed the revised lexicon
+and tested an optional search for passages mentioning at least
+two of the first six unambiguous person-name targets. At most
+five additional passages enter reranking. Only the highest
+ranked of these competes for an occupied position. We adopted
+this limit after observing a lost reasoning step when several
+such passages displaced other evidence. We generated paired
+answers only where the inputs to generation differed.
+
+We separately constructed 68 questions from lists of sons in
+the source text. We excluded queried names found in the earlier
+question sets, development examples and tests. We fixed the
+questions and reference verses before inspecting retrieval
+results. Each of 15 sibling pairs supplied four questions. Two
+asked for the relation, reversing the names and changing the
+wording on the second. A third asked for the next listed son
+and his relation to the first. A fourth asked whether the list
+alone established birth order or a shared mother. Four pairs of
+paternal cousins supplied two relation questions each. These
+68 prompts represent 19 families.
+
+We compared the standard prompt, a prompt with verse labels and
+kinship instructions, the latter with path verification, and
+verification with the additional co-mention search. We reused
+identical model requests. A single evaluator graded 150 distinct
+answers with condition labels hidden, recording citation errors
+separately. Later rule changes used these cases for development.

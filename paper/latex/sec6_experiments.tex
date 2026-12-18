@@ -274,3 +274,68 @@ counting one incomplete response as incorrect. Genealogy scores
 remained 7/8 and 12/12. This check evaluates variability in the
 complete policy. The other conditions were not regenerated in
 this check.
+
+\subsection{Follow-up Results for Multi-Person Questions}
+\label{sec:r3results}
+
+The original router assigned none of 767 questions to R3. The
+revised lexicon moved 166 questions from the name and place
+route and three from the event route. The remaining 598 retained
+their routes. Replaying the walk experiment changed no passage
+identifier, rank or score. The affected routes share their
+candidate policies, and R3 preserves event anchors. This isolates
+a previously unused decision in the router.
+
+\begin{table}[!t]
+\centering
+\caption{Exploratory retrieval with the revised lexicon. R3
+counts questions assigned to the multi-person route. Changed
+counts lists whose membership or order changed when co-mention
+search was enabled. Recall (\%) is verse recall for general
+questions and step recall for the other two collections, averaged
+over the entire collection.}
+\label{tab:r3}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\toprule
+ & & & & \multicolumn{2}{c}{Mean recall} \\
+\cmidrule(l){5-6}
+Collection & Questions & R3 & Changed & Off & On \\
+\midrule
+General & 500 & 55 & 6 & 80.10 & 80.15 \\
+Complex & 154 & 70 & 10 & 80.09 & 80.74 \\
+Earlier development & 113 & 44 & 3 & 64.29 & 64.07 \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+Of 169 questions routed to R3, 147 provided enough identifiable
+names for co-mention search. The search added candidates for
+99 questions and changed 19 final lists (Table~\ref{tab:r3}).
+The number of complex questions with evidence for every step
+rose from 84 to 87. On the earlier development set, one question
+lost a required step when an added passage displaced another
+source. Among the 19 changed inputs, three answers improved
+from incorrect to partial, one fell from complete to partial
+and 15 retained their grade. None gained a complete answer.
+
+On the separate 68 family questions, the standard prompt
+yielded 58 complete answers. The verse-labelled prompt yielded
+62, as did both verification conditions. Verification applied
+to 12 questions and missed all 19 reversed paraphrases. Five
+of the six errors under verification involved paternal cousins.
+The remaining answer inferred seniority from the order of sons
+in 1~Chronicles~1:6.
+
+We then extended the parser and required verse-supported
+parent links for both branches of a cousin relationship.
+For ambiguous names the evidence must select a unique pair
+of individuals. We also separated the printed order of names
+from claims about birth order or a shared mother. In a regression
+test, 30 sibling and eight cousin questions passed checks on
+the directed paths, citations and conclusions. The other 30
+passed checks against the verse lists alone. Both retrieval
+settings passed all 68 checks. The revisions used these same
+questions, so the regression result measures coverage of known
+cases and cannot estimate accuracy on new families.

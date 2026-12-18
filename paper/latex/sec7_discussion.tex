@@ -48,6 +48,13 @@ the kinship and genealogy sets.
 
 \subsection{Threats to Validity}
 
+The R3 follow-up illustrates two further limits. Activating a
+route can leave the evidence unchanged. Even when a retrieval
+policy supplies a missing step, the answer may omit another
+requested fact. The co-mention ranking rule was tuned on these
+collections. The family questions also share templates and
+relatives, limiting the variety of independent tests.
+
 The study uses one translation, one answer model and questions
 available during development. We cannot infer generalization to
 unseen families from two runs over the same items. The small
@@ -79,11 +86,18 @@ the effects of structured evidence from additional computation.
 The \href{https://github.com/KenZx0521/Bible_RAG}{study repository}
 contains the construction code, registries, experiment definitions,
 per-question scores, episode paths and scripts for paired analysis.
-Our retrieval experiments use build \texttt{b20261103\_615c1ceb}.
+The code for the three main comparisons is available at commit
+\texttt{30a8cb6}. They use data build \texttt{b20261103\_615c1ceb}.
 Rebuilding it requires specifying the date \texttt{20261103}
 because the experiment checks the full identifier. In a local
 rebuild from the PDFs, all nine data layers and the vector
 attachments matched the archived files byte for byte.
+
+The \href{https://github.com/KenZx0521/Bible_RAG/tree/e311345/evaluation/experiments/2026-12-18_r3}{R3 follow-up}
+used the same passages, vectors and graph. We substituted
+the routing lexicon and dependent genealogy files from build
+\texttt{b20261218\_cea0f690} in a separate process. The archive
+separates initial answer grades from subsequent regression checks.
 
 The build also reads historical text exports for comparison,
 earlier identifiers for mapping and old embeddings for
