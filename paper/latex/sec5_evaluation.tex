@@ -40,22 +40,54 @@ Table~\ref{tab:controls} specifies which inputs are shared.
 We use one corpus index, one set of graph construction rules and
 one model per task. We vary only the decisions described below.
 
-\subsection{Questions and Dependence}
+\subsection{Question Construction, Annotation and Dependence}
 
-The \emph{complex} collection contains 154 questions in 77
-clusters, covering disambiguation (39), kinship (35), temporal
-reasoning (40) and multi-hop retrieval (40). The clusters group
-questions about shared people or events across categories.
-Language models helped author and review these questions. The \emph{general}
-collection contains 500 questions with annotated verse references.
-A text audit located 16 quoted clauses from ten general reference
-answers outside their annotated verses. These could be supplementary
-evidence. We retain all 500 questions and the original annotations
-in the primary analysis.
+\subsubsection{Complex questions}
+Language models drafted 191 questions from sampled passages
+without access to the graph, system outputs or earlier questions.
+Each draft included an answer, its key points and the verse
+slots supporting each reasoning step. In a separate pass,
+language models checked each draft against the text, accepting
+39 unchanged, revising 146 and rejecting six. For 58 questions
+whose wording or answer changed, we
+obtained a fresh solution with the reference answer withheld.
+We removed three ambiguous questions and seven duplicates.
+Limiting each group of related questions within a category to
+two items removed another 21.
 
+The resulting 154 questions cover disambiguation (39),
+kinship (35), temporal reasoning (40) and multi-hop retrieval
+(40). There are 64 questions with two annotated steps, 76
+with three and 14 with four. Other evidence
+paths may also support the answer. We linked the 119 groups
+across categories when they shared people or events, yielding
+77 clusters for resampling.
+
+\subsubsection{General questions}
+We expanded an initial set of 100 questions by adding 80 in
+each of five categories. The resulting 500 questions include
+100 each on verse lookup, topics, people, events and general
+Bible knowledge. The additions cover less frequent names,
+paraphrases and references spanning chapters or books. We
+checked that the references could be parsed and reviewed
+the new items against the corpus with language models.
+For the revised annotation set, we aligned answer quotations
+to the corrected text using rules and curated edits. We kept
+the original questions and references, expanded each reference
+into slots and excluded positions found only in footnotes.
+A text audit located 16 quoted clauses from ten reference
+answers outside their annotated verses. These could be
+supplementary evidence. We retain all 500 questions and the
+original references in the primary analysis.
+
+\subsubsection{Kinship and genealogy questions}
 For answering, we use the 35 kinship questions from the complex
-collection, spanning 21 clusters. We also study two sets of
-genealogies. Set~I has eight questions about four chains in
+collection, spanning 21 clusters. We also extract chains of
+three successive parent--child links from explicit statements
+in the verse text. We exclude target names from earlier
+questions and manual graph edits. Selection does not depend
+on whether the graph contains the path.
+Set~I has eight questions about four chains in
 1~Chronicles~4 and~6. Set~II has twelve questions about six chains
 in Luke~3, 1~Chronicles~8 and Nehemiah~11. Each chain supplies two
 related questions, typically asking for a grandfather's name and

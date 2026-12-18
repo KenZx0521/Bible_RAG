@@ -77,16 +77,29 @@ the effects of structured evidence from additional computation.
 \subsection{Reproducibility}
 
 The \href{https://github.com/KenZx0521/Bible_RAG}{study repository}
-contains the experiment definitions, per-question scores, episode
-paths and scripts for paired analysis. We match records by question
+contains the construction code, registries, experiment definitions,
+per-question scores, episode paths and scripts for paired analysis.
+Our retrieval experiments use build \texttt{b20261103\_615c1ceb}.
+Rebuilding it requires specifying the date \texttt{20261103}
+because the experiment checks the full identifier. In a local
+rebuild from the PDFs, all nine data layers and the vector
+attachments matched the archived files byte for byte.
+
+The build also reads historical text exports for comparison,
+earlier identifiers for mapping and old embeddings for
+compatibility checks. These local inputs are required to
+reproduce the archived release. The general questions and
+their revised annotations are in the repository. The complex
+question file, additional files used for genealogy exclusions
+and model weights must be supplied separately.
+
+To reproduce the reported comparisons, we match records by question
 and verify that the two card policies give identical scores wherever
 the verifier declines to answer. We apply the same check outside
 the matched subset for all episode conditions. The retrieval
 analysis also checks the complete lists against the original scores
-before measuring their shorter prefixes. Regenerating the outputs
-requires local corpus and alignment files, question data and model
-weights. The full completions remain local, which limits independent
-review of the judgments.
+before measuring their shorter prefixes. The full completions
+remain local, which limits independent review of the judgments.
 
 \section{Conclusion}
 \label{sec:conclusion}

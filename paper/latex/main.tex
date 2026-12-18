@@ -4,6 +4,8 @@
 \usepackage{cite}
 \usepackage{amsmath,amssymb,amsfonts}
 \usepackage{booktabs}
+\usepackage{algpseudocode}
+\newcounter{algorithm}
 \usepackage{tikz}
 \usetikzlibrary{arrows.meta}
 \usepackage[hidelinks,pdfusetitle]{hyperref}
@@ -29,15 +31,14 @@ Taiwan (corresponding author: Y.-H. Tan).}}
 \maketitle
 
 \begin{abstract}
-We present a signal-adaptive GraphRAG architecture for Traditional
-Chinese question answering over all 66 books of the Revised Chinese
-Union Version. Verse references, book names and narrative clues
-determine how the retriever combines direct lookup, dense search
-and graph expansion. The retriever fuses cross-encoder relevance
-scores with strategy priors. The graph distinguishes names from
-individuals to avoid merging unrelated people. Verse evidence
-and narrative roles help resolve identities across passages.
-The system answers directly when it can verify every requested
+We present a signal-adaptive GraphRAG system for Traditional
+Chinese question answering over the 66 books of the Revised
+Chinese Union Version. Printed headings and underlined names
+link passages and graph nodes to the source verses. Query clues
+guide direct lookup, dense search and graph expansion. We fuse
+cross-encoder scores with strategy priors. The system retrieves
+by name and uses verse evidence and narrative roles to distinguish
+people. It answers directly when it can verify every requested
 field and otherwise passes the evidence to a language model.
 With routing and rank fusion fixed, adding a passage--name walk
 and conditional replacement of the fifth result raised mean

@@ -8,20 +8,17 @@ Joram of Israel. The system must find the scene, identify Jezebel
 and connect her father Ethbaal (1~Kings~16:31) to her son Joram
 (2~Kings~9:22). The answer is \emph{maternal grandfather}.
 
-Retrieval-augmented generation (RAG)~\cite{lewis2020rag} makes
-passages available to a language model. In graph-based RAG
-(GraphRAG)~\cite{edge2024graphrag,peng2026graphragsurvey}, a graph
-can help retrieve a missing passage, connect facts about one
-person or supply a derived conclusion. An overall accuracy score
-cannot distinguish these contributions.
+Retrieval-augmented generation (RAG)~\cite{lewis2020rag} supplies
+passages to a language model. In GraphRAG~\cite{edge2024graphrag,peng2026graphragsurvey},
+a graph can retrieve a missing passage, connect facts about a
+person or supply a conclusion. Overall accuracy conflates these
+contributions.
 
-We present a signal-adaptive GraphRAG architecture for the Revised
-Chinese Union Version (RCUV). Query signals select retrieval
-strategies, and rank fusion combines their priors with a common
-relevance score. We address namesakes and aliases by separating
-the names used for retrieval from the people linked by
-verse-supported relations. Kinship provides a case study of
-reasoning over these links.
+We build a GraphRAG system from the printed structure of the
+Revised Chinese Union Version (RCUV). A name can locate a
+passage even when several people share it. We therefore index
+names for retrieval and resolve identities separately for
+kinship reasoning.
 
 \begin{itemize}
 \item \textbf{RQ1. Evidence retrieval.} How do candidate expansion,
@@ -35,9 +32,8 @@ verses, what does the model gain from role clues, intermediate
 relations or the derived term? Does direct rendering help further?
 \end{itemize}
 
-We pair conditions by question, score retrieval before any
-supplementary lookup and fix the initial sources for the answering
-experiments. All estimates describe development data.
+We pair conditions by question on development data and score
+retrieval before any supplementary lookup.
 
 \section{Related Work}
 \label{sec:related}
@@ -71,11 +67,8 @@ the local role and the direction of each relation.
 
 \subsection{Interpreting Answer Gains}
 
-Incomplete graphs~\cite{zhou2025brink}, the position of evidence
-in long contexts~\cite{liu2024lost} and differences in evaluation
-conditions~\cite{zeng2025unbiased} can all affect comparisons.
-Even with a common retrieval result, one system may look up extra
-verses or place the expected conclusion in the prompt. We therefore
-distinguish recovering evidence, deriving a relationship and
-expressing a supplied relationship. Only the last task gives the
-model the target term explicitly.
+Graph incompleteness~\cite{zhou2025brink}, evidence position
+in long contexts~\cite{liu2024lost} and evaluation conditions~\cite{zeng2025unbiased}
+can affect accuracy. With initial sources fixed, we distinguish
+finding extra verses, deriving a relationship and expressing
+a conclusion already in the prompt.

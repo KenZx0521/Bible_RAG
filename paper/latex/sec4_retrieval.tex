@@ -1,8 +1,75 @@
+\begin{figure*}[!t]
+\centering
+\begin{tikzpicture}[
+  x=1cm,y=1cm,font=\sffamily\footnotesize,
+  box/.style={draw=inkblue,fill=inkblue!4,rounded corners=2pt,
+    line width=.55pt,align=center,minimum height=10mm,inner sep=3pt},
+  proof/.style={box,draw=jade,fill=jade!5},
+  arrow/.style={-{Stealth[length=2mm]},line width=.65pt,draw=inkblue},
+  cue/.style={font=\sffamily\scriptsize,fill=white,inner sep=1.5pt},
+  head/.style={anchor=west,font=\sffamily\bfseries\footnotesize,text=inkblue}]
+\node[head] at (-.05,0) {Signal-adaptive retrieval};
+\node[head] at (5.40,0) {Evidence and identity checks};
+\node[head] at (13.05,0) {Answer selection};
+\draw[inkblue!35] (5.08,.20)--(5.08,-5.25) (12.75,.20)--(12.75,-5.25);
+\node[box,text width=4.0cm] (query) at (2.23,-.86)
+  {\textbf{Route the question}\\References, books, names,\\event clues};
+\node[box,text width=4.0cm] (walk) at (2.23,-2.63)
+  {\textbf{Gather candidates}\\Verse and chapter lookup,\\dense search, name walk};
+\node[box,text width=4.0cm] (d) at (2.23,-4.47)
+  {\textbf{Rank fusion}\\Select the core, then append\\event and BM25 matches};
+\node[proof,text width=2.55cm] (read) at (7.03,-.86)
+  {Resolve people\\and collect evidence};
+\node[proof,text width=2.82cm] (card) at (10.80,-.86)
+  {Verified support for\\all requested fields?};
+\node[proof,text width=2.55cm] (try) at (7.03,-2.63)
+  {Check a local episode};
+\node[proof,text width=2.82cm] (role) at (10.80,-2.63)
+  {Unique supported\\role and path?};
+\node[box,text width=6.56cm,fill=white,dashed] (data) at (8.99,-4.47)
+  {Evidence for supplementary lookup\\Verses, name spans, person graph, regnal records};
+\node[proof,text width=3.89cm] (c) at (15.38,-.86)
+  {\textbf{Verified answer}\\Render relation and fields};
+\node[proof,text width=3.89cm] (e) at (15.38,-2.63)
+  {\textbf{Episode answer}\\Render role and kinship term};
+\node[box,text width=3.89cm] (g) at (15.38,-4.47)
+  {\textbf{Model generation}\\Initial sources and any card};
+\draw[arrow] (query)--(walk);
+\draw[arrow] (walk)--(d);
+\draw[arrow] (d.east) -- (4.79,-4.47) |- (read.west);
+\draw[arrow] (read)--node[cue]{Card} (card);
+\draw[arrow] (read)--node[cue]{No card} (try);
+\draw[arrow] (try)--(role);
+\draw[arrow] (card)--node[cue]{Yes} (c);
+\draw[arrow] (card.south)--++(0,-.37) -| (12.55,-3.52) -- (15.38,-3.52) -- (g.north);
+\draw[arrow,preaction={draw=white,line width=3.5pt,-}]
+  (role)--node[cue,pos=.62]{Yes} (e);
+\node[cue] at (11.57,-1.73) {Incomplete};
+\draw[inkblue,line width=.65pt] (role.south) |- (12.55,-3.52);
+\node[cue] at (11.18,-3.52) {No};
+\fill[inkblue] (12.55,-3.52) circle (1.25pt);
+\end{tikzpicture}
+\caption{Online retrieval and answering. The route determines
+which candidate sources enter rank fusion. The ordered passages
+support model generation and, for kinship questions, the two
+verification branches shown here. RQ1 examines passage selection,
+RQ2 the use of evidence cards and RQ3 the use of episode roles.}
+\label{fig:architecture}
+\end{figure*}
+
 \subsection{Signal-Adaptive Retrieval and Rank Fusion}
 \label{sec:retrieval}
 
+The online pipeline (Fig.~\ref{fig:architecture}) maps a
+question $q$ to an ordered source list $S(q)$. Explicit verse
+references favor direct lookup. Narrative clues can trigger
+graph expansion from dense results. We measure retrieval on
+$S(q)$ before any supplementary lookup for answering.
+
 \subsubsection{Query signals and routing}
-The router recognizes six signals for verse references, chapter
+We build the routing lexicon from book titles, normalized names,
+event triggers and curated aliases. Each entry stores its source
+and candidate targets. The router recognizes six signals for verse references, chapter
 references, multiple people, events, multiple books and places.
 It masks book names before searching for other names.
 It takes the longest non-overlapping matches and retains all
@@ -51,7 +118,7 @@ We merge walk candidates with the route's candidates, including
 dense search (configured depth 20). Each candidate records all
 strategies that found it. A newly proposed walk passage receives
 prior weight 0.5. Overlap preserves the higher applicable prior.
-A multilingual BGE cross-encoder scores query--candidate pairs.
+The BGE-reranker-v2-m3 cross-encoder scores each query--candidate pair.
 For each reranked item $u$ we use
 \begin{equation}
  s_{\mathrm{fused}}(u)=(1-\alpha)s_{\mathrm{rr}}(u)+\alpha w(u),
@@ -80,6 +147,36 @@ sharing no verse with the current list, if available. We recompute
 both additions after core selection in each condition. The resulting
 list $S(q)$ can therefore contain more than five items.
 
+\begin{figure}[!t]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\sffamily\footnotesize,
+  person/.style={draw=inkblue,rounded corners=2pt,fill=inkblue!5,
+                 text width=1.25cm,align=center,minimum height=.64cm},
+  edge/.style={-{Stealth[length=1.6mm]},draw=inkblue,line width=.7pt},
+  link/.style={font=\sffamily\scriptsize,align=center,text=inkblue}]
+\node[person] (i) at (0,0) {Irad};
+\node[person,draw=jade,fill=jade!5] (e) at (2.15,0) {Enoch};
+\node[person] (c) at (4.3,0) {Cain};
+\node[person] (v) at (6.45,0) {Eve};
+\draw[edge] (i)--(e);
+\draw[edge] (e)--(c);
+\draw[edge] (c)--(v);
+\node[link] at (1.075,.70) {father\\4:17--18};
+\node[link] at (3.225,.70) {father\\4:17};
+\node[link] at (5.375,.70) {mother\\4:1};
+\node[link,text=jade] at (2.15,-.69) {Local to Cain's line};
+\node[link,text=jade] (wife) at (6.45,-1.18) {Woman in the garden\\3:6, 8, 13, 20};
+\draw[edge,dashed,draw=jade] (wife) -- (v);
+\node[font=\sffamily\scriptsize\bfseries,text=inkblue] at (2.15,-1.22)
+  {Eve is Irad's great-grandmother};
+\end{tikzpicture}
+\caption{Following the path from Irad. Each solid
+arrow points to the relative named above it. The initial sources included the
+Genesis~3 scene. The three Genesis~4 verses came from the subsequent
+evidence lookup. The dashed arrow marks an inferred identity.}
+\label{fig:chain}
+\end{figure}
+
 \subsection{Evidence-Guided Answering}
 \label{sec:decision}
 
@@ -106,6 +203,15 @@ which brother was older. For an incomplete card or unsupported
 form, the model receives the available card and the initial sources.
 
 \subsubsection{Matching a local episode}
+A participant who lacks a global identity can be represented by a
+role scoped to an episode. The daughter who greets Jephthah in
+Judges~11:34 needs no personal name. Judges~11:1--3 identifies
+her father's paternal half-brothers. The resulting path identifies
+her as their niece. A local role can also disambiguate a name.
+In Genesis~4:17--18 the birth and the next generation distinguish
+Cain's son Enoch from the Enoch in Jared's line
+(Fig.~\ref{fig:chain}).
+
 If no card is available after an eligible resolution failure, the
 system attempts to match a local episode. It checks the direction
 of the action, stated names, outcome and overlap of Chinese character

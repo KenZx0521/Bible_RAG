@@ -1,69 +1,110 @@
 \subsection{Knowledge Graph Construction and Quality Remediation}
 \label{sec:kg}
 
-The retriever uses a bipartite graph linking passages to the
-normalized names they mention. The distinction between a name and
-a person is consequential. Of 2,926 names, 751 link to one person,
-363 link to several and 1,812 have no person link. The last group
+\subsubsection{From underlines to passage--name links}
+This edition underlines proper names. For each horizontal
+stroke we select glyphs with baselines less than 5~points
+above it and centers within its horizontal span, allowing
+1~point at either end. We record the offsets of the contiguous
+characters in the verse or footnote. We exclude separators
+and stop parsing if a stroke cannot be classified.
+
+We retain the full underlined string and exclude suffixes
+outside the underline. A curated registry corrects missing or
+spurious markings. We join adjacent strokes for four place
+names, including the Sea of Galilee. In headings, superscriptions
+and footnotes, we match the longest nonoverlapping names of
+at least two characters from this inventory, excluding book
+citations. The kinship rules separately recognize Jesus, whose
+name the edition leaves unmarked.
+
+For each normalized name in the body, we count occurrences
+by verse and by passage. The start offset of a mention selects
+its passage, including at a split such as Acts~9:19.
+These passage--name links form the bipartite graph used
+for retrieval. Of 2,926 names, 751 link to one person, 363
+link to several and 1,812 have no person link. The last group
 includes places. All three groups can help locate a passage.
-A separate registry links 31 events to 165 distinct passages
-through their literary sections. A registry match locates a scene
-without assigning its participants to roles.
 
-The answering procedure uses a directed graph of people. Parent,
-spouse and sibling information, titles and parallel accounts help
-resolve mentions. We reject a merge when it would make a person
-their own ancestor. A relationship carries references to the
-verses supporting it. We check endpoints against marked name spans
-and use the predicate to constrain their roles. For example, the
-statement that $x$ is a son of $y$ identifies $x$ as male but
-leaves the sex of $y$ unspecified. This edge alone cannot establish
-a maternal line.
+We also link a pericope bearing a printed parallel reference
+to the pericopes covered by its target range. A separate
+manually curated registry associates 31 events with pericopes.
+Expanding the 176 event--pericope links yields 179
+event--passage links covering 165 distinct passages. A match
+locates a scene without assigning its participants to roles.
 
-To recover missing links, we join household records with birth
-and naming statements across verses. To resolve aliases we check
-regnal evidence and family relationships. For example, the names
-Azariah and Uzziah can refer to the same king when regnal records
-and the names of his father and son agree. Succession alone cannot
-establish parentage. The resulting graph for answering contains
-1,890 people and 1,586 kinship edges. It supplies no scores to the
-retriever.
+\subsubsection{From mentions to people}
+Rules match kinship predicates, birth statements and lists
+of children. Each match records the two name spans, relation
+and supporting verse references. Initially we keep occurrences
+of the same name separate. We process rarer names first and
+consider local evidence such as consecutive links in a genealogy.
+We then compare relatives and titles across passages. In this
+step, a shared parent can suffice within the Old Testament.
+Merging a mention there with one in the genealogies of
+Matthew~1 or Luke~3 requires two shared family clues. We
+repeat the comparison until no further clusters merge, then
+consider neighboring and parallel accounts. Conflicting parents
+and ancestry cycles block a merge.
+The stored graph contains 1,494 parent--child, 40 sibling
+and 38 spouse edges.
 
-A participant who lacks a global identity can be represented by a
-role scoped to an episode. The daughter who greets Jephthah in
-Judges~11:34 needs no personal name. Judges~11:1--3 supplies her
-father's paternal half-brothers. The resulting path identifies
-her as their niece. A local role can also disambiguate a name.
-In Genesis~4:17--18 the birth and the next generation distinguish
-Cain's son Enoch from the Enoch in Jared's line
-(Fig.~\ref{fig:chain}).
-
-\begin{figure}[!t]
+\begin{table}[!t]
 \centering
-\begin{tikzpicture}[x=1cm,y=1cm,font=\sffamily\footnotesize,
-  person/.style={draw=inkblue,rounded corners=2pt,fill=inkblue!5,
-                 text width=1.25cm,align=center,minimum height=.64cm},
-  edge/.style={-{Stealth[length=1.6mm]},draw=inkblue,line width=.7pt},
-  link/.style={font=\sffamily\scriptsize,align=center,text=inkblue}]
-\node[person] (i) at (0,0) {Irad};
-\node[person,draw=jade,fill=jade!5] (e) at (2.15,0) {Enoch};
-\node[person] (c) at (4.3,0) {Cain};
-\node[person] (v) at (6.45,0) {Eve};
-\draw[edge] (i)--(e);
-\draw[edge] (e)--(c);
-\draw[edge] (c)--(v);
-\node[link] at (1.075,.70) {father\\4:17--18};
-\node[link] at (3.225,.70) {father\\4:17};
-\node[link] at (5.375,.70) {mother\\4:1};
-\node[link,text=jade] at (2.15,-.69) {Local to Cain's line};
-\node[link,text=jade] (wife) at (6.45,-1.18) {Woman in the garden\\3:6, 8, 13, 20};
-\draw[edge,dashed,draw=jade] (wife) -- (v);
-\node[font=\sffamily\scriptsize\bfseries,text=inkblue] at (2.15,-1.22)
-  {Eve is Irad's great-grandmother};
-\end{tikzpicture}
-\caption{Following the path from Irad. Each solid
-arrow points to the relative named above it. The initial sources included the
-Genesis~3 scene. The three Genesis~4 verses came from the subsequent
-evidence lookup. The dashed arrow marks an inferred identity.}
-\label{fig:chain}
-\end{figure}
+\caption{Successive versions of the person graph. Only the first
+is stored in Neo4j. The answer resolver uses the final version.}
+\label{tab:graph-build}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.12}
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lrr@{}}
+\toprule
+Construction stage & People & Kinship edges \\
+\midrule
+Stored graph & 1,888 & 1,572 \\
+After alias and relation checks & 1,886 & 1,579 \\
+After additional family links & 1,890 & 1,586 \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\subsubsection{Repairing the graph for answering}
+We augment a copy in two stages (Table~\ref{tab:graph-build}).
+First we check each candidate relation against marked names
+and use the predicate to constrain their roles. For example,
+the statement that $x$ is a son of $y$ identifies $x$ as male
+but leaves the sex of $y$ unspecified. This edge alone cannot
+establish a maternal line. We also check aliases against regnal
+and family records. Azariah and Uzziah can refer to the same
+king when the records and the names of his father and son
+agree. Succession alone cannot establish parentage.
+
+Next we connect household records, birth statements and
+naming clauses across verses. For example, 1~Samuel~4:19--21
+identifies the wife of Phinehas and then names her newborn
+Ichabod. Linking the statements supplies a parent--child edge.
+This stage adds four people and seven edges with verse references.
+These inferences can be wrong if two households share a name.
+We keep the changes in memory and use them only for answering.
+The passage--name graph and retrieval scores remain unchanged.
+
+\subsection{Storage and Integrity Checks}
+
+We assemble the versioned text, structure, embedding and graph
+data into one release. Before loading, we check that the pieces
+of each section cover the source text exactly once, that every
+graph edge has endpoints of the declared types and that the
+parent graph is acyclic. The coverage check precedes chunk
+overlap. A failed required check stops the build.
+
+PostgreSQL stores the text, passage ranges and embedding
+records. Qdrant stores the vectors with point identifiers
+derived from the record identifiers. Neo4j stores the graph
+with 42,504 nodes and 95,573 edges. After loading, we compare
+record identifiers and text hashes across stores and verify
+the hashes of the nodes and edges read back from Neo4j.
+We re-encode 200 records sampled with a fixed seed from
+PostgreSQL and require cosine similarity of at least 0.99999
+with each corresponding Qdrant vector. These checks test
+whether the stores reproduce the release. They cannot detect
+a mistaken identity already present in the graph.

@@ -1,96 +1,191 @@
-\section{Signal-Adaptive GraphRAG Architecture}
-\label{sec:method}
-
 \begin{figure*}[!t]
 \centering
 \begin{tikzpicture}[
   x=1cm,y=1cm,font=\sffamily\footnotesize,
   box/.style={draw=inkblue,fill=inkblue!4,rounded corners=2pt,
     line width=.55pt,align=center,minimum height=10mm,inner sep=3pt},
-  proof/.style={box,draw=jade,fill=jade!5},
+  source/.style={box,text width=4.2cm,minimum height=15mm},
+  product/.style={box,text width=5.6cm},
+  db/.style={box,draw=jade,fill=jade!5,text width=4.2cm},
   arrow/.style={-{Stealth[length=2mm]},line width=.65pt,draw=inkblue},
-  cue/.style={font=\sffamily\scriptsize,fill=white,inner sep=1.5pt},
   head/.style={anchor=west,font=\sffamily\bfseries\footnotesize,text=inkblue}]
-\node[head] at (-.05,0) {Signal-adaptive retrieval};
-\node[head] at (5.40,0) {Evidence and identity checks};
-\node[head] at (13.05,0) {Answer selection};
-\draw[inkblue!35] (5.08,.20)--(5.08,-5.25) (12.75,.20)--(12.75,-5.25);
-\node[box,text width=4.0cm] (query) at (2.23,-.86)
-  {\textbf{Route the question}\\References, books, names,\\event clues};
-\node[box,text width=4.0cm] (walk) at (2.23,-2.63)
-  {\textbf{Gather candidates}\\Verse and chapter lookup,\\dense search, name walk};
-\node[box,text width=4.0cm] (d) at (2.23,-4.47)
-  {\textbf{Rank fusion}\\Select the core, then append\\event and BM25 matches};
-\node[proof,text width=2.55cm] (read) at (7.03,-.86)
-  {Resolve people\\and collect evidence};
-\node[proof,text width=2.82cm] (card) at (10.80,-.86)
-  {Verified support for\\all requested fields?};
-\node[proof,text width=2.55cm] (try) at (7.03,-2.63)
-  {Check a local episode};
-\node[proof,text width=2.82cm] (role) at (10.80,-2.63)
-  {Unique supported\\role and path?};
-\node[box,text width=6.56cm,fill=white,dashed] (data) at (8.99,-4.47)
-  {Evidence for supplementary lookup\\Verses, name spans, person graph, regnal records};
-\node[proof,text width=3.89cm] (c) at (15.38,-.86)
-  {\textbf{Verified answer}\\Render relation and fields};
-\node[proof,text width=3.89cm] (e) at (15.38,-2.63)
-  {\textbf{Episode answer}\\Render role and kinship term};
-\node[box,text width=3.89cm] (g) at (15.38,-4.47)
-  {\textbf{Model generation}\\Initial sources and any card};
-\draw[arrow] (query)--(walk);
-\draw[arrow] (walk)--(d);
-\draw[arrow] (d.east) -- (4.79,-4.47) |- (read.west);
-\draw[arrow] (read)--node[cue]{Card} (card);
-\draw[arrow] (read)--node[cue]{No card} (try);
-\draw[arrow] (try)--(role);
-\draw[arrow] (card)--node[cue]{Yes} (c);
-\draw[arrow] (card.south)--++(0,-.37) -| (12.55,-3.52) -- (15.38,-3.52) -- (g.north);
-\draw[arrow,preaction={draw=white,line width=3.5pt,-}]
-  (role)--node[cue,pos=.62]{Yes} (e);
-\node[cue] at (11.57,-1.73) {Incomplete};
-\draw[inkblue,line width=.65pt] (role.south) |- (12.55,-3.52);
-\node[cue] at (11.18,-3.52) {No};
-\fill[inkblue] (12.55,-3.52) circle (1.25pt);
+\node[head] at (-.05,0) {Source and alignment};
+\node[head] at (5.75,0) {Records derived from the same text};
+\node[head] at (13.0,0) {Storage and use};
+\node[source] (pdf) at (2.23,-1.06)
+  {\textbf{Read 66 RCUV PDFs}\\Extract glyphs and underlines\\Cross-check with Poppler};
+\node[source] (aligned) at (2.23,-3.42)
+  {\textbf{Align and segment}\\Map labels to verse slots\\Keep offsets across headings};
+\node[product] (text) at (8.70,-.82)
+  {\textbf{Text and structure}\\Verse units, passages and source ranges};
+\node[product] (emb) at (8.70,-2.24)
+  {\textbf{Dense encoding}\\Embed units, short passages and chunks};
+\node[product] (graph) at (8.70,-3.66)
+  {\textbf{Graph construction}\\Link names, events and people to evidence};
+\node[db] (pg) at (15.24,-.82)
+  {\textbf{PostgreSQL}\\Text and reference lookup};
+\node[db] (qd) at (15.24,-2.24)
+  {\textbf{Qdrant}\\Vector search};
+\node[db] (neo) at (15.24,-3.66)
+  {\textbf{Neo4j}\\Passage--name traversal};
+\draw[arrow] (pdf)--(aligned);
+\draw[inkblue,line width=.65pt] (aligned.east)--(5.1,-3.42)
+  (5.1,-.82)--(5.1,-3.66);
+\coordinate (bus) at (5.1,0);
+\foreach \rec/\dest in {text/pg,emb/qd,graph/neo}{
+  \draw[arrow] (bus |- \rec.west)--(\rec.west);
+  \draw[arrow] (\rec.east)--(\dest.west);
+}
+\fill[inkblue] (5.1,-3.42) circle (1.3pt) (5.1,-2.24) circle (1.3pt);
 \end{tikzpicture}
-\caption{End-to-end signal-adaptive GraphRAG. The route determines
-which candidate sources enter rank fusion. The ordered passages
-support model generation and, for kinship questions, the two
-verification branches shown here. RQ1 examines passage selection,
-RQ2 the use of evidence cards and RQ3 the use of episode roles.}
-\label{fig:architecture}
+\caption{Offline data construction. The three branches share verse and
+passage identifiers. We verify the stored records against one release
+before retrieval. The answering procedure augments a copy of the
+person graph in memory.}
+\label{fig:offline}
 \end{figure*}
 
-The architecture links corpus preparation, retrieval and answering
-through verse identifiers (Fig.~\ref{fig:architecture}). We align
-the text of the 66 source PDFs with passage boundaries, index the
-passages and extract names and relations. At query time, PostgreSQL
-provides verse and passage text, Qdrant supplies dense candidates
-and Neo4j supports the passage--name walk.
+\section{Signal-Adaptive GraphRAG Architecture}
+\label{sec:method}
 
-The retriever maps a question $q$ to an ordered source list $S(q)$.
-An explicit verse reference gives priority to the requested text.
-A narrative description can instead activate graph expansion from
-dense results. The answer model receives the selected sources and
-any available evidence card unless the system can return a verified
-answer directly. We track supplementary verses used for verification
-separately from $S(q)$ when measuring retrieval.
+\subsection{Data Construction Pipeline}
 
-\subsection{Corpus and Evidence Units}
+A printed verse, a search result and a graph node can cover
+different spans of text. We preserve their correspondence by
+recording the verse identifier and character range of each
+passage component. Figure~\ref{fig:offline} shows how these
+records support direct lookup, dense search and graph traversal.
+For example, a vector search can return part of a passage.
+Its parent identifier lets the retriever expand from the full
+passage, while its verse range identifies the evidence returned
+to the reader.
 
-We use all 66 books of the Traditional Chinese RCUV (Shangdi
-edition). A \emph{unit} contains text under one printed verse label.
-A \emph{slot} is a numbered position against which we align
-references. Of 31,021 units, 70 span 141 slots and 30,951 occupy
-one slot each. Eleven additional positions correspond to variant
-numbers found only in footnotes. The alignment grid thus contains
-31,103 slots.
+\subsection{PDF Extraction and Corpus Normalization}
 
-Headings and chapter boundaries divide the 1,189 chapters into
-2,610 literary sections and 2,773 retrievable passages. A passage
-can begin within a verse, so a slot match can cover only part of
-the relevant text. We encode each verse unit and each passage
-using BGE-M3~\cite{chen2024bgem3}. We split the 169 passages that
-exceed 768 tokens into 433 chunks. Together with 2,604 unsplit
-passages and the verse units, the index contains 34,058 vectors
-of dimension 1,024. Chunks map to their parent passage for graph
-expansion.
+We process one PDF for each of the 66 books of the Traditional
+Chinese RCUV (Shangdi edition). Some names extend beyond the
+page boundary. To retain their final characters, we disable page
+clipping in MuPDF and extract glyphs, coordinates and underline
+strokes. We separate verse text from headings, speaker labels,
+footnotes and parallel references. We remove spacing introduced
+by typesetting and record line breaks so that the renderer can
+distinguish lines of poetry from wrapped prose.
+
+An independent extraction with Poppler checks the printed text
+in both content order and page layout order. We compare character
+counts by book, locate each verse line in sequence and check the
+printed verse numbers against the inferred boundaries. All
+31,021 units passed the boundary check. We retain the printed
+text alongside a reading copy with 25 curated character
+corrections. Each substitution preserves the character offset
+used to locate a name or a heading.
+
+\subsection{Hierarchical Segmentation and Evidence Units}
+
+\begin{table}[!b]
+\centering
+\caption{Corpus records and their links. A verse slot is an
+address, so its presence alone does not imply a text record.}
+\label{tab:corpus}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.12}
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lrl@{}}
+\toprule
+Record & Count & How it maps to the text \\
+\midrule
+Slot & 31,103 & Book, chapter and verse number \\
+Unit & 31,021 & One printed label, one or more slots \\
+Pericope & 2,610 & Text up to the next heading or book end \\
+Passage & 2,773 & Part of one pericope within one chapter \\
+Chunk & 433 & Overlapping range in a long passage \\
+Vector & 34,058 & One unit, unsplit passage or chunk \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+We distinguish the \emph{unit} printed under one verse label
+from the \emph{slot} used to score references
+(Table~\ref{tab:corpus}). For example, Genesis~24:29--30 has
+one text record and two slots. In total, 30,951 units occupy
+one slot each and 70 merged units occupy 141 slots. Eleven
+additional positions occur only as variants in footnotes.
+We keep those addresses available for lookup and exclude them
+from embedding and from the reference sets used to score recall.
+
+A heading opens a literary section (\emph{pericope}), which
+may span chapters. Text preceding the first heading forms an
+untitled section. We divide each section at chapter boundaries
+so that a passage can be retrieved by chapter while retaining
+its link to the full section. Across 1,189 chapters this yields
+2,773 passages from 2,610 sections.
+
+Eighteen units contain a heading inside a verse. We store
+the character range of each part under the same verse key.
+For example, the first eight characters of Acts~9:19 close
+the passage that starts at Acts~9:1 (\texttt{ps:act.9.1}).
+The mention of Saul at offset eight starts the next passage
+(\texttt{ps:act.9.19b}). Both passages cover slot~9:19, but only
+the latter contains this mention. Thus a slot hit can leave
+out the words that support an answer.
+
+\subsection{Chunking, Embedding and Metadata}
+
+We use BGE-M3~\cite{chen2024bgem3} for tokenization and dense
+encoding. The header contains the book, chapter and heading
+when present. We append the verse label or range and then the
+text. We encode each complete verse unit once. For a unit
+split by a heading, we use the first passage's title and record
+both passage identifiers.
+
+We count the tokens of the formatted passage, excluding special
+tokens. A passage of at most 768 tokens stays intact. For each
+longer passage, a \emph{piece} is a verse unit or the part of it
+in the passage. We count a psalm superscription with the first
+piece of the chapter. Algorithm~\ref{alg:chunks} packs whole pieces
+toward a target of 512 tokens. We subtract the header length
+and reserve 20 tokens for the range and punctuation. The last
+piece of each chunk provides context for the next. If the
+remaining text is short, we extend the previous range to avoid
+duplicating the overlap within the merged chunk.
+
+\medskip
+\noindent\begin{minipage}{\columnwidth}
+\footnotesize
+\hrule\smallskip
+\refstepcounter{algorithm}\label{alg:chunks}%
+\textbf{Algorithm \thealgorithm.} Splitting one passage over 768 tokens
+\smallskip\hrule\smallskip
+\begin{algorithmic}[1]
+\Require Piece lengths $t_1,\ldots,t_m$ and header length $h$ in tokens
+\State $B\gets512-h-20$
+\State Reject if any $t_i>B$
+\State Start an empty list of ranges, $a\gets1$, $s\gets0$
+\For{$i=1,\ldots,m$}
+  \If{$s+t_i>B$}
+    \State Append $[a,i-1]$ to the list
+    \State $a\gets i-1$, \quad $s\gets t_{i-1}$
+  \EndIf
+  \State $s\gets s+t_i$
+\EndFor
+\If{the list is nonempty and $s<128$ and $m-a+1\leq3$}
+  \State Extend the last range through $m$
+\Else
+  \State Append $[a,m]$ to the list
+\EndIf
+\State Reject if any rendered chunk exceeds 768 tokens
+\State \Return the inclusive ranges
+\end{algorithmic}
+\smallskip\hrule
+\end{minipage}
+\medskip
+
+The 169 long passages contribute
+433 chunk vectors in place of whole-passage vectors. Together
+with 31,021 units and 2,604 unsplit passages, these give
+34,058 vectors of dimension 1,024. We normalize each vector
+to unit length. Each record carries its type, source identifier,
+verse range, passage
+and pericope identifiers, and a hash of the encoded text.
+The BM25 index uses the same formatted text for the 3,037
+passage and chunk records.
