@@ -15,7 +15,7 @@ cd frontend && node server.mjs   # 開 http://127.0.0.1:5173（Node 18 以上）
 | `DEMO_HOST` | `127.0.0.1` | 綁定位址 |
 | `DEMO_PORT` | `5173` | 埠號 |
 | `DEMO_ALLOWED_HOSTS` | 空 | 逗號分隔的網域白名單，用網域連才要設；IP 與 `localhost` 不必列。沒列的網域一律 403，用來擋 DNS rebinding |
-| `DEMO_BACKEND_URL` | `http://localhost:8002` | backend（staging r15；prod `:8000` 是同一個映像） |
+| `DEMO_BACKEND_URL` | `http://localhost:8002` | staging 及正式環境 `:8000` 均採用後端 r16 |
 | `NEO4J_HTTP_URL` | `http://127.0.0.1:7474/db/neo4j/query/v2` | Neo4j Query API，只送唯讀查詢 |
 | `NEO4J_USER`、`NEO4J_PASSWORD` | 讀 repo 根目錄 `.env` | 只留在 server，不會送到瀏覽器；讀不到時答案照常，只是沒有關聯圖 |
 

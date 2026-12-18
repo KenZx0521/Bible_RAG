@@ -15,7 +15,8 @@ case "${1:-summary}" in
     ask)
         shift
         source "$D/local.sh"
-        exec backend/.venv/bin/python "$D/ask_events.py" "$@" ;;
+        export RAG_BUILD_ID=b20261218_cea0f690
+        exec backend/.venv/bin/python evaluation/research_ask.py "$@" ;;
     *)
         echo 'Usage: bash evaluation/research.sh [summary | check | ask [--evidence-only] QUESTION ...]' >&2
         exit 2 ;;

@@ -15,6 +15,7 @@
 
 | 紀錄 | 內容 |
 |------|------|
+| [records/2026-12-18_r16.md](records/2026-12-18_r16.md) | r16 多人物路由部署、預設行為、驗證與回滾配對 |
 | [records/2026-12-17_kin_events.md](records/2026-12-17_kin_events.md) | 依事件辨識未具名人物，分離經文、角色與稱謂的影響，含兩輪對照及誤接反例 |
 | [records/2026-12-17_kin_checked.md](records/2026-12-17_kin_checked.md) | 親屬圖譜的人物補讀、同名消歧與多子問核對，55 題雙輪對照、3 題後續測試與查詢入口 |
 | [records/2026-12-17_kin_evidence.md](records/2026-12-17_kin_evidence.md) | 停用人工修訂後的自動判向、王朝消歧與補邊，55 題雙輪生成、單題查詢及驗證 |

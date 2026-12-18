@@ -75,11 +75,11 @@ async def main():
     assert all(v == version[k] for k, v in frozen.items() if k != "backend")
     meta = load(verify.BASE / "run.json")
     cfg = collect.settings
-    assert cfg.rag_env == "staging" and cfg.rag_build_id == meta["build"] == baseline["build"]
+    assert cfg.rag_env == "staging" and meta["build"] == baseline["build"]
+    assert cfg.rag_build_id in (meta["build"], "b20261218_cea0f690")
     assert cfg.rag_gen_card and cfg.rag_regnal_card and all(getattr(cfg, k) == v for k, v in meta["config"].items())
     assert cfg.llm_provider == "vllm" and cfg.vllm_base_url + "/v1" == replay.generate.URL
     assert cfg.vllm_model == baseline["options"]["model"] and await get_llm_client().health_check()
-    assert baseline["lexicon"] == sample.sha(pairs.ROOT / "layers/route/route@d785434cacc3/routing_lexicon.json")
     questions = load(HERE / "questions.json")
     truth = load(HERE / "truth.json")
     lists = {}
@@ -94,10 +94,16 @@ async def main():
     assert fp == meta["encoders"]
     try:
         await startup.run(fp)
-        active = pairs.candidate(context.active())
-        context.install(active, context.handshake())
-        assert active.build.build_id == meta["build"] and (await graph.usable()).ready
-        summary = dict(backend=version["backend"], runner=sample.sha(Path(__file__)), checked={})
+        active = context.active()
+        assert active.build.build_id == cfg.rag_build_id and (await graph.usable()).ready
+        if cfg.rag_build_id == meta["build"]:
+            lexicon = pairs.ROOT / "layers/route/route@d785434cacc3/routing_lexicon.json"
+            active = pairs.candidate(active)
+            context.install(active, context.handshake())
+        else:
+            lexicon = active.build.contracts_dir / "routing_lexicon.json"
+        assert sample.sha(lexicon) == baseline["lexicon"]
+        summary = dict(build=cfg.rag_build_id, backend=version["backend"], runner=sample.sha(Path(__file__)), checked={})
         for qid, question in questions.items():
             baseline_rows = load(BASE / f"{qid}.json")
             rows = {arm: await replay.ask(qid, question, arm) for arm in "BC"}

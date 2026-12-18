@@ -36,8 +36,11 @@ B 使用逐節證據及親屬計算，C 另開 `person_pair`。兩組均跑完�
 exp=evaluation/experiments/2026-12-18_r3/generalization
 python3 -B "$exp/score.py" verify
 export PYTHONPATH=packages:backend:evaluation:evaluation/experiments/2026-12-18_r3
+export RAG_BUILD_ID=b20261218_cea0f690
 export R3_GENERAL_DIR=evaluation/results_r3_pairs_20261218/generalization
 backend/.venv/bin/python -B -u "$exp/regression.py"
 ```
+
+r16 部署後，程式直接使用 staging 載入的詞表和 GEN 檔，驗證詞表雜湊並在輸出記錄資料版本。切換前的測試在舊版資料上代入候選層。兩次 `regression.tsv` 逐位元相同。修正後第一次回歸的程式可在 `e311345` 查閱，新版回歸程式雜湊開頭為 `7ace2828958f`。
 
 回歸程式檢查題目、參考答案、語料、詞表及模型設定，並比對各組原始來源 ID、親子邊方向、經文名單、顯示的引文及結論。每次執行在 `$R3_GENERAL_DIR/regression/` 下建立新目錄，原始答案和追蹤資料只留本機。表中雜湊取 `replay.digest` 的前 12 碼。本次後端與共用程式的合併雜湊開頭為 `66a3f3f3af74`，回歸程式為 `9ae0e6e11a14`。
