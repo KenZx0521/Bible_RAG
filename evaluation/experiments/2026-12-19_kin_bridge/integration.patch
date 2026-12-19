@@ -1,0 +1,136 @@
+--- a/backend/models/request.py
++++ b/backend/models/request.py
+@@ -23,6 +23,10 @@
+         default=None,
+         description="覆寫 RAG_GRAPH_STRATEGIES，可選 event_registry、graph_walk、kin_card、kin_read、"
+                     "person_pair（R3 人物共現）。[] 表示都不跑，None 沿用 backend 設定",
++    )
++    use_kin_bridge: bool = Field(
++        default=False,
++        description="先核對唯一親屬路徑，再嘗試查證缺失的關係。需啟用 kin_card，優先於 use_kin_extract。",
+     )
+     use_kin_extract: bool = Field(
+         default=False,
+--- a/backend/routers/query.py
++++ b/backend/routers/query.py
+@@ -221,7 +221,7 @@
+     # R2 may check the requested chapter after retrieval. Never enable a graph walk on R1/R2.
+     chapter = None
+     refs = intent["verse_refs"]
+-    paths = req.use_kin_paths or req.use_kin_extract
++    paths = req.use_kin_paths or req.use_kin_extract or req.use_kin_bridge
+     semantics = req.use_kin_semantics or paths
+     if (semantics and req.use_graph is True and stats.get("route_used") == "R2"
+             and len(refs) == 1 and not intent.get("rejected_refs")
+@@ -235,13 +235,14 @@
+         prepared = await grounding.prepare(
+             req.question, results, stats, card, context.active(),
+             witness=req.use_kin_witness or semantics,
+-            semantics=semantics, paths=paths, extract=req.use_kin_extract, chapter=chapter,
++            semantics=semantics, paths=paths, extract=req.use_kin_extract,
++            bridge=req.use_kin_bridge, chapter=chapter,
+             allow_regnal=settings.rag_regnal_card if req.use_regnal_card is None else req.use_regnal_card,
+             keyword=chapter is None and req.use_grounded_answer and _keyword_slot_on(req),
+             use_graph=req.use_graph is not False and stats.get("use_graph", True),
+         )
+         grounded = ((req.use_grounded_answer and chapter is None)
+-                    or prepared.audit["method"] in ("local", "witness", "semantic", "paths", "extract"))
++                    or prepared.audit["method"] in ("local", "witness", "semantic", "paths", "extract", "direct", "bridge"))
+         if grounded:
+             results, card = prepared.sources, prepared.card
+             stats["grounding"] = prepared.audit
+--- a/backend/utils/grounding.py
++++ b/backend/utils/grounding.py
+@@ -8,7 +8,7 @@
+ from config import settings
+ from database import postgres
+ from utils.generator import build_context, build_messages
+-from utils.kg import kin_calc, kin_card, kin_extract, kin_local, kin_paths, kin_read, kin_semantic, kin_witness
++from utils.kg import kin_bridge, kin_calc, kin_card, kin_extract, kin_local, kin_paths, kin_read, kin_semantic, kin_witness
+ from utils.llm import get_llm_client
+ from utils.retrieval import candidates, keyword_slot
+ 
+@@ -83,7 +83,7 @@
+ 
+ async def prepare(question, sources, stats, card, active, *, keyword: bool, use_graph: bool,
+                   witness: bool = False, semantics: bool = False, paths: bool = False,
+-                  extract: bool = False, allow_regnal: bool = False,
++                  extract: bool = False, bridge: bool = False, allow_regnal: bool = False,
+                   chapter: tuple[str, int] | None = None) -> Prepared:
+     """Retain successful proofs. Only additional evidence for generation uses the keyword index."""
+     audit = {"method": "generated", "added": []}
+@@ -107,15 +107,15 @@
+             if not verified and paths:
+                 result = await kin_paths.prove(question, sources, active.lexicon, chapter=chapter)
+                 method = "paths"
+-                if not result and extract:
+-                    method = "extract"
+-                    stats["kin_extraction"] = {}
+-                    result = await kin_extract.prove(question, sources, active.lexicon,
+-                                                     chapter=chapter, audit=stats["kin_extraction"])
++                if not result and (bridge or extract):
++                    reader = kin_bridge if bridge else kin_extract
++                    trace = stats["kin_extraction"] = {}
++                    result = await reader.prove(question, sources, active.lexicon, chapter=chapter, audit=trace)
++                    method = trace.get("method", "extract")
+                 if result:
+                     verified = result.kind, result.card
+                     audit["edges"] = result.edges
+-                    if method == "extract":
++                    if method in ("extract", "direct", "bridge"):
+                         audit["inferred_links"] = sum(not e["extracted"] for e in result.edges)
+             if verified:
+                 kind, card = verified
+--- a/backend/utils/kg/kin_extract.py
++++ b/backend/utils/kg/kin_extract.py
+@@ -260,7 +260,7 @@
+     return True
+ 
+ 
+-def _passage(sources, books, chapter, names):
++def _passage(sources, books, chapter, names, *, continuations=False):
+     # One chapter per read. Never truncate a family to make an ambiguous
+     # identity fit the prompt. Include other records when checking conflicts.
+     scope = kin_paths.verses_for(sources, books, chapter)
+@@ -268,7 +268,8 @@
+         return None
+     chapters = defaultdict(dict)
+     for unit, text in scope.items():
+-        if re.search("生|兒子|女兒|父親|母親|眾子|長子|次子", text):
++        if (re.search("生|兒子|女兒|父親|母親|眾子|長子|次子", text)
++                or continuations and text.startswith("屬")):
+             chapters[kin_paths._key(unit)[:2]][unit] = text
+     hits = [part for part in chapters.values() if all(any(n in t for t in part.values()) for n in names)]
+     if len(hits) != 1:
+@@ -300,7 +301,7 @@
+     return None
+ 
+ 
+-async def prove(question, sources, lexicon, *, chapter, audit):
++def prepare(question, sources, lexicon, *, chapter, audit, continuations=False):
+     audit.update(called=False, status="scope")
+     books = set(re.findall(r"《([^》]+)》", question))
+     clean = re.sub(r"《[^》]+》", " ", question)
+@@ -318,13 +319,21 @@
+     if len(names) != 2:
+         return None
+     audit["status"] = "scope_or_coverage"
+-    verses = _passage(sources, books, chapter, names)
++    verses = _passage(sources, books, chapter, names, continuations=continuations)
+     if not verses:
+         return None
+     graph = {(e.unit, e.source, e.target): e for u, t in verses.items() for e in _facts(u, t, lexicon)
+              if e.relation in ("兒子", "女兒", "子女") and e.source != e.target}
+     literal = {(e.unit, e.source, e.target): e for e in _literal_edges(verses) if e.source != e.target}
+     audit["status"] = "disconnected"
++    return task, names, verses, graph, literal
++
++
++async def prove(question, sources, lexicon, *, chapter, audit):
++    case = prepare(question, sources, lexicon, chapter=chapter, audit=audit)
++    if not case:
++        return None
++    task, names, verses, graph, literal = case
+     possible = literal | graph
+     passages = _focus(names, verses, possible)
+     if not passages:

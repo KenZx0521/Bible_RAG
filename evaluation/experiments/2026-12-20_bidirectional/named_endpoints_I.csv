@@ -1,0 +1,13 @@
+qid,subject,target,old,bound,new,title,status,selected_count,reference_count,limited_title
+I01,歌篾,閃,,0,0,,skip,3,3,
+I02,閃,歌篾,,0,0,,skip,3,3,
+I07,密迦,利百加,,1,0,,unresolved,4,4,
+I08,利百加,密迦,,0,0,,skip,4,4,
+I16,亞希瑪斯,巴實抹,,0,0,,skip,2,2,
+I17,巴實抹,亞希瑪斯,,0,0,,skip,2,2,
+I19,希幔,撒母耳,,0,0,,skip,2,2,祖父
+I20,撒母耳,希幔,,0,0,,skip,2,2,孫子
+I22,示法提雅,約蘭,,0,0,,skip,3,3,
+I23,約蘭,示法提雅,,1,0,,unresolved,3,3,
+I25,西萊雅,撒督,,0,0,,skip,1,1,曾祖父
+I26,撒督,西萊雅,,0,0,,skip,1,1,曾孫

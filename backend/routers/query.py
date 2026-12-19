@@ -13,10 +13,10 @@ from config import settings
 from models.request import QueryRequest
 from models.response import AuxCard, QueryResponse, Source, IntentInfo, RetrievalStats
 from serving import context
-from utils import gen_card, graph_trace
+from utils import answer_parts, answer_roles, answer_verify, gen_card, graph_trace, grounding, semantic_plan
 from utils.citations import fix_block_chapters
 from utils.intent_classifier import classify_intent
-from utils.kg import kin_calc, kin_card
+from utils.kg import bidirectional, kin_calc, kin_card
 from utils.kg.kin_card import KinCard
 from utils.regnal.card import Card, chronology_card
 from utils.regnal.trigger import trigger as regnal_trigger
@@ -218,12 +218,65 @@ async def rag_query(req: QueryRequest):
             stats["kin_calculation"] = calculation.to_stats()
             if calculation.text:
                 card = calculation
+    # R2 may check the requested chapter after retrieval. Never enable a graph walk on R1/R2.
+    chapter = None
+    refs = intent["verse_refs"]
+    paths = req.use_kin_paths or req.use_kin_extract or req.use_kin_bridge
+    semantics = req.use_kin_semantics or paths
+    if (semantics and req.use_graph is True and stats.get("route_used") == "R2"
+            and len(refs) == 1 and not intent.get("rejected_refs")
+            and refs[0].verse_start is None and refs[0].chapter_end is None):
+        chapter = (refs[0].book_id, refs[0].chapter)
+    grounded = False
+    if ((req.use_local_kin or req.use_kin_witness or semantics or req.use_grounded_answer)
+            and not req.retrieval_only and not req.semantic_only
+            and (chapter or stats.get("route_used") in graph_stage.ROUTES) and results
+            and (card is None or isinstance(card, KinCard))):
+        prepared = await grounding.prepare(
+            req.question, results, stats, card, context.active(),
+            witness=req.use_kin_witness or semantics,
+            semantics=semantics, paths=paths, extract=req.use_kin_extract,
+            bridge=req.use_kin_bridge, chapter=chapter,
+            allow_regnal=settings.rag_regnal_card if req.use_regnal_card is None else req.use_regnal_card,
+            keyword=chapter is None and req.use_grounded_answer and _keyword_slot_on(req),
+            use_graph=req.use_graph is not False and stats.get("use_graph", True),
+        )
+        grounded = ((req.use_grounded_answer and chapter is None)
+                    or prepared.audit["method"] in ("local", "witness", "semantic", "paths", "extract", "direct", "bridge"))
+        if grounded:
+            results, card = prepared.sources, prepared.card
+            stats["grounding"] = prepared.audit
     # An inconclusive calculation leaves the ordinary reading and card intact.
     card, stats = await _with_kin_read(req, results, stats, card)
-    answer = await _answer(req, results, card, r3_evidence=use_evidence)
+    if grounded and stats["grounding"]["method"] == "generated":
+        answer = await grounding.generate(req.question, results, _aux_block(card), stats["grounding"])
+    else:
+        answer = await _answer(req, results, card, r3_evidence=use_evidence or grounded)
+    verify_roles = req.use_answer_roles or req.use_semantic_plan
+    verify_parts = req.use_answer_parts or verify_roles
+    if ((req.use_answer_verify or verify_parts) and not req.retrieval_only and answer and results
+            and "生成回答時發生錯誤" not in answer
+            and (card is None or isinstance(card, KinCard) and card.read_by != kin_calc.CALCULATED)):
+        answer, stats["answer_verification"] = await answer_verify.check(
+            req.question, answer, results, context.active().lexicon)
+        if verify_parts and stats["answer_verification"]["status"] in (
+                "unchanged", "citation", "abstain", "rejected", "unavailable"):
+            answer, stats["answer_parts"] = answer_parts.check(
+                req.question, answer, results, context.active().lexicon)
+            if verify_roles and stats["answer_parts"]["status"] == "unresolved":
+                answer, stats["answer_roles"] = answer_roles.check(
+                    req.question, answer, results, context.active().lexicon)
+                if req.use_semantic_plan and stats["answer_roles"]["status"] in ("unbound", "unresolved"):
+                    answer, stats["semantic_plan"] = await semantic_plan.check(
+                        req.question, answer, results, context.active().lexicon)
+    if (req.use_bidirectional_kin and not req.retrieval_only and not req.semantic_only
+            and results and answer and "生成回答時發生錯誤" not in answer
+            and (card is None or isinstance(card, KinCard))):
+        answer, stats["bidirectional_kin"] = bidirectional.check(
+            req.question, answer, results, context.active().lexicon)
     return QueryResponse(
         answer=answer,
-        sources=_sources(req, results, r3_evidence=use_evidence),
+        sources=_sources(req, results, r3_evidence=use_evidence or grounded),
         intent=IntentInfo(type=intent["type"],
                           verse_refs=[ref.display for ref in intent["verse_refs"]],
                           rejected_refs=intent.get("rejected_refs", [])),

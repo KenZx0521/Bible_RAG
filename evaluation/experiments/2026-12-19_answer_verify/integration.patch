@@ -1,0 +1,45 @@
+--- a/backend/models/request.py
++++ b/backend/models/request.py
+@@ -23,6 +23,9 @@
+         default=None,
+         description="覆寫 RAG_GRAPH_STRATEGIES，可選 event_registry、graph_walk、kin_card、kin_read、"
+                     "person_pair（R3 人物共現）。[] 表示都不跑，None 沿用 backend 設定",
++    )
++    use_answer_verify: bool = Field(
++        default=False, description="生成後以已檢索的經文核對答案，必要時額外呼叫一次模型。",
+     )
+     use_kin_bridge: bool = Field(
+         default=False,
+--- a/backend/models/response.py
++++ b/backend/models/response.py
+@@ -60,6 +60,7 @@
+     route_used: str = ""
+     r3_evidence_used: bool = False
+     kin_extraction: dict | None = None  # structured reader status, including abstentions
++    answer_verification: dict | None = None
+     grounding: dict | None = None  # proof method, appended source ids, literal citation checks
+     strategy_errors: dict[str, str] = {}
+     use_graph: bool = True
+--- a/backend/routers/query.py
++++ b/backend/routers/query.py
+@@ -13,7 +13,7 @@
+ from models.request import QueryRequest
+ from models.response import AuxCard, QueryResponse, Source, IntentInfo, RetrievalStats
+ from serving import context
+-from utils import gen_card, graph_trace, grounding
++from utils import answer_verify, gen_card, graph_trace, grounding
+ from utils.citations import fix_block_chapters
+ from utils.intent_classifier import classify_intent
+ from utils.kg import kin_calc, kin_card
+@@ -252,6 +252,11 @@
+         answer = await grounding.generate(req.question, results, _aux_block(card), stats["grounding"])
+     else:
+         answer = await _answer(req, results, card, r3_evidence=use_evidence or grounded)
++    if (req.use_answer_verify and not req.retrieval_only and answer and results
++            and "生成回答時發生錯誤" not in answer
++            and (card is None or isinstance(card, KinCard) and card.read_by != kin_calc.CALCULATED)):
++        answer, stats["answer_verification"] = await answer_verify.check(
++            req.question, answer, results, context.active().lexicon)
+     return QueryResponse(
+         answer=answer,
+         sources=_sources(req, results, r3_evidence=use_evidence or grounded),

@@ -1,0 +1,25 @@
+--- a/backend/utils/kg/kin_paths.py
++++ b/backend/utils/kg/kin_paths.py
+@@ -380,7 +380,10 @@
+                 continue
+             if books and {verse_ref(v.unit).split()[0]} != books:
+                 continue
+-            if verses.setdefault(v.unit, v.text) != v.text:
++            # Chapter sources can include a separate heading before the next
++            # verse marker. It belongs neither to this verse nor to its quote.
++            text = re.sub(r"(?:\n\s*【[^【】\n]+】\s*)+$", "", v.text).rstrip()
++            if not text or verses.setdefault(v.unit, text) != text:
+                 return None
+     answers = {}
+     records = list(_records(verses, lexicon)) if ordinary or event or requested else []
+--- a/backend/utils/kg/kin_series.py
++++ b/backend/utils/kg/kin_series.py
+@@ -17,7 +17,7 @@
+ 
+ 
+ _COUNT = re.compile(r"請|沿[着著]|家譜|往[上下]|由近到遠|從|數|到|要|走|傳|第?幾代|按順序|說出|中間|每一代|的|"
+-                    r"名字|列出|兩人|之間|人|是|後人|逐一|各代|相隔|多少代|按|照|裡|裏|中|[，、。？?,\s]")
++                    r"名字|列出|兩人|之間|人|是|後人|逐一|各代|相隔|和|與|跟|按|照|裡|裏|中|[，、。？?,\s]")
+ _NAME = r"[一-鿿‧]{1,12}"
+ _UP = re.compile(rf"({_NAME})是({_NAME})的(兒子|女兒)")
+ _BIRTH = re.compile(rf"({_NAME})生了?({_NAME})")

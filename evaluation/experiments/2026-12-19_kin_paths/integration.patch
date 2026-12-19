@@ -1,0 +1,115 @@
+--- a/backend/models/request.py
++++ b/backend/models/request.py
+@@ -23,6 +23,10 @@
+         default=None,
+         description="覆寫 RAG_GRAPH_STRATEGIES，可選 event_registry、graph_walk、kin_card、kin_read、"
+                     "person_pair（R3 人物共現）。[] 表示都不跑，None 沿用 backend 設定",
++    )
++    use_kin_paths: bool = Field(
++        default=False,
++        description="保留既有核對，另允許在連續經節的親屬圖上逐步查證。需啟用 kin_card。",
+     )
+     use_kin_semantics: bool = Field(
+         default=False,
+--- a/backend/routers/query.py
++++ b/backend/routers/query.py
+@@ -221,25 +221,26 @@
+     # R2 may check the requested chapter after retrieval. Never enable a graph walk on R1/R2.
+     chapter = None
+     refs = intent["verse_refs"]
+-    if (req.use_kin_semantics and req.use_graph is True and stats.get("route_used") == "R2"
++    semantics = req.use_kin_semantics or req.use_kin_paths
++    if (semantics and req.use_graph is True and stats.get("route_used") == "R2"
+             and len(refs) == 1 and not intent.get("rejected_refs")
+             and refs[0].verse_start is None and refs[0].chapter_end is None):
+         chapter = (refs[0].book_id, refs[0].chapter)
+     grounded = False
+-    if ((req.use_local_kin or req.use_kin_witness or req.use_kin_semantics or req.use_grounded_answer)
++    if ((req.use_local_kin or req.use_kin_witness or semantics or req.use_grounded_answer)
+             and not req.retrieval_only and not req.semantic_only
+             and (chapter or stats.get("route_used") in graph_stage.ROUTES) and results
+             and (card is None or isinstance(card, KinCard))):
+         prepared = await grounding.prepare(
+             req.question, results, stats, card, context.active(),
+-            witness=req.use_kin_witness or req.use_kin_semantics,
+-            semantics=req.use_kin_semantics, chapter=chapter,
++            witness=req.use_kin_witness or semantics,
++            semantics=semantics, paths=req.use_kin_paths, chapter=chapter,
+             allow_regnal=settings.rag_regnal_card if req.use_regnal_card is None else req.use_regnal_card,
+             keyword=chapter is None and req.use_grounded_answer and _keyword_slot_on(req),
+             use_graph=req.use_graph is not False and stats.get("use_graph", True),
+         )
+         grounded = ((req.use_grounded_answer and chapter is None)
+-                    or prepared.audit["method"] in ("local", "witness", "semantic"))
++                    or prepared.audit["method"] in ("local", "witness", "semantic", "paths"))
+         if grounded:
+             results, card = prepared.sources, prepared.card
+             stats["grounding"] = prepared.audit
+--- a/backend/utils/grounding.py
++++ b/backend/utils/grounding.py
+@@ -8,7 +8,7 @@
+ from config import settings
+ from database import postgres
+ from utils.generator import build_context, build_messages
+-from utils.kg import kin_calc, kin_card, kin_local, kin_read, kin_semantic, kin_witness
++from utils.kg import kin_calc, kin_card, kin_local, kin_paths, kin_read, kin_semantic, kin_witness
+ from utils.llm import get_llm_client
+ from utils.retrieval import candidates, keyword_slot
+ 
+@@ -82,7 +82,8 @@
+ 
+ 
+ async def prepare(question, sources, stats, card, active, *, keyword: bool, use_graph: bool,
+-                  witness: bool = False, semantics: bool = False, allow_regnal: bool = False,
++                  witness: bool = False, semantics: bool = False, paths: bool = False,
++                  allow_regnal: bool = False,
+                   chapter: tuple[str, int] | None = None) -> Prepared:
+     """Retain successful proofs. Only additional evidence for generation uses the keyword index."""
+     audit = {"method": "generated", "added": []}
+@@ -103,6 +104,12 @@
+                 method = "semantic"
+                 verified = await kin_semantic.select(question, sources, active,
+                                                      allow_regnal=allow_regnal and chapter is None, chapter=chapter)
++            if not verified and paths:
++                result = await kin_paths.prove(question, sources, active.lexicon, chapter=chapter)
++                if result:
++                    method = "paths"
++                    verified = result.kind, result.card
++                    audit["edges"] = result.edges
+             if verified:
+                 kind, card = verified
+                 stats["kin_calculation"] = card.to_stats()
+--- a/backend/utils/kg/kin_semantic.py
++++ b/backend/utils/kg/kin_semantic.py
+@@ -255,10 +255,13 @@
+             yield Proof(answer + "。", (unit,), kind)
+ 
+ 
+-async def _choose(question, proofs, verses):
++async def choose_proof(question, proofs, verses):
+     options = [{"編號": i, "原文": [verses[u] for u in p.evidence], "結論": p.answer}
+                for i,p in enumerate(proofs,1)]
+-    body = json.dumps({"問題":question, "候選":options}, ensure_ascii=False)
++    payload = {"問題":question, "候選":options}
++    if all(p.kind.startswith("path_event") for p in proofs):
++        payload["核對"] = "逐一確認描述的行動、施受方向和各代人物。"
++    body = json.dumps(payload, ensure_ascii=False)
+     if len(body) > 3200:
+         return None
+     messages = [{"role":"system","content":_INSTRUCTION}, {"role":"user","content":body}]
+@@ -355,7 +358,7 @@
+             return None
+         normalized = re.sub(r"父親是哪位婦人所生的?", "祖母是誰", q)
+         normalized = re.sub("奶奶|爸爸的媽媽|父親的母親", "祖母", normalized)
+-        chosen = await _choose(normalized, [royal], verses)
++        chosen = await choose_proof(normalized, [royal], verses)
+         return ("royal", royal.card(verses)) if chosen else None
+     candidates = chain.from_iterable(rule(q, verses, active.lexicon)
+                                      for rule in (_ranked, _lineage, _genealogy, _relationships))
+@@ -367,5 +370,5 @@
+     proposals = complete or list(unique.values())
+     if len(proposals) != 1 or not _covers(q, proposals[0], active.lexicon):
+         return None
+-    proof = await _choose(q, proposals, verses)
++    proof = await choose_proof(q, proposals, verses)
+     return (proof.kind, proof.card(verses)) if proof else None

@@ -59,6 +59,13 @@ class RetrievalStats(BaseModel):
     reranked_top_k: int = 0
     route_used: str = ""
     r3_evidence_used: bool = False
+    kin_extraction: dict | None = None  # structured reader status, including abstentions
+    bidirectional_kin: dict | None = None
+    semantic_plan: dict | None = None
+    answer_roles: dict | None = None
+    answer_parts: dict | None = None
+    answer_verification: dict | None = None
+    grounding: dict | None = None  # proof method, appended source ids, literal citation checks
     strategy_errors: dict[str, str] = {}
     use_graph: bool = True
     # Graph strategies allowed for this request (they only run when use_graph).

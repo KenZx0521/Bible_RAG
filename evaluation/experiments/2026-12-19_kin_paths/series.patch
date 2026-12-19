@@ -1,0 +1,55 @@
+--- a/backend/utils/kg/kin_paths.py
++++ b/backend/utils/kg/kin_paths.py
+@@ -9,6 +9,7 @@
+ from utils.kg import kin_people, kin_read, kin_semantic
+ from utils.kg.kin_card import KinCard, verse_ref
+ from utils.kg.kin_witness import Proof
++from utils.kg.kin_series import Edge, series
+ 
+ 
+ @dataclass(frozen=True)
+@@ -18,14 +19,6 @@
+     edges: list[dict]
+ 
+ 
+-@dataclass(frozen=True)
+-class Edge:
+-    source: str
+-    target: str
+-    relation: str
+-    unit: str
+-
+-
+ def _people(text, lexicon):
+     hits = kin_people.names_read(text, lexicon)
+     return [h for h in hits if kin_people.is_person(text, h, hits)]
+@@ -376,7 +369,9 @@
+     for h in reversed(hits):
+         q = q[:h.start] + " " + q[h.end:]
+     plural = len(names) == 3 and re.search(r"這兩人是\s+的(?:誰|[什甚]麼人)", q) and not anchor
+-    if not (event or requested) and (_WORDS.sub("", q).strip() or (len(names) != 2 and not plural)):
++    count = "幾代" in q and not anchor and len(names) == 2 and not event
++    ordinary = not _WORDS.sub("", q).strip() and (len(names) == 2 or plural)
++    if not (event or requested or count or ordinary):
+         return None
+     verses = {}
+     for src in sources:
+@@ -388,7 +383,7 @@
+             if verses.setdefault(v.unit, v.text) != v.text:
+                 return None
+     answers = {}
+-    records = list(_records(verses, lexicon))
++    records = list(_records(verses, lexicon)) if ordinary or event or requested else []
+     if requested and sum(names[0] in _parents(record) for record in records) != 1:
+         return None
+     for edges in records:
+@@ -403,6 +398,9 @@
+         for kind, answer, path in options:
+             if _connected(path) and (event or requested or _complete(q, kind, answer)):
+                 answers[answer] = (kind, path)
++    if count and not answers:
++        for answer, path in series(q, names, verses, lexicon, question):
++            answers[answer] = ("series", path)
+     if len(answers) != 1:
+         return None
+     answer, (kind, path) = answers.popitem()

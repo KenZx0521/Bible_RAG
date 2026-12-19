@@ -24,6 +24,49 @@ class QueryRequest(BaseModel):
         description="覆寫 RAG_GRAPH_STRATEGIES，可選 event_registry、graph_walk、kin_card、kin_read、"
                     "person_pair（R3 人物共現）。[] 表示都不跑，None 沿用 backend 設定",
     )
+    use_bidirectional_kin: bool = Field(
+        default=False, description="依已取回經文雙向核對具名親屬稱謂，不另呼叫模型。",
+    )
+    use_semantic_plan: bool = Field(
+        default=False, description="啟用角色核對，必要時增加一次模型問句解析，由經文驗證再改答。",
+    )
+    use_answer_roles: bool = Field(
+        default=False, description="啟用逐項驗證並核對人物角色、關係方向和限定經文。",
+    )
+    use_answer_parts: bool = Field(
+        default=False, description="啟用生成後驗證並逐項核對子問、親屬方向與經節證據。",
+    )
+    use_answer_verify: bool = Field(
+        default=False, description="生成後以已檢索的經文核對答案，必要時額外呼叫一次模型。",
+    )
+    use_kin_bridge: bool = Field(
+        default=False,
+        description="先核對唯一親屬路徑，再嘗試查證缺失的關係。需啟用 kin_card，優先於 use_kin_extract。",
+    )
+    use_kin_extract: bool = Field(
+        default=False,
+        description="啟用既有親屬核對及路徑。額外抽取具名親子關係，以經文逐步查證。需啟用 kin_card。",
+    )
+    use_kin_paths: bool = Field(
+        default=False,
+        description="保留既有核對，另允許在連續經節的親屬圖上逐步查證。需啟用 kin_card。",
+    )
+    use_kin_semantics: bool = Field(
+        default=False,
+        description="保留家系核對。另允許本機模型在原文支持的候選答案中選擇或放棄。需啟用 kin_card。",
+    )
+    use_kin_witness: bool = Field(
+        default=False,
+        description="保留同節核對，依家系、事件或王朝紀錄逐項確認親屬問題。需啟用 kin_card。",
+    )
+    use_local_kin: bool = Field(
+        default=False,
+        description="只在同節原文明確證明整個親屬問題時直接作答，其餘保留原流程。需啟用 kin_card。",
+    )
+    use_grounded_answer: bool = Field(
+        default=False,
+        description="試驗模式。核對同節關係，逐項檢查引文。啟用關鍵詞槽時可依子句補查至多三段。",
+    )
     use_r3_evidence: bool | None = Field(
         default=None,
         description="R3 回答時逐節標明出處並核對人物關係。省略時沿用 RAG_R3_EVIDENCE。",

@@ -1,0 +1,13 @@
+qid,panel,cluster,eligible,route,status,units,hits,missing
+MZ01,MZ,MG01,kin,R2,unresolved,1,1,
+MZ04,MZ,MG02,kin,R2,unresolved,2,2,
+MZ07,MZ,MG03,kin,R2,unresolved,1,1,
+MZ10,MZ,MG04,kin,R2,skip,3,3,
+MZ13,MZ,MG05,kin,R2,unresolved,2,2,
+MZ16,MZ,MG06,kin,R2,bypass,2,2,
+MZ19,MZ,MG07,kin,R2,unresolved,1,1,
+MZ22,MZ,MG08,kin,R2,bypass,2,2,
+MZ25,MZ,MG09,kin,R2,unresolved,1,1,
+MZ28,MZ,MG10,kin,R2,skip,3,3,
+MZ31,MZ,MG11,kin,R2,unresolved,9,9,
+MZ34,MZ,MG12,kin,R2,bypass,1,1,

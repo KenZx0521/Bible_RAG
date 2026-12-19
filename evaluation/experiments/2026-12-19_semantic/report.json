@@ -1,0 +1,2050 @@
+{
+  "V3": {
+    "old": {
+      "n": 154,
+      "right": 50,
+      "support": 40,
+      "E": 47,
+      "N": 8,
+      "group_mean": 0.33578,
+      "calls": 214,
+      "direct": 7,
+      "direct_right": 7,
+      "added": 0,
+      "added_supported": 0,
+      "added_right": 0,
+      "wrong_scope": 0,
+      "declined": 0
+    },
+    "new": {
+      "n": 154,
+      "right": 50,
+      "support": 40,
+      "E": 47,
+      "N": 8,
+      "group_mean": 0.33578,
+      "calls": 214,
+      "direct": 7,
+      "direct_right": 7,
+      "added": 0,
+      "added_supported": 0,
+      "added_right": 0,
+      "wrong_scope": 0,
+      "declined": 0
+    },
+    "delta": {
+      "right": {
+        "n": 154,
+        "groups": 77,
+        "up": 0,
+        "down": 0,
+        "pp": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ]
+      },
+      "support": {
+        "n": 154,
+        "groups": 77,
+        "up": 0,
+        "down": 0,
+        "pp": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ]
+      },
+      "err": {
+        "n": 154,
+        "groups": 77,
+        "up": 0,
+        "down": 0,
+        "pp": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "gains": [],
+    "losses": [],
+    "changed": [],
+    "regraded": []
+  },
+  "P": {
+    "old": {
+      "n": 34,
+      "right": 32,
+      "support": 31,
+      "E": 2,
+      "N": 0,
+      "group_mean": 0.94444,
+      "calls": 35,
+      "direct": 12,
+      "direct_right": 12,
+      "added": 0,
+      "added_supported": 0,
+      "added_right": 0,
+      "wrong_scope": 0,
+      "declined": 0
+    },
+    "new": {
+      "n": 34,
+      "right": 32,
+      "support": 31,
+      "E": 2,
+      "N": 0,
+      "group_mean": 0.94444,
+      "calls": 35,
+      "direct": 12,
+      "direct_right": 12,
+      "added": 0,
+      "added_supported": 0,
+      "added_right": 0,
+      "wrong_scope": 0,
+      "declined": 0
+    },
+    "delta": {
+      "right": {
+        "n": 34,
+        "groups": 15,
+        "up": 0,
+        "down": 0,
+        "pp": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ]
+      },
+      "support": {
+        "n": 34,
+        "groups": 15,
+        "up": 0,
+        "down": 0,
+        "pp": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ]
+      },
+      "err": {
+        "n": 34,
+        "groups": 15,
+        "up": 0,
+        "down": 0,
+        "pp": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "gains": [],
+    "losses": [],
+    "changed": [],
+    "regraded": []
+  },
+  "P/checked": {
+    "old": {
+      "n": 12,
+      "right": 12,
+      "support": 11,
+      "E": 1,
+      "N": 0,
+      "group_mean": 1,
+      "calls": 3,
+      "direct": 10,
+      "direct_right": 10,
+      "added": 0,
+      "added_supported": 0,
+      "added_right": 0,
+      "wrong_scope": 0,
+      "declined": 0
+    },
+    "new": {
+      "n": 12,
+      "right": 12,
+      "support": 11,
+      "E": 1,
+      "N": 0,
+      "group_mean": 1,
+      "calls": 3,
+      "direct": 10,
+      "direct_right": 10,
+      "added": 0,
+      "added_supported": 0,
+      "added_right": 0,
+      "wrong_scope": 0,
+      "declined": 0
+    },
+    "delta": {
+      "right": {
+        "n": 12,
+        "groups": 7,
+        "up": 0,
+        "down": 0,
+        "pp": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ]
+      },
+      "support": {
+        "n": 12,
+        "groups": 7,
+        "up": 0,
+        "down": 0,
+        "pp": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ]
+      },
+      "err": {
+        "n": 12,
+        "groups": 7,
+        "up": 0,
+        "down": 0,
+        "pp": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "gains": [],
+    "losses": [],
+    "changed": [],
+    "regraded": []
+  },
+  "P/event": {
+    "old": {
+      "n": 10,
+      "right": 10,
+      "support": 10,
+      "E": 0,
+      "N": 0,
+      "group_mean": 1,
+      "calls": 14,
+      "direct": 2,
+      "direct_right": 2,
+      "added": 0,
+      "added_supported": 0,
+      "added_right": 0,
+      "wrong_scope": 0,
+      "declined": 0
+    },
+    "new": {
+      "n": 10,
+      "right": 10,
+      "support": 10,
+      "E": 0,
+      "N": 0,
+      "group_mean": 1,
+      "calls": 14,
+      "direct": 2,
+      "direct_right": 2,
+      "added": 0,
+      "added_supported": 0,
+      "added_right": 0,
+      "wrong_scope": 0,
+      "declined": 0
+    },
+    "delta": {
+      "right": {
+        "n": 10,
+        "groups": 8,
+        "up": 0,
+        "down": 0,
+        "pp": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ]
+      },
+      "support": {
+        "n": 10,
+        "groups": 8,
+        "up": 0,
+        "down": 0,
+        "pp": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ]
+      },
+      "err": {
+        "n": 10,
+        "groups": 8,
+        "up": 0,
+        "down": 0,
+        "pp": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "gains": [],
+    "losses": [],
+    "changed": [],
+    "regraded": []
+  },
+  "P/neither": {
+    "old": {
+      "n": 12,
+      "right": 10,
+      "support": 10,
+      "E": 1,
+      "N": 0,
+      "group_mean": 0.83333,
+      "calls": 18,
+      "direct": 0,
+      "direct_right": 0,
+      "added": 0,
+      "added_supported": 0,
+      "added_right": 0,
+      "wrong_scope": 0,
+      "declined": 0
+    },
+    "new": {
+      "n": 12,
+      "right": 10,
+      "support": 10,
+      "E": 1,
+      "N": 0,
+      "group_mean": 0.83333,
+      "calls": 18,
+      "direct": 0,
+      "direct_right": 0,
+      "added": 0,
+      "added_supported": 0,
+      "added_right": 0,
+      "wrong_scope": 0,
+      "declined": 0
+    },
+    "delta": {
+      "right": {
+        "n": 12,
+        "groups": 12,
+        "up": 0,
+        "down": 0,
+        "pp": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ]
+      },
+      "support": {
+        "n": 12,
+        "groups": 12,
+        "up": 0,
+        "down": 0,
+        "pp": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ]
+      },
+      "err": {
+        "n": 12,
+        "groups": 12,
+        "up": 0,
+        "down": 0,
+        "pp": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "gains": [],
+    "losses": [],
+    "changed": [],
+    "regraded": []
+  },
+  "H": {
+    "old": {
+      "n": 35,
+      "right": 33,
+      "support": 29,
+      "E": 4,
+      "N": 0,
+      "group_mean": 0.93333,
+      "calls": 39,
+      "direct": 9,
+      "direct_right": 9,
+      "added": 0,
+      "added_supported": 0,
+      "added_right": 0,
+      "wrong_scope": 0,
+      "declined": 0
+    },
+    "new": {
+      "n": 35,
+      "right": 33,
+      "support": 29,
+      "E": 4,
+      "N": 0,
+      "group_mean": 0.93333,
+      "calls": 40,
+      "direct": 9,
+      "direct_right": 9,
+      "added": 0,
+      "added_supported": 0,
+      "added_right": 0,
+      "wrong_scope": 0,
+      "declined": 1
+    },
+    "delta": {
+      "right": {
+        "n": 35,
+        "groups": 15,
+        "up": 0,
+        "down": 0,
+        "pp": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ]
+      },
+      "support": {
+        "n": 35,
+        "groups": 15,
+        "up": 0,
+        "down": 0,
+        "pp": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ]
+      },
+      "err": {
+        "n": 35,
+        "groups": 15,
+        "up": 0,
+        "down": 0,
+        "pp": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "gains": [],
+    "losses": [],
+    "changed": [],
+    "regraded": []
+  },
+  "H/checked": {
+    "old": {
+      "n": 12,
+      "right": 12,
+      "support": 11,
+      "E": 1,
+      "N": 0,
+      "group_mean": 1,
+      "calls": 7,
+      "direct": 6,
+      "direct_right": 6,
+      "added": 0,
+      "added_supported": 0,
+      "added_right": 0,
+      "wrong_scope": 0,
+      "declined": 0
+    },
+    "new": {
+      "n": 12,
+      "right": 12,
+      "support": 11,
+      "E": 1,
+      "N": 0,
+      "group_mean": 1,
+      "calls": 8,
+      "direct": 6,
+      "direct_right": 6,
+      "added": 0,
+      "added_supported": 0,
+      "added_right": 0,
+      "wrong_scope": 0,
+      "declined": 1
+    },
+    "delta": {
+      "right": {
+        "n": 12,
+        "groups": 7,
+        "up": 0,
+        "down": 0,
+        "pp": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ]
+      },
+      "support": {
+        "n": 12,
+        "groups": 7,
+        "up": 0,
+        "down": 0,
+        "pp": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ]
+      },
+      "err": {
+        "n": 12,
+        "groups": 7,
+        "up": 0,
+        "down": 0,
+        "pp": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "gains": [],
+    "losses": [],
+    "changed": [],
+    "regraded": []
+  },
+  "H/event": {
+    "old": {
+      "n": 10,
+      "right": 8,
+      "support": 7,
+      "E": 1,
+      "N": 0,
+      "group_mean": 0.75,
+      "calls": 13,
+      "direct": 3,
+      "direct_right": 3,
+      "added": 0,
+      "added_supported": 0,
+      "added_right": 0,
+      "wrong_scope": 0,
+      "declined": 0
+    },
+    "new": {
+      "n": 10,
+      "right": 8,
+      "support": 7,
+      "E": 1,
+      "N": 0,
+      "group_mean": 0.75,
+      "calls": 13,
+      "direct": 3,
+      "direct_right": 3,
+      "added": 0,
+      "added_supported": 0,
+      "added_right": 0,
+      "wrong_scope": 0,
+      "declined": 0
+    },
+    "delta": {
+      "right": {
+        "n": 10,
+        "groups": 8,
+        "up": 0,
+        "down": 0,
+        "pp": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ]
+      },
+      "support": {
+        "n": 10,
+        "groups": 8,
+        "up": 0,
+        "down": 0,
+        "pp": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ]
+      },
+      "err": {
+        "n": 10,
+        "groups": 8,
+        "up": 0,
+        "down": 0,
+        "pp": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "gains": [],
+    "losses": [],
+    "changed": [],
+    "regraded": []
+  },
+  "H/neither": {
+    "old": {
+      "n": 13,
+      "right": 13,
+      "support": 11,
+      "E": 2,
+      "N": 0,
+      "group_mean": 1,
+      "calls": 19,
+      "direct": 0,
+      "direct_right": 0,
+      "added": 0,
+      "added_supported": 0,
+      "added_right": 0,
+      "wrong_scope": 0,
+      "declined": 0
+    },
+    "new": {
+      "n": 13,
+      "right": 13,
+      "support": 11,
+      "E": 2,
+      "N": 0,
+      "group_mean": 1,
+      "calls": 19,
+      "direct": 0,
+      "direct_right": 0,
+      "added": 0,
+      "added_supported": 0,
+      "added_right": 0,
+      "wrong_scope": 0,
+      "declined": 0
+    },
+    "delta": {
+      "right": {
+        "n": 13,
+        "groups": 12,
+        "up": 0,
+        "down": 0,
+        "pp": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ]
+      },
+      "support": {
+        "n": 13,
+        "groups": 12,
+        "up": 0,
+        "down": 0,
+        "pp": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ]
+      },
+      "err": {
+        "n": 13,
+        "groups": 12,
+        "up": 0,
+        "down": 0,
+        "pp": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "gains": [],
+    "losses": [],
+    "changed": [],
+    "regraded": []
+  },
+  "W": {
+    "old": {
+      "n": 42,
+      "right": 34,
+      "support": 31,
+      "E": 4,
+      "N": 0,
+      "group_mean": 0.82456,
+      "calls": 59,
+      "direct": 0,
+      "direct_right": 0,
+      "added": 0,
+      "added_supported": 0,
+      "added_right": 0,
+      "wrong_scope": 0,
+      "declined": 0
+    },
+    "new": {
+      "n": 42,
+      "right": 38,
+      "support": 35,
+      "E": 4,
+      "N": 0,
+      "group_mean": 0.92105,
+      "calls": 57,
+      "direct": 8,
+      "direct_right": 8,
+      "added": 8,
+      "added_supported": 8,
+      "added_right": 8,
+      "wrong_scope": 0,
+      "declined": 0
+    },
+    "delta": {
+      "right": {
+        "n": 42,
+        "groups": 19,
+        "up": 4,
+        "down": 0,
+        "pp": 9.5238,
+        "ci": [
+          0.0,
+          21.9512
+        ]
+      },
+      "support": {
+        "n": 42,
+        "groups": 19,
+        "up": 4,
+        "down": 0,
+        "pp": 9.5238,
+        "ci": [
+          0.0,
+          21.9512
+        ]
+      },
+      "err": {
+        "n": 42,
+        "groups": 19,
+        "up": 0,
+        "down": 0,
+        "pp": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "gains": [
+      "W05",
+      "W17",
+      "W35",
+      "W36"
+    ],
+    "losses": [],
+    "changed": [
+      "W01",
+      "W05",
+      "W07",
+      "W15",
+      "W17",
+      "W35",
+      "W36",
+      "W37"
+    ],
+    "regraded": []
+  },
+  "W/checked": {
+    "old": {
+      "n": 14,
+      "right": 10,
+      "support": 9,
+      "E": 1,
+      "N": 0,
+      "group_mean": 0.72727,
+      "calls": 17,
+      "direct": 0,
+      "direct_right": 0,
+      "added": 0,
+      "added_supported": 0,
+      "added_right": 0,
+      "wrong_scope": 0,
+      "declined": 0
+    },
+    "new": {
+      "n": 14,
+      "right": 14,
+      "support": 13,
+      "E": 1,
+      "N": 0,
+      "group_mean": 1,
+      "calls": 16,
+      "direct": 5,
+      "direct_right": 5,
+      "added": 5,
+      "added_supported": 5,
+      "added_right": 5,
+      "wrong_scope": 0,
+      "declined": 0
+    },
+    "delta": {
+      "right": {
+        "n": 14,
+        "groups": 11,
+        "up": 4,
+        "down": 0,
+        "pp": 28.5714,
+        "ci": [
+          0.0,
+          60.0
+        ]
+      },
+      "support": {
+        "n": 14,
+        "groups": 11,
+        "up": 4,
+        "down": 0,
+        "pp": 28.5714,
+        "ci": [
+          0.0,
+          60.0
+        ]
+      },
+      "err": {
+        "n": 14,
+        "groups": 11,
+        "up": 0,
+        "down": 0,
+        "pp": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "gains": [
+      "W05",
+      "W17",
+      "W35",
+      "W36"
+    ],
+    "losses": [],
+    "changed": [
+      "W01",
+      "W05",
+      "W17",
+      "W35",
+      "W36"
+    ],
+    "regraded": []
+  },
+  "W/event": {
+    "old": {
+      "n": 14,
+      "right": 12,
+      "support": 11,
+      "E": 1,
+      "N": 0,
+      "group_mean": 0.875,
+      "calls": 23,
+      "direct": 0,
+      "direct_right": 0,
+      "added": 0,
+      "added_supported": 0,
+      "added_right": 0,
+      "wrong_scope": 0,
+      "declined": 0
+    },
+    "new": {
+      "n": 14,
+      "right": 12,
+      "support": 11,
+      "E": 1,
+      "N": 0,
+      "group_mean": 0.875,
+      "calls": 22,
+      "direct": 3,
+      "direct_right": 3,
+      "added": 3,
+      "added_supported": 3,
+      "added_right": 3,
+      "wrong_scope": 0,
+      "declined": 0
+    },
+    "delta": {
+      "right": {
+        "n": 14,
+        "groups": 12,
+        "up": 0,
+        "down": 0,
+        "pp": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ]
+      },
+      "support": {
+        "n": 14,
+        "groups": 12,
+        "up": 0,
+        "down": 0,
+        "pp": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ]
+      },
+      "err": {
+        "n": 14,
+        "groups": 12,
+        "up": 0,
+        "down": 0,
+        "pp": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "gains": [],
+    "losses": [],
+    "changed": [
+      "W07",
+      "W15",
+      "W37"
+    ],
+    "regraded": []
+  },
+  "W/neither": {
+    "old": {
+      "n": 14,
+      "right": 12,
+      "support": 11,
+      "E": 2,
+      "N": 0,
+      "group_mean": 0.83333,
+      "calls": 19,
+      "direct": 0,
+      "direct_right": 0,
+      "added": 0,
+      "added_supported": 0,
+      "added_right": 0,
+      "wrong_scope": 0,
+      "declined": 0
+    },
+    "new": {
+      "n": 14,
+      "right": 12,
+      "support": 11,
+      "E": 2,
+      "N": 0,
+      "group_mean": 0.83333,
+      "calls": 19,
+      "direct": 0,
+      "direct_right": 0,
+      "added": 0,
+      "added_supported": 0,
+      "added_right": 0,
+      "wrong_scope": 0,
+      "declined": 0
+    },
+    "delta": {
+      "right": {
+        "n": 14,
+        "groups": 12,
+        "up": 0,
+        "down": 0,
+        "pp": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ]
+      },
+      "support": {
+        "n": 14,
+        "groups": 12,
+        "up": 0,
+        "down": 0,
+        "pp": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ]
+      },
+      "err": {
+        "n": 14,
+        "groups": 12,
+        "up": 0,
+        "down": 0,
+        "pp": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "gains": [],
+    "losses": [],
+    "changed": [],
+    "regraded": []
+  },
+  "T": {
+    "old": {
+      "n": 18,
+      "right": 8,
+      "support": 8,
+      "E": 2,
+      "N": 0,
+      "group_mean": 0.44444,
+      "calls": 17,
+      "direct": 3,
+      "direct_right": 3,
+      "added": 0,
+      "added_supported": 0,
+      "added_right": 0,
+      "wrong_scope": 0,
+      "declined": 0
+    },
+    "new": {
+      "n": 18,
+      "right": 9,
+      "support": 9,
+      "E": 1,
+      "N": 0,
+      "group_mean": 0.5,
+      "calls": 19,
+      "direct": 4,
+      "direct_right": 4,
+      "added": 1,
+      "added_supported": 1,
+      "added_right": 1,
+      "wrong_scope": 0,
+      "declined": 2
+    },
+    "delta": {
+      "right": {
+        "n": 18,
+        "groups": 6,
+        "up": 1,
+        "down": 0,
+        "pp": 5.5556,
+        "ci": [
+          0.0,
+          16.6667
+        ]
+      },
+      "support": {
+        "n": 18,
+        "groups": 6,
+        "up": 1,
+        "down": 0,
+        "pp": 5.5556,
+        "ci": [
+          0.0,
+          16.6667
+        ]
+      },
+      "err": {
+        "n": 18,
+        "groups": 6,
+        "up": 0,
+        "down": 1,
+        "pp": -5.5556,
+        "ci": [
+          -16.6667,
+          0.0
+        ]
+      }
+    },
+    "gains": [
+      "T17"
+    ],
+    "losses": [],
+    "changed": [
+      "T17"
+    ],
+    "regraded": []
+  },
+  "T/checked": {
+    "old": {
+      "n": 12,
+      "right": 6,
+      "support": 6,
+      "E": 1,
+      "N": 0,
+      "group_mean": 0.5,
+      "calls": 11,
+      "direct": 3,
+      "direct_right": 3,
+      "added": 0,
+      "added_supported": 0,
+      "added_right": 0,
+      "wrong_scope": 0,
+      "declined": 0
+    },
+    "new": {
+      "n": 12,
+      "right": 7,
+      "support": 7,
+      "E": 0,
+      "N": 0,
+      "group_mean": 0.58333,
+      "calls": 13,
+      "direct": 4,
+      "direct_right": 4,
+      "added": 1,
+      "added_supported": 1,
+      "added_right": 1,
+      "wrong_scope": 0,
+      "declined": 2
+    },
+    "delta": {
+      "right": {
+        "n": 12,
+        "groups": 6,
+        "up": 1,
+        "down": 0,
+        "pp": 8.3333,
+        "ci": [
+          0.0,
+          25.0
+        ]
+      },
+      "support": {
+        "n": 12,
+        "groups": 6,
+        "up": 1,
+        "down": 0,
+        "pp": 8.3333,
+        "ci": [
+          0.0,
+          25.0
+        ]
+      },
+      "err": {
+        "n": 12,
+        "groups": 6,
+        "up": 0,
+        "down": 1,
+        "pp": -8.3333,
+        "ci": [
+          -25.0,
+          0.0
+        ]
+      }
+    },
+    "gains": [
+      "T17"
+    ],
+    "losses": [],
+    "changed": [
+      "T17"
+    ],
+    "regraded": []
+  },
+  "T/neither": {
+    "old": {
+      "n": 6,
+      "right": 2,
+      "support": 2,
+      "E": 1,
+      "N": 0,
+      "group_mean": 0.33333,
+      "calls": 6,
+      "direct": 0,
+      "direct_right": 0,
+      "added": 0,
+      "added_supported": 0,
+      "added_right": 0,
+      "wrong_scope": 0,
+      "declined": 0
+    },
+    "new": {
+      "n": 6,
+      "right": 2,
+      "support": 2,
+      "E": 1,
+      "N": 0,
+      "group_mean": 0.33333,
+      "calls": 6,
+      "direct": 0,
+      "direct_right": 0,
+      "added": 0,
+      "added_supported": 0,
+      "added_right": 0,
+      "wrong_scope": 0,
+      "declined": 0
+    },
+    "delta": {
+      "right": {
+        "n": 6,
+        "groups": 6,
+        "up": 0,
+        "down": 0,
+        "pp": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ]
+      },
+      "support": {
+        "n": 6,
+        "groups": 6,
+        "up": 0,
+        "down": 0,
+        "pp": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ]
+      },
+      "err": {
+        "n": 6,
+        "groups": 6,
+        "up": 0,
+        "down": 0,
+        "pp": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "gains": [],
+    "losses": [],
+    "changed": [],
+    "regraded": []
+  },
+  "S": {
+    "old": {
+      "n": 42,
+      "right": 30,
+      "support": 27,
+      "E": 4,
+      "N": 0,
+      "group_mean": 0.73333,
+      "calls": 61,
+      "direct": 0,
+      "direct_right": 0,
+      "added": 0,
+      "added_supported": 0,
+      "added_right": 0,
+      "wrong_scope": 0,
+      "declined": 0
+    },
+    "new": {
+      "n": 42,
+      "right": 30,
+      "support": 27,
+      "E": 4,
+      "N": 0,
+      "group_mean": 0.73333,
+      "calls": 61,
+      "direct": 0,
+      "direct_right": 0,
+      "added": 0,
+      "added_supported": 0,
+      "added_right": 0,
+      "wrong_scope": 0,
+      "declined": 0
+    },
+    "delta": {
+      "right": {
+        "n": 42,
+        "groups": 20,
+        "up": 0,
+        "down": 0,
+        "pp": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ]
+      },
+      "support": {
+        "n": 42,
+        "groups": 20,
+        "up": 0,
+        "down": 0,
+        "pp": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ]
+      },
+      "err": {
+        "n": 42,
+        "groups": 20,
+        "up": 0,
+        "down": 0,
+        "pp": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "gains": [],
+    "losses": [],
+    "changed": [],
+    "regraded": []
+  },
+  "S/checked": {
+    "old": {
+      "n": 14,
+      "right": 8,
+      "support": 6,
+      "E": 2,
+      "N": 0,
+      "group_mean": 0.56061,
+      "calls": 19,
+      "direct": 0,
+      "direct_right": 0,
+      "added": 0,
+      "added_supported": 0,
+      "added_right": 0,
+      "wrong_scope": 0,
+      "declined": 0
+    },
+    "new": {
+      "n": 14,
+      "right": 8,
+      "support": 6,
+      "E": 2,
+      "N": 0,
+      "group_mean": 0.56061,
+      "calls": 19,
+      "direct": 0,
+      "direct_right": 0,
+      "added": 0,
+      "added_supported": 0,
+      "added_right": 0,
+      "wrong_scope": 0,
+      "declined": 0
+    },
+    "delta": {
+      "right": {
+        "n": 14,
+        "groups": 11,
+        "up": 0,
+        "down": 0,
+        "pp": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ]
+      },
+      "support": {
+        "n": 14,
+        "groups": 11,
+        "up": 0,
+        "down": 0,
+        "pp": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ]
+      },
+      "err": {
+        "n": 14,
+        "groups": 11,
+        "up": 0,
+        "down": 0,
+        "pp": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "gains": [],
+    "losses": [],
+    "changed": [],
+    "regraded": []
+  },
+  "S/event": {
+    "old": {
+      "n": 14,
+      "right": 11,
+      "support": 11,
+      "E": 1,
+      "N": 0,
+      "group_mean": 0.78571,
+      "calls": 24,
+      "direct": 0,
+      "direct_right": 0,
+      "added": 0,
+      "added_supported": 0,
+      "added_right": 0,
+      "wrong_scope": 0,
+      "declined": 0
+    },
+    "new": {
+      "n": 14,
+      "right": 11,
+      "support": 11,
+      "E": 1,
+      "N": 0,
+      "group_mean": 0.78571,
+      "calls": 24,
+      "direct": 0,
+      "direct_right": 0,
+      "added": 0,
+      "added_supported": 0,
+      "added_right": 0,
+      "wrong_scope": 0,
+      "declined": 0
+    },
+    "delta": {
+      "right": {
+        "n": 14,
+        "groups": 14,
+        "up": 0,
+        "down": 0,
+        "pp": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ]
+      },
+      "support": {
+        "n": 14,
+        "groups": 14,
+        "up": 0,
+        "down": 0,
+        "pp": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ]
+      },
+      "err": {
+        "n": 14,
+        "groups": 14,
+        "up": 0,
+        "down": 0,
+        "pp": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "gains": [],
+    "losses": [],
+    "changed": [],
+    "regraded": []
+  },
+  "S/neither": {
+    "old": {
+      "n": 14,
+      "right": 11,
+      "support": 10,
+      "E": 1,
+      "N": 0,
+      "group_mean": 0.78571,
+      "calls": 18,
+      "direct": 0,
+      "direct_right": 0,
+      "added": 0,
+      "added_supported": 0,
+      "added_right": 0,
+      "wrong_scope": 0,
+      "declined": 0
+    },
+    "new": {
+      "n": 14,
+      "right": 11,
+      "support": 10,
+      "E": 1,
+      "N": 0,
+      "group_mean": 0.78571,
+      "calls": 18,
+      "direct": 0,
+      "direct_right": 0,
+      "added": 0,
+      "added_supported": 0,
+      "added_right": 0,
+      "wrong_scope": 0,
+      "declined": 0
+    },
+    "delta": {
+      "right": {
+        "n": 14,
+        "groups": 14,
+        "up": 0,
+        "down": 0,
+        "pp": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ]
+      },
+      "support": {
+        "n": 14,
+        "groups": 14,
+        "up": 0,
+        "down": 0,
+        "pp": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ]
+      },
+      "err": {
+        "n": 14,
+        "groups": 14,
+        "up": 0,
+        "down": 0,
+        "pp": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "gains": [],
+    "losses": [],
+    "changed": [],
+    "regraded": []
+  },
+  "F": {
+    "old": {
+      "n": 24,
+      "right": 18,
+      "support": 16,
+      "E": 4,
+      "N": 1,
+      "group_mean": 0.75,
+      "calls": 28,
+      "direct": 0,
+      "direct_right": 0,
+      "added": 0,
+      "added_supported": 0,
+      "added_right": 0,
+      "wrong_scope": 0,
+      "declined": 0
+    },
+    "new": {
+      "n": 24,
+      "right": 19,
+      "support": 17,
+      "E": 4,
+      "N": 1,
+      "group_mean": 0.79167,
+      "calls": 27,
+      "direct": 5,
+      "direct_right": 5,
+      "added": 5,
+      "added_supported": 5,
+      "added_right": 5,
+      "wrong_scope": 0,
+      "declined": 0
+    },
+    "delta": {
+      "right": {
+        "n": 24,
+        "groups": 8,
+        "up": 1,
+        "down": 0,
+        "pp": 4.1667,
+        "ci": [
+          0.0,
+          12.5
+        ]
+      },
+      "support": {
+        "n": 24,
+        "groups": 8,
+        "up": 1,
+        "down": 0,
+        "pp": 4.1667,
+        "ci": [
+          0.0,
+          12.5
+        ]
+      },
+      "err": {
+        "n": 24,
+        "groups": 8,
+        "up": 0,
+        "down": 0,
+        "pp": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "gains": [
+      "F01"
+    ],
+    "losses": [],
+    "changed": [
+      "F01",
+      "F10",
+      "F13",
+      "F19",
+      "F22"
+    ],
+    "regraded": []
+  },
+  "F/direct": {
+    "old": {
+      "n": 8,
+      "right": 6,
+      "support": 6,
+      "E": 1,
+      "N": 0,
+      "group_mean": 0.75,
+      "calls": 10,
+      "direct": 0,
+      "direct_right": 0,
+      "added": 0,
+      "added_supported": 0,
+      "added_right": 0,
+      "wrong_scope": 0,
+      "declined": 0
+    },
+    "new": {
+      "n": 8,
+      "right": 7,
+      "support": 7,
+      "E": 1,
+      "N": 0,
+      "group_mean": 0.875,
+      "calls": 9,
+      "direct": 5,
+      "direct_right": 5,
+      "added": 5,
+      "added_supported": 5,
+      "added_right": 5,
+      "wrong_scope": 0,
+      "declined": 0
+    },
+    "delta": {
+      "right": {
+        "n": 8,
+        "groups": 8,
+        "up": 1,
+        "down": 0,
+        "pp": 12.5,
+        "ci": [
+          0.0,
+          37.5
+        ]
+      },
+      "support": {
+        "n": 8,
+        "groups": 8,
+        "up": 1,
+        "down": 0,
+        "pp": 12.5,
+        "ci": [
+          0.0,
+          37.5
+        ]
+      },
+      "err": {
+        "n": 8,
+        "groups": 8,
+        "up": 0,
+        "down": 0,
+        "pp": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "gains": [
+      "F01"
+    ],
+    "losses": [],
+    "changed": [
+      "F01",
+      "F10",
+      "F13",
+      "F19",
+      "F22"
+    ],
+    "regraded": []
+  },
+  "F/paraphrase": {
+    "old": {
+      "n": 8,
+      "right": 6,
+      "support": 4,
+      "E": 2,
+      "N": 1,
+      "group_mean": 0.75,
+      "calls": 10,
+      "direct": 0,
+      "direct_right": 0,
+      "added": 0,
+      "added_supported": 0,
+      "added_right": 0,
+      "wrong_scope": 0,
+      "declined": 0
+    },
+    "new": {
+      "n": 8,
+      "right": 6,
+      "support": 4,
+      "E": 2,
+      "N": 1,
+      "group_mean": 0.75,
+      "calls": 10,
+      "direct": 0,
+      "direct_right": 0,
+      "added": 0,
+      "added_supported": 0,
+      "added_right": 0,
+      "wrong_scope": 0,
+      "declined": 0
+    },
+    "delta": {
+      "right": {
+        "n": 8,
+        "groups": 8,
+        "up": 0,
+        "down": 0,
+        "pp": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ]
+      },
+      "support": {
+        "n": 8,
+        "groups": 8,
+        "up": 0,
+        "down": 0,
+        "pp": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ]
+      },
+      "err": {
+        "n": 8,
+        "groups": 8,
+        "up": 0,
+        "down": 0,
+        "pp": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "gains": [],
+    "losses": [],
+    "changed": [],
+    "regraded": []
+  },
+  "F/control": {
+    "old": {
+      "n": 8,
+      "right": 6,
+      "support": 6,
+      "E": 1,
+      "N": 0,
+      "group_mean": 0.75,
+      "calls": 8,
+      "direct": 0,
+      "direct_right": 0,
+      "added": 0,
+      "added_supported": 0,
+      "added_right": 0,
+      "wrong_scope": 0,
+      "declined": 0
+    },
+    "new": {
+      "n": 8,
+      "right": 6,
+      "support": 6,
+      "E": 1,
+      "N": 0,
+      "group_mean": 0.75,
+      "calls": 8,
+      "direct": 0,
+      "direct_right": 0,
+      "added": 0,
+      "added_supported": 0,
+      "added_right": 0,
+      "wrong_scope": 0,
+      "declined": 0
+    },
+    "delta": {
+      "right": {
+        "n": 8,
+        "groups": 8,
+        "up": 0,
+        "down": 0,
+        "pp": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ]
+      },
+      "support": {
+        "n": 8,
+        "groups": 8,
+        "up": 0,
+        "down": 0,
+        "pp": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ]
+      },
+      "err": {
+        "n": 8,
+        "groups": 8,
+        "up": 0,
+        "down": 0,
+        "pp": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "gains": [],
+    "losses": [],
+    "changed": [],
+    "regraded": []
+  },
+  "F/checked": {
+    "old": {
+      "n": 16,
+      "right": 12,
+      "support": 10,
+      "E": 3,
+      "N": 1,
+      "group_mean": 0.75,
+      "calls": 20,
+      "direct": 0,
+      "direct_right": 0,
+      "added": 0,
+      "added_supported": 0,
+      "added_right": 0,
+      "wrong_scope": 0,
+      "declined": 0
+    },
+    "new": {
+      "n": 16,
+      "right": 13,
+      "support": 11,
+      "E": 3,
+      "N": 1,
+      "group_mean": 0.8125,
+      "calls": 19,
+      "direct": 5,
+      "direct_right": 5,
+      "added": 5,
+      "added_supported": 5,
+      "added_right": 5,
+      "wrong_scope": 0,
+      "declined": 0
+    },
+    "delta": {
+      "right": {
+        "n": 16,
+        "groups": 8,
+        "up": 1,
+        "down": 0,
+        "pp": 6.25,
+        "ci": [
+          0.0,
+          18.75
+        ]
+      },
+      "support": {
+        "n": 16,
+        "groups": 8,
+        "up": 1,
+        "down": 0,
+        "pp": 6.25,
+        "ci": [
+          0.0,
+          18.75
+        ]
+      },
+      "err": {
+        "n": 16,
+        "groups": 8,
+        "up": 0,
+        "down": 0,
+        "pp": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "gains": [
+      "F01"
+    ],
+    "losses": [],
+    "changed": [
+      "F01",
+      "F10",
+      "F13",
+      "F19",
+      "F22"
+    ],
+    "regraded": []
+  },
+  "F/neither": {
+    "old": {
+      "n": 8,
+      "right": 6,
+      "support": 6,
+      "E": 1,
+      "N": 0,
+      "group_mean": 0.75,
+      "calls": 8,
+      "direct": 0,
+      "direct_right": 0,
+      "added": 0,
+      "added_supported": 0,
+      "added_right": 0,
+      "wrong_scope": 0,
+      "declined": 0
+    },
+    "new": {
+      "n": 8,
+      "right": 6,
+      "support": 6,
+      "E": 1,
+      "N": 0,
+      "group_mean": 0.75,
+      "calls": 8,
+      "direct": 0,
+      "direct_right": 0,
+      "added": 0,
+      "added_supported": 0,
+      "added_right": 0,
+      "wrong_scope": 0,
+      "declined": 0
+    },
+    "delta": {
+      "right": {
+        "n": 8,
+        "groups": 8,
+        "up": 0,
+        "down": 0,
+        "pp": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ]
+      },
+      "support": {
+        "n": 8,
+        "groups": 8,
+        "up": 0,
+        "down": 0,
+        "pp": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ]
+      },
+      "err": {
+        "n": 8,
+        "groups": 8,
+        "up": 0,
+        "down": 0,
+        "pp": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ]
+      }
+    },
+    "gains": [],
+    "losses": [],
+    "changed": [],
+    "regraded": []
+  },
+  "dev": {
+    "old": {
+      "n": 283,
+      "right": 157,
+      "support": 139,
+      "E": 59,
+      "N": 8,
+      "group_mean": 0.54814,
+      "calls": 364,
+      "direct": 31,
+      "direct_right": 31,
+      "added": 0,
+      "added_supported": 0,
+      "added_right": 0,
+      "wrong_scope": 0,
+      "declined": 0
+    },
+    "new": {
+      "n": 283,
+      "right": 162,
+      "support": 144,
+      "E": 58,
+      "N": 8,
+      "group_mean": 0.56456,
+      "calls": 365,
+      "direct": 40,
+      "direct_right": 40,
+      "added": 9,
+      "added_supported": 9,
+      "added_right": 9,
+      "wrong_scope": 0,
+      "declined": 3
+    },
+    "delta": {
+      "right": {
+        "n": 283,
+        "groups": 132,
+        "up": 5,
+        "down": 0,
+        "pp": 1.7668,
+        "ci": [
+          0.3279,
+          3.8062
+        ]
+      },
+      "support": {
+        "n": 283,
+        "groups": 132,
+        "up": 5,
+        "down": 0,
+        "pp": 1.7668,
+        "ci": [
+          0.3279,
+          3.8062
+        ]
+      },
+      "err": {
+        "n": 283,
+        "groups": 132,
+        "up": 0,
+        "down": 1,
+        "pp": -0.3534,
+        "ci": [
+          -1.1364,
+          0.0
+        ]
+      }
+    },
+    "gains": [
+      "T17",
+      "W05",
+      "W17",
+      "W35",
+      "W36"
+    ],
+    "losses": [],
+    "changed": [
+      "T17",
+      "W01",
+      "W05",
+      "W07",
+      "W15",
+      "W17",
+      "W35",
+      "W36",
+      "W37"
+    ],
+    "regraded": []
+  }
+}

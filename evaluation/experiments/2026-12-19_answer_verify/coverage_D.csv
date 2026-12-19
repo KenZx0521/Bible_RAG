@@ -1,0 +1,13 @@
+qid,panel,cluster,eligible,route,status,units,hits,missing,old,new
+D01,D,DG01,count,R2,unchanged,4,4,,generated,generated
+D02,D,DG01,multi,R2,unchanged,2,2,,generated,generated
+D03,D,DG02,count,R2,unchanged,1,1,,generated,generated
+D04,D,DG02,multi,R6,unchanged,3,3,,generated,generated
+D05,D,DG03,count,R3,unchanged,2,2,,generated,generated
+D06,D,DG03,multi,R2,unchanged,3,3,,generated,generated
+D07,D,DG04,count,R2,unchanged,2,2,,generated,generated
+D08,D,DG04,multi,R2,unchanged,2,2,,generated,generated
+D09,D,DG05,count,R2,bypass,1,1,,direct,direct
+D10,D,DG05,multi,R6,unchanged,3,3,,generated,generated
+D11,D,DG06,count,R2,bypass,2,2,,direct,direct
+D12,D,DG06,multi,R2,unchanged,2,2,,generated,generated

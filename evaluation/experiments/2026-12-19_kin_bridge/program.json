@@ -1,0 +1,70 @@
+{
+  "dev": {
+    "program": {
+      "right": 289,
+      "supported": 262,
+      "calls": 572,
+      "S": 373,
+      "E": 80,
+      "N": 14
+    },
+    "program_vs_base": {
+      "n": 467,
+      "groups": 212,
+      "up": 6,
+      "down": 0,
+      "pp": 1.2848,
+      "ci": [
+        0.4167,
+        2.4283
+      ]
+    },
+    "full_vs_program": {
+      "n": 467,
+      "groups": 212,
+      "up": 1,
+      "down": 0,
+      "pp": 0.2141,
+      "ci": [
+        0.0,
+        0.6742
+      ]
+    },
+    "changed": [
+      "Q13"
+    ]
+  },
+  "B": {
+    "program": {
+      "right": 22,
+      "supported": 18,
+      "calls": 40,
+      "S": 26,
+      "E": 6,
+      "N": 4
+    },
+    "program_vs_base": {
+      "n": 36,
+      "groups": 12,
+      "up": 0,
+      "down": 0,
+      "pp": 0.0,
+      "ci": [
+        0.0,
+        0.0
+      ]
+    },
+    "full_vs_program": {
+      "n": 36,
+      "groups": 12,
+      "up": 0,
+      "down": 0,
+      "pp": 0.0,
+      "ci": [
+        0.0,
+        0.0
+      ]
+    },
+    "changed": []
+  }
+}

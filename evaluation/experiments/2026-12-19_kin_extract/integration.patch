@@ -1,0 +1,162 @@
+--- a/backend/models/request.py
++++ b/backend/models/request.py
+@@ -23,6 +23,10 @@
+         default=None,
+         description="覆寫 RAG_GRAPH_STRATEGIES，可選 event_registry、graph_walk、kin_card、kin_read、"
+                     "person_pair（R3 人物共現）。[] 表示都不跑，None 沿用 backend 設定",
++    )
++    use_kin_extract: bool = Field(
++        default=False,
++        description="啟用既有親屬核對及路徑。額外抽取具名親子關係，以經文逐步查證。需啟用 kin_card。",
+     )
+     use_kin_paths: bool = Field(
+         default=False,
+--- a/backend/models/response.py
++++ b/backend/models/response.py
+@@ -59,6 +59,7 @@
+     reranked_top_k: int = 0
+     route_used: str = ""
+     r3_evidence_used: bool = False
++    kin_extraction: dict | None = None  # structured reader status, including abstentions
+     grounding: dict | None = None  # proof method, appended source ids, literal citation checks
+     strategy_errors: dict[str, str] = {}
+     use_graph: bool = True
+--- a/backend/routers/query.py
++++ b/backend/routers/query.py
+@@ -221,7 +221,8 @@
+     # R2 may check the requested chapter after retrieval. Never enable a graph walk on R1/R2.
+     chapter = None
+     refs = intent["verse_refs"]
+-    semantics = req.use_kin_semantics or req.use_kin_paths
++    paths = req.use_kin_paths or req.use_kin_extract
++    semantics = req.use_kin_semantics or paths
+     if (semantics and req.use_graph is True and stats.get("route_used") == "R2"
+             and len(refs) == 1 and not intent.get("rejected_refs")
+             and refs[0].verse_start is None and refs[0].chapter_end is None):
+@@ -234,13 +235,13 @@
+         prepared = await grounding.prepare(
+             req.question, results, stats, card, context.active(),
+             witness=req.use_kin_witness or semantics,
+-            semantics=semantics, paths=req.use_kin_paths, chapter=chapter,
++            semantics=semantics, paths=paths, extract=req.use_kin_extract, chapter=chapter,
+             allow_regnal=settings.rag_regnal_card if req.use_regnal_card is None else req.use_regnal_card,
+             keyword=chapter is None and req.use_grounded_answer and _keyword_slot_on(req),
+             use_graph=req.use_graph is not False and stats.get("use_graph", True),
+         )
+         grounded = ((req.use_grounded_answer and chapter is None)
+-                    or prepared.audit["method"] in ("local", "witness", "semantic", "paths"))
++                    or prepared.audit["method"] in ("local", "witness", "semantic", "paths", "extract"))
+         if grounded:
+             results, card = prepared.sources, prepared.card
+             stats["grounding"] = prepared.audit
+--- a/backend/utils/grounding.py
++++ b/backend/utils/grounding.py
+@@ -8,7 +8,7 @@
+ from config import settings
+ from database import postgres
+ from utils.generator import build_context, build_messages
+-from utils.kg import kin_calc, kin_card, kin_local, kin_paths, kin_read, kin_semantic, kin_witness
++from utils.kg import kin_calc, kin_card, kin_extract, kin_local, kin_paths, kin_read, kin_semantic, kin_witness
+ from utils.llm import get_llm_client
+ from utils.retrieval import candidates, keyword_slot
+ 
+@@ -83,7 +83,7 @@
+ 
+ async def prepare(question, sources, stats, card, active, *, keyword: bool, use_graph: bool,
+                   witness: bool = False, semantics: bool = False, paths: bool = False,
+-                  allow_regnal: bool = False,
++                  extract: bool = False, allow_regnal: bool = False,
+                   chapter: tuple[str, int] | None = None) -> Prepared:
+     """Retain successful proofs. Only additional evidence for generation uses the keyword index."""
+     audit = {"method": "generated", "added": []}
+@@ -106,10 +106,17 @@
+                                                      allow_regnal=allow_regnal and chapter is None, chapter=chapter)
+             if not verified and paths:
+                 result = await kin_paths.prove(question, sources, active.lexicon, chapter=chapter)
++                method = "paths"
++                if not result and extract:
++                    method = "extract"
++                    stats["kin_extraction"] = {}
++                    result = await kin_extract.prove(question, sources, active.lexicon,
++                                                     chapter=chapter, audit=stats["kin_extraction"])
+                 if result:
+-                    method = "paths"
+                     verified = result.kind, result.card
+                     audit["edges"] = result.edges
++                    if method == "extract":
++                        audit["inferred_links"] = sum(not e["extracted"] for e in result.edges)
+             if verified:
+                 kind, card = verified
+                 stats["kin_calculation"] = card.to_stats()
+--- a/backend/utils/kg/kin_paths.py
++++ b/backend/utils/kg/kin_paths.py
+@@ -349,30 +349,8 @@
+         yield "path_event", answer + "。", path
+ 
+ 
+-async def prove(question, sources, lexicon, *, chapter=None):
+-    if not re.search("爸爸|媽媽|爺爺|奶奶|外公|外婆|父親|母親|祖父|祖母|幾代|堂親|表親|親屬|關係|稱呼|的誰|的[什甚]麼人", question):
+-        return None
+-    books = set(re.findall(r"《([^》]+)》", question))
+-    q = re.sub(r"《[^》]+》", "", question)
+-    if chapter:
+-        q = re.sub(r"第?[零〇一二三四五六七八九十百兩0-9]+章", "", q)
+-    event = _EVENT.fullmatch(q)
+-    hits = _people(q, lexicon)
+-    qualifiers = [h for h in hits if q[h.end:].startswith("這一支")]
+-    if len(qualifiers) > 1:
+-        return None
+-    anchor = qualifiers[0].surface if qualifiers else None
+-    names = list(dict.fromkeys(h.surface for h in hits if h not in qualifiers))
+-    requested = _lookup(names[0], q) if len(names) == 1 and not anchor else None
+-    if not requested and any(q[h.end:].startswith(("的父親", "的母親", "的祖父", "的曾祖父")) for h in hits):
+-        return None
+-    for h in reversed(hits):
+-        q = q[:h.start] + " " + q[h.end:]
+-    plural = len(names) == 3 and re.search(r"這兩人是\s+的(?:誰|[什甚]麼人)", q) and not anchor
+-    count = "幾代" in q and not anchor and len(names) == 2 and not event
+-    ordinary = not _WORDS.sub("", q).strip() and (len(names) == 2 or plural)
+-    if not (event or requested or count or ordinary):
+-        return None
++def verses_for(sources, books, chapter):
++    """Restrict proof documents to their requested scope, dropping headings."""
+     verses = {}
+     for src in sources:
+         for v in kin_read.verses_of(src):
+@@ -385,6 +363,36 @@
+             text = re.sub(r"(?:\n\s*【[^【】\n]+】\s*)+$", "", v.text).rstrip()
+             if not text or verses.setdefault(v.unit, text) != text:
+                 return None
++    return verses
++
++
++async def prove(question, sources, lexicon, *, chapter=None):
++    if not re.search("爸爸|媽媽|爺爺|奶奶|外公|外婆|父親|母親|祖父|祖母|幾代|堂親|表親|親屬|關係|稱呼|的誰|的[什甚]麼人", question):
++        return None
++    books = set(re.findall(r"《([^》]+)》", question))
++    q = re.sub(r"《[^》]+》", "", question)
++    if chapter:
++        q = re.sub(r"第?[零〇一二三四五六七八九十百兩0-9]+章", "", q)
++    event = _EVENT.fullmatch(q)
++    hits = _people(q, lexicon)
++    qualifiers = [h for h in hits if q[h.end:].startswith("這一支")]
++    if len(qualifiers) > 1:
++        return None
++    anchor = qualifiers[0].surface if qualifiers else None
++    names = list(dict.fromkeys(h.surface for h in hits if h not in qualifiers))
++    requested = _lookup(names[0], q) if len(names) == 1 and not anchor else None
++    if not requested and any(q[h.end:].startswith(("的父親", "的母親", "的祖父", "的曾祖父")) for h in hits):
++        return None
++    for h in reversed(hits):
++        q = q[:h.start] + " " + q[h.end:]
++    plural = len(names) == 3 and re.search(r"這兩人是\s+的(?:誰|[什甚]麼人)", q) and not anchor
++    count = "幾代" in q and not anchor and len(names) == 2 and not event
++    ordinary = not _WORDS.sub("", q).strip() and (len(names) == 2 or plural)
++    if not (event or requested or count or ordinary):
++        return None
++    verses = verses_for(sources, books, chapter)
++    if not verses:
++        return None
+     answers = {}
+     records = list(_records(verses, lexicon)) if ordinary or event or requested else []
+     if requested and sum(names[0] in _parents(record) for record in records) != 1:

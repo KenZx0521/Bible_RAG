@@ -1,0 +1,45 @@
+--- a/backend/models/request.py
++++ b/backend/models/request.py
+@@ -24,6 +24,9 @@
+         description="覆寫 RAG_GRAPH_STRATEGIES，可選 event_registry、graph_walk、kin_card、kin_read、"
+                     "person_pair（R3 人物共現）。[] 表示都不跑，None 沿用 backend 設定",
+     )
++    use_bidirectional_kin: bool = Field(
++        default=False, description="依已取回經文雙向核對具名親屬稱謂，不另呼叫模型。",
++    )
+     use_semantic_plan: bool = Field(
+         default=False, description="啟用角色核對，必要時增加一次模型問句解析，由經文驗證再改答。",
+     )
+--- a/backend/models/response.py
++++ b/backend/models/response.py
+@@ -60,6 +60,7 @@
+     route_used: str = ""
+     r3_evidence_used: bool = False
+     kin_extraction: dict | None = None  # structured reader status, including abstentions
++    bidirectional_kin: dict | None = None
+     semantic_plan: dict | None = None
+     answer_roles: dict | None = None
+     answer_parts: dict | None = None
+--- a/backend/routers/query.py
++++ b/backend/routers/query.py
+@@ -16,7 +16,7 @@
+ from utils import answer_parts, answer_roles, answer_verify, gen_card, graph_trace, grounding, semantic_plan
+ from utils.citations import fix_block_chapters
+ from utils.intent_classifier import classify_intent
+-from utils.kg import kin_calc, kin_card
++from utils.kg import bidirectional, kin_calc, kin_card
+ from utils.kg.kin_card import KinCard
+ from utils.regnal.card import Card, chronology_card
+ from utils.regnal.trigger import trigger as regnal_trigger
+@@ -269,6 +269,11 @@
+                 if req.use_semantic_plan and stats["answer_roles"]["status"] in ("unbound", "unresolved"):
+                     answer, stats["semantic_plan"] = await semantic_plan.check(
+                         req.question, answer, results, context.active().lexicon)
++    if (req.use_bidirectional_kin and not req.retrieval_only and not req.semantic_only
++            and results and answer and "生成回答時發生錯誤" not in answer
++            and (card is None or isinstance(card, KinCard))):
++        answer, stats["bidirectional_kin"] = bidirectional.check(
++            req.question, answer, results, context.active().lexicon)
+     return QueryResponse(
+         answer=answer,
+         sources=_sources(req, results, r3_evidence=use_evidence or grounded),

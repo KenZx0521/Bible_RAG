@@ -1,0 +1,1508 @@
+{
+  "dev": {
+    "all": {
+      "old": {
+        "right": 478,
+        "supported": 438,
+        "calls": 1066,
+        "S": 572,
+        "E": 95,
+        "N": 18
+      },
+      "new": {
+        "right": 486,
+        "supported": 446,
+        "calls": 1066,
+        "S": 573,
+        "E": 95,
+        "N": 17
+      },
+      "right": {
+        "n": 685,
+        "groups": 278,
+        "up": 8,
+        "down": 0,
+        "pp": 1.1679,
+        "ci": [
+          0.2845,
+          2.3148
+        ]
+      },
+      "supported": {
+        "n": 685,
+        "groups": 278,
+        "up": 8,
+        "down": 0,
+        "pp": 1.1679,
+        "ci": [
+          0.2845,
+          2.3148
+        ]
+      },
+      "changed": [
+        "M01",
+        "M04",
+        "M13",
+        "M25",
+        "MZ01",
+        "MZ04",
+        "MZ19",
+        "MZ25"
+      ],
+      "incorrect": [],
+      "flow": {
+        "skip": 647,
+        "bypass": 1,
+        "unresolved": 26,
+        "kept": 3,
+        "corrected": 8
+      },
+      "gained": [
+        "M01",
+        "M04",
+        "M13",
+        "M25",
+        "MZ01",
+        "MZ04",
+        "MZ19",
+        "MZ25"
+      ],
+      "lost": [],
+      "supported_gained": [
+        "M01",
+        "M04",
+        "M13",
+        "M25",
+        "MZ01",
+        "MZ04",
+        "MZ19",
+        "MZ25"
+      ],
+      "supported_lost": []
+    },
+    "A": {
+      "old": {
+        "right": 35,
+        "supported": 34,
+        "calls": 45,
+        "S": 35,
+        "E": 1,
+        "N": 0
+      },
+      "new": {
+        "right": 35,
+        "supported": 34,
+        "calls": 45,
+        "S": 35,
+        "E": 1,
+        "N": 0
+      },
+      "right": {
+        "n": 36,
+        "groups": 12,
+        "up": 0,
+        "down": 0,
+        "pp": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ]
+      },
+      "supported": {
+        "n": 36,
+        "groups": 12,
+        "up": 0,
+        "down": 0,
+        "pp": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ]
+      },
+      "changed": [],
+      "incorrect": [],
+      "flow": {
+        "skip": 35,
+        "unresolved": 1
+      },
+      "gained": [],
+      "lost": [],
+      "supported_gained": [],
+      "supported_lost": []
+    },
+    "B": {
+      "old": {
+        "right": 27,
+        "supported": 26,
+        "calls": 72,
+        "S": 31,
+        "E": 2,
+        "N": 3
+      },
+      "new": {
+        "right": 27,
+        "supported": 26,
+        "calls": 72,
+        "S": 31,
+        "E": 2,
+        "N": 3
+      },
+      "right": {
+        "n": 36,
+        "groups": 12,
+        "up": 0,
+        "down": 0,
+        "pp": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ]
+      },
+      "supported": {
+        "n": 36,
+        "groups": 12,
+        "up": 0,
+        "down": 0,
+        "pp": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ]
+      },
+      "changed": [],
+      "incorrect": [],
+      "flow": {
+        "skip": 34,
+        "unresolved": 2
+      },
+      "gained": [],
+      "lost": [],
+      "supported_gained": [],
+      "supported_lost": []
+    },
+    "C": {
+      "old": {
+        "right": 36,
+        "supported": 35,
+        "calls": 57,
+        "S": 35,
+        "E": 1,
+        "N": 0
+      },
+      "new": {
+        "right": 36,
+        "supported": 35,
+        "calls": 57,
+        "S": 35,
+        "E": 1,
+        "N": 0
+      },
+      "right": {
+        "n": 36,
+        "groups": 12,
+        "up": 0,
+        "down": 0,
+        "pp": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ]
+      },
+      "supported": {
+        "n": 36,
+        "groups": 12,
+        "up": 0,
+        "down": 0,
+        "pp": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ]
+      },
+      "changed": [],
+      "incorrect": [],
+      "flow": {
+        "skip": 35,
+        "unresolved": 1
+      },
+      "gained": [],
+      "lost": [],
+      "supported_gained": [],
+      "supported_lost": []
+    },
+    "D": {
+      "old": {
+        "right": 12,
+        "supported": 10,
+        "calls": 15,
+        "S": 10,
+        "E": 2,
+        "N": 0
+      },
+      "new": {
+        "right": 12,
+        "supported": 10,
+        "calls": 15,
+        "S": 10,
+        "E": 2,
+        "N": 0
+      },
+      "right": {
+        "n": 12,
+        "groups": 6,
+        "up": 0,
+        "down": 0,
+        "pp": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ]
+      },
+      "supported": {
+        "n": 12,
+        "groups": 6,
+        "up": 0,
+        "down": 0,
+        "pp": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ]
+      },
+      "changed": [],
+      "incorrect": [],
+      "flow": {
+        "skip": 12
+      },
+      "gained": [],
+      "lost": [],
+      "supported_gained": [],
+      "supported_lost": []
+    },
+    "F": {
+      "old": {
+        "right": 22,
+        "supported": 20,
+        "calls": 33,
+        "S": 21,
+        "E": 2,
+        "N": 1
+      },
+      "new": {
+        "right": 22,
+        "supported": 20,
+        "calls": 33,
+        "S": 21,
+        "E": 2,
+        "N": 1
+      },
+      "right": {
+        "n": 24,
+        "groups": 8,
+        "up": 0,
+        "down": 0,
+        "pp": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ]
+      },
+      "supported": {
+        "n": 24,
+        "groups": 8,
+        "up": 0,
+        "down": 0,
+        "pp": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ]
+      },
+      "changed": [],
+      "incorrect": [],
+      "flow": {
+        "skip": 24
+      },
+      "gained": [],
+      "lost": [],
+      "supported_gained": [],
+      "supported_lost": []
+    },
+    "H": {
+      "old": {
+        "right": 34,
+        "supported": 30,
+        "calls": 51,
+        "S": 31,
+        "E": 4,
+        "N": 0
+      },
+      "new": {
+        "right": 34,
+        "supported": 30,
+        "calls": 51,
+        "S": 31,
+        "E": 4,
+        "N": 0
+      },
+      "right": {
+        "n": 35,
+        "groups": 15,
+        "up": 0,
+        "down": 0,
+        "pp": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ]
+      },
+      "supported": {
+        "n": 35,
+        "groups": 15,
+        "up": 0,
+        "down": 0,
+        "pp": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ]
+      },
+      "changed": [],
+      "incorrect": [],
+      "flow": {
+        "skip": 34,
+        "unresolved": 1
+      },
+      "gained": [],
+      "lost": [],
+      "supported_gained": [],
+      "supported_lost": []
+    },
+    "J": {
+      "old": {
+        "right": 16,
+        "supported": 15,
+        "calls": 31,
+        "S": 22,
+        "E": 2,
+        "N": 0
+      },
+      "new": {
+        "right": 16,
+        "supported": 15,
+        "calls": 31,
+        "S": 22,
+        "E": 2,
+        "N": 0
+      },
+      "right": {
+        "n": 24,
+        "groups": 8,
+        "up": 0,
+        "down": 0,
+        "pp": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ]
+      },
+      "supported": {
+        "n": 24,
+        "groups": 8,
+        "up": 0,
+        "down": 0,
+        "pp": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ]
+      },
+      "changed": [],
+      "incorrect": [],
+      "flow": {
+        "unresolved": 3,
+        "skip": 21
+      },
+      "gained": [],
+      "lost": [],
+      "supported_gained": [],
+      "supported_lost": []
+    },
+    "K": {
+      "old": {
+        "right": 33,
+        "supported": 29,
+        "calls": 58,
+        "S": 32,
+        "E": 4,
+        "N": 0
+      },
+      "new": {
+        "right": 33,
+        "supported": 29,
+        "calls": 58,
+        "S": 32,
+        "E": 4,
+        "N": 0
+      },
+      "right": {
+        "n": 36,
+        "groups": 12,
+        "up": 0,
+        "down": 0,
+        "pp": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ]
+      },
+      "supported": {
+        "n": 36,
+        "groups": 12,
+        "up": 0,
+        "down": 0,
+        "pp": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ]
+      },
+      "changed": [],
+      "incorrect": [],
+      "flow": {
+        "skip": 35,
+        "unresolved": 1
+      },
+      "gained": [],
+      "lost": [],
+      "supported_gained": [],
+      "supported_lost": []
+    },
+    "L": {
+      "old": {
+        "right": 11,
+        "supported": 10,
+        "calls": 31,
+        "S": 11,
+        "E": 2,
+        "N": 1
+      },
+      "new": {
+        "right": 11,
+        "supported": 10,
+        "calls": 31,
+        "S": 11,
+        "E": 2,
+        "N": 1
+      },
+      "right": {
+        "n": 14,
+        "groups": 6,
+        "up": 0,
+        "down": 0,
+        "pp": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ]
+      },
+      "supported": {
+        "n": 14,
+        "groups": 6,
+        "up": 0,
+        "down": 0,
+        "pp": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ]
+      },
+      "changed": [],
+      "incorrect": [],
+      "flow": {
+        "skip": 11,
+        "unresolved": 3
+      },
+      "gained": [],
+      "lost": [],
+      "supported_gained": [],
+      "supported_lost": []
+    },
+    "M": {
+      "old": {
+        "right": 23,
+        "supported": 21,
+        "calls": 48,
+        "S": 32,
+        "E": 3,
+        "N": 1
+      },
+      "new": {
+        "right": 27,
+        "supported": 25,
+        "calls": 48,
+        "S": 32,
+        "E": 3,
+        "N": 1
+      },
+      "right": {
+        "n": 36,
+        "groups": 12,
+        "up": 4,
+        "down": 0,
+        "pp": 11.1111,
+        "ci": [
+          2.7778,
+          19.4444
+        ]
+      },
+      "supported": {
+        "n": 36,
+        "groups": 12,
+        "up": 4,
+        "down": 0,
+        "pp": 11.1111,
+        "ci": [
+          2.7778,
+          19.4444
+        ]
+      },
+      "changed": [
+        "M01",
+        "M04",
+        "M13",
+        "M25"
+      ],
+      "incorrect": [],
+      "flow": {
+        "corrected": 4,
+        "skip": 30,
+        "unresolved": 1,
+        "kept": 1
+      },
+      "gained": [
+        "M01",
+        "M04",
+        "M13",
+        "M25"
+      ],
+      "lost": [],
+      "supported_gained": [
+        "M01",
+        "M04",
+        "M13",
+        "M25"
+      ],
+      "supported_lost": []
+    },
+    "MZ": {
+      "old": {
+        "right": 4,
+        "supported": 3,
+        "calls": 20,
+        "S": 9,
+        "E": 1,
+        "N": 2
+      },
+      "new": {
+        "right": 8,
+        "supported": 7,
+        "calls": 20,
+        "S": 10,
+        "E": 1,
+        "N": 1
+      },
+      "right": {
+        "n": 12,
+        "groups": 12,
+        "up": 4,
+        "down": 0,
+        "pp": 33.3333,
+        "ci": [
+          8.3333,
+          58.3333
+        ]
+      },
+      "supported": {
+        "n": 12,
+        "groups": 12,
+        "up": 4,
+        "down": 0,
+        "pp": 33.3333,
+        "ci": [
+          8.3333,
+          58.3333
+        ]
+      },
+      "changed": [
+        "MZ01",
+        "MZ04",
+        "MZ19",
+        "MZ25"
+      ],
+      "incorrect": [],
+      "flow": {
+        "corrected": 4,
+        "unresolved": 1,
+        "skip": 6,
+        "kept": 1
+      },
+      "gained": [
+        "MZ01",
+        "MZ04",
+        "MZ19",
+        "MZ25"
+      ],
+      "lost": [],
+      "supported_gained": [
+        "MZ01",
+        "MZ04",
+        "MZ19",
+        "MZ25"
+      ],
+      "supported_lost": []
+    },
+    "N": {
+      "old": {
+        "right": 24,
+        "supported": 22,
+        "calls": 74,
+        "S": 34,
+        "E": 7,
+        "N": 1
+      },
+      "new": {
+        "right": 24,
+        "supported": 22,
+        "calls": 74,
+        "S": 34,
+        "E": 7,
+        "N": 1
+      },
+      "right": {
+        "n": 42,
+        "groups": 24,
+        "up": 0,
+        "down": 0,
+        "pp": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ]
+      },
+      "supported": {
+        "n": 42,
+        "groups": 24,
+        "up": 0,
+        "down": 0,
+        "pp": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ]
+      },
+      "changed": [],
+      "incorrect": [],
+      "flow": {
+        "skip": 41,
+        "unresolved": 1
+      },
+      "gained": [],
+      "lost": [],
+      "supported_gained": [],
+      "supported_lost": []
+    },
+    "P": {
+      "old": {
+        "right": 32,
+        "supported": 31,
+        "calls": 40,
+        "S": 32,
+        "E": 2,
+        "N": 0
+      },
+      "new": {
+        "right": 32,
+        "supported": 31,
+        "calls": 40,
+        "S": 32,
+        "E": 2,
+        "N": 0
+      },
+      "right": {
+        "n": 34,
+        "groups": 15,
+        "up": 0,
+        "down": 0,
+        "pp": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ]
+      },
+      "supported": {
+        "n": 34,
+        "groups": 15,
+        "up": 0,
+        "down": 0,
+        "pp": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ]
+      },
+      "changed": [],
+      "incorrect": [],
+      "flow": {
+        "skip": 30,
+        "unresolved": 3,
+        "kept": 1
+      },
+      "gained": [],
+      "lost": [],
+      "supported_gained": [],
+      "supported_lost": []
+    },
+    "Q": {
+      "old": {
+        "right": 24,
+        "supported": 23,
+        "calls": 60,
+        "S": 28,
+        "E": 7,
+        "N": 1
+      },
+      "new": {
+        "right": 24,
+        "supported": 23,
+        "calls": 60,
+        "S": 28,
+        "E": 7,
+        "N": 1
+      },
+      "right": {
+        "n": 36,
+        "groups": 12,
+        "up": 0,
+        "down": 0,
+        "pp": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ]
+      },
+      "supported": {
+        "n": 36,
+        "groups": 12,
+        "up": 0,
+        "down": 0,
+        "pp": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ]
+      },
+      "changed": [],
+      "incorrect": [],
+      "flow": {
+        "unresolved": 3,
+        "skip": 33
+      },
+      "gained": [],
+      "lost": [],
+      "supported_gained": [],
+      "supported_lost": []
+    },
+    "R": {
+      "old": {
+        "right": 14,
+        "supported": 14,
+        "calls": 31,
+        "S": 16,
+        "E": 0,
+        "N": 0
+      },
+      "new": {
+        "right": 14,
+        "supported": 14,
+        "calls": 31,
+        "S": 16,
+        "E": 0,
+        "N": 0
+      },
+      "right": {
+        "n": 16,
+        "groups": 8,
+        "up": 0,
+        "down": 0,
+        "pp": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ]
+      },
+      "supported": {
+        "n": 16,
+        "groups": 8,
+        "up": 0,
+        "down": 0,
+        "pp": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ]
+      },
+      "changed": [],
+      "incorrect": [],
+      "flow": {
+        "skip": 14,
+        "unresolved": 2
+      },
+      "gained": [],
+      "lost": [],
+      "supported_gained": [],
+      "supported_lost": []
+    },
+    "S": {
+      "old": {
+        "right": 33,
+        "supported": 30,
+        "calls": 68,
+        "S": 39,
+        "E": 3,
+        "N": 0
+      },
+      "new": {
+        "right": 33,
+        "supported": 30,
+        "calls": 68,
+        "S": 39,
+        "E": 3,
+        "N": 0
+      },
+      "right": {
+        "n": 42,
+        "groups": 20,
+        "up": 0,
+        "down": 0,
+        "pp": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ]
+      },
+      "supported": {
+        "n": 42,
+        "groups": 20,
+        "up": 0,
+        "down": 0,
+        "pp": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ]
+      },
+      "changed": [],
+      "incorrect": [],
+      "flow": {
+        "skip": 41,
+        "unresolved": 1
+      },
+      "gained": [],
+      "lost": [],
+      "supported_gained": [],
+      "supported_lost": []
+    },
+    "T": {
+      "old": {
+        "right": 9,
+        "supported": 9,
+        "calls": 19,
+        "S": 17,
+        "E": 1,
+        "N": 0
+      },
+      "new": {
+        "right": 9,
+        "supported": 9,
+        "calls": 19,
+        "S": 17,
+        "E": 1,
+        "N": 0
+      },
+      "right": {
+        "n": 18,
+        "groups": 6,
+        "up": 0,
+        "down": 0,
+        "pp": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ]
+      },
+      "supported": {
+        "n": 18,
+        "groups": 6,
+        "up": 0,
+        "down": 0,
+        "pp": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ]
+      },
+      "changed": [],
+      "incorrect": [],
+      "flow": {
+        "skip": 18
+      },
+      "gained": [],
+      "lost": [],
+      "supported_gained": [],
+      "supported_lost": []
+    },
+    "V3": {
+      "old": {
+        "right": 50,
+        "supported": 40,
+        "calls": 241,
+        "S": 99,
+        "E": 47,
+        "N": 8
+      },
+      "new": {
+        "right": 50,
+        "supported": 40,
+        "calls": 241,
+        "S": 99,
+        "E": 47,
+        "N": 8
+      },
+      "right": {
+        "n": 154,
+        "groups": 77,
+        "up": 0,
+        "down": 0,
+        "pp": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ]
+      },
+      "supported": {
+        "n": 154,
+        "groups": 77,
+        "up": 0,
+        "down": 0,
+        "pp": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ]
+      },
+      "changed": [],
+      "incorrect": [],
+      "flow": {
+        "skip": 152,
+        "bypass": 1,
+        "unresolved": 1
+      },
+      "gained": [],
+      "lost": [],
+      "supported_gained": [],
+      "supported_lost": []
+    },
+    "W": {
+      "old": {
+        "right": 39,
+        "supported": 36,
+        "calls": 72,
+        "S": 38,
+        "E": 4,
+        "N": 0
+      },
+      "new": {
+        "right": 39,
+        "supported": 36,
+        "calls": 72,
+        "S": 38,
+        "E": 4,
+        "N": 0
+      },
+      "right": {
+        "n": 42,
+        "groups": 19,
+        "up": 0,
+        "down": 0,
+        "pp": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ]
+      },
+      "supported": {
+        "n": 42,
+        "groups": 19,
+        "up": 0,
+        "down": 0,
+        "pp": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ]
+      },
+      "changed": [],
+      "incorrect": [],
+      "flow": {
+        "skip": 41,
+        "unresolved": 1
+      },
+      "gained": [],
+      "lost": [],
+      "supported_gained": [],
+      "supported_lost": []
+    }
+  },
+  "I": {
+    "all": {
+      "old": {
+        "right": 25,
+        "supported": 25,
+        "calls": 50,
+        "S": 36,
+        "E": 0,
+        "N": 0
+      },
+      "new": {
+        "right": 25,
+        "supported": 25,
+        "calls": 50,
+        "S": 36,
+        "E": 0,
+        "N": 0
+      },
+      "right": {
+        "n": 36,
+        "groups": 12,
+        "up": 0,
+        "down": 0,
+        "pp": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ]
+      },
+      "supported": {
+        "n": 36,
+        "groups": 12,
+        "up": 0,
+        "down": 0,
+        "pp": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ]
+      },
+      "changed": [],
+      "incorrect": [],
+      "flow": {
+        "skip": 34,
+        "unresolved": 2
+      },
+      "gained": [],
+      "lost": [],
+      "supported_gained": [],
+      "supported_lost": []
+    },
+    "control": {
+      "old": {
+        "right": 11,
+        "supported": 11,
+        "calls": 12,
+        "S": 12,
+        "E": 0,
+        "N": 0
+      },
+      "new": {
+        "right": 11,
+        "supported": 11,
+        "calls": 12,
+        "S": 12,
+        "E": 0,
+        "N": 0
+      },
+      "right": {
+        "n": 12,
+        "groups": 12,
+        "up": 0,
+        "down": 0,
+        "pp": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ]
+      },
+      "supported": {
+        "n": 12,
+        "groups": 12,
+        "up": 0,
+        "down": 0,
+        "pp": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ]
+      },
+      "changed": [],
+      "incorrect": [],
+      "flow": {
+        "skip": 12
+      },
+      "gained": [],
+      "lost": [],
+      "supported_gained": [],
+      "supported_lost": []
+    },
+    "forward": {
+      "old": {
+        "right": 9,
+        "supported": 9,
+        "calls": 19,
+        "S": 12,
+        "E": 0,
+        "N": 0
+      },
+      "new": {
+        "right": 9,
+        "supported": 9,
+        "calls": 19,
+        "S": 12,
+        "E": 0,
+        "N": 0
+      },
+      "right": {
+        "n": 12,
+        "groups": 12,
+        "up": 0,
+        "down": 0,
+        "pp": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ]
+      },
+      "supported": {
+        "n": 12,
+        "groups": 12,
+        "up": 0,
+        "down": 0,
+        "pp": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ]
+      },
+      "changed": [],
+      "incorrect": [],
+      "flow": {
+        "skip": 11,
+        "unresolved": 1
+      },
+      "gained": [],
+      "lost": [],
+      "supported_gained": [],
+      "supported_lost": []
+    },
+    "reverse": {
+      "old": {
+        "right": 5,
+        "supported": 5,
+        "calls": 19,
+        "S": 12,
+        "E": 0,
+        "N": 0
+      },
+      "new": {
+        "right": 5,
+        "supported": 5,
+        "calls": 19,
+        "S": 12,
+        "E": 0,
+        "N": 0
+      },
+      "right": {
+        "n": 12,
+        "groups": 12,
+        "up": 0,
+        "down": 0,
+        "pp": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ]
+      },
+      "supported": {
+        "n": 12,
+        "groups": 12,
+        "up": 0,
+        "down": 0,
+        "pp": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ]
+      },
+      "changed": [],
+      "incorrect": [],
+      "flow": {
+        "skip": 11,
+        "unresolved": 1
+      },
+      "gained": [],
+      "lost": [],
+      "supported_gained": [],
+      "supported_lost": []
+    },
+    "pairs": {
+      "right": {
+        "n": 12,
+        "groups": 12,
+        "up": 0,
+        "down": 0,
+        "pp": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ]
+      },
+      "supported": {
+        "n": 12,
+        "groups": 12,
+        "up": 0,
+        "down": 0,
+        "pp": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ]
+      },
+      "opposite": 0,
+      "proved_pair": 0,
+      "old": {
+        "right": 4,
+        "supported": 4
+      },
+      "new": {
+        "right": 4,
+        "supported": 4
+      }
+    }
+  },
+  "IX": {
+    "all": {
+      "old": {
+        "right": 11,
+        "supported": 11,
+        "calls": 54,
+        "S": 22,
+        "E": 1,
+        "N": 1
+      },
+      "new": {
+        "right": 13,
+        "supported": 13,
+        "calls": 54,
+        "S": 22,
+        "E": 1,
+        "N": 1
+      },
+      "right": {
+        "n": 24,
+        "groups": 12,
+        "up": 2,
+        "down": 0,
+        "pp": 8.3333,
+        "ci": [
+          0.0,
+          20.8333
+        ]
+      },
+      "supported": {
+        "n": 24,
+        "groups": 12,
+        "up": 2,
+        "down": 0,
+        "pp": 8.3333,
+        "ci": [
+          0.0,
+          20.8333
+        ]
+      },
+      "changed": [
+        "IX05",
+        "IX11"
+      ],
+      "incorrect": [],
+      "flow": {
+        "unresolved": 17,
+        "corrected": 2,
+        "kept": 5
+      },
+      "gained": [
+        "IX05",
+        "IX11"
+      ],
+      "lost": [],
+      "supported_gained": [
+        "IX05",
+        "IX11"
+      ],
+      "supported_lost": []
+    },
+    "forward": {
+      "old": {
+        "right": 4,
+        "supported": 4,
+        "calls": 26,
+        "S": 11,
+        "E": 0,
+        "N": 1
+      },
+      "new": {
+        "right": 6,
+        "supported": 6,
+        "calls": 26,
+        "S": 11,
+        "E": 0,
+        "N": 1
+      },
+      "right": {
+        "n": 12,
+        "groups": 12,
+        "up": 2,
+        "down": 0,
+        "pp": 16.6667,
+        "ci": [
+          0.0,
+          41.6667
+        ]
+      },
+      "supported": {
+        "n": 12,
+        "groups": 12,
+        "up": 2,
+        "down": 0,
+        "pp": 16.6667,
+        "ci": [
+          0.0,
+          41.6667
+        ]
+      },
+      "changed": [
+        "IX05",
+        "IX11"
+      ],
+      "incorrect": [],
+      "flow": {
+        "unresolved": 8,
+        "corrected": 2,
+        "kept": 2
+      },
+      "gained": [
+        "IX05",
+        "IX11"
+      ],
+      "lost": [],
+      "supported_gained": [
+        "IX05",
+        "IX11"
+      ],
+      "supported_lost": []
+    },
+    "reverse": {
+      "old": {
+        "right": 7,
+        "supported": 7,
+        "calls": 28,
+        "S": 11,
+        "E": 1,
+        "N": 0
+      },
+      "new": {
+        "right": 7,
+        "supported": 7,
+        "calls": 28,
+        "S": 11,
+        "E": 1,
+        "N": 0
+      },
+      "right": {
+        "n": 12,
+        "groups": 12,
+        "up": 0,
+        "down": 0,
+        "pp": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ]
+      },
+      "supported": {
+        "n": 12,
+        "groups": 12,
+        "up": 0,
+        "down": 0,
+        "pp": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ]
+      },
+      "changed": [],
+      "incorrect": [],
+      "flow": {
+        "unresolved": 9,
+        "kept": 3
+      },
+      "gained": [],
+      "lost": [],
+      "supported_gained": [],
+      "supported_lost": []
+    },
+    "pairs": {
+      "right": {
+        "n": 12,
+        "groups": 12,
+        "up": 1,
+        "down": 0,
+        "pp": 8.3333,
+        "ci": [
+          0.0,
+          25.0
+        ]
+      },
+      "supported": {
+        "n": 12,
+        "groups": 12,
+        "up": 1,
+        "down": 0,
+        "pp": 8.3333,
+        "ci": [
+          0.0,
+          25.0
+        ]
+      },
+      "opposite": 12,
+      "proved_pair": 3,
+      "old": {
+        "right": 4,
+        "supported": 4
+      },
+      "new": {
+        "right": 5,
+        "supported": 5
+      }
+    }
+  }
+}

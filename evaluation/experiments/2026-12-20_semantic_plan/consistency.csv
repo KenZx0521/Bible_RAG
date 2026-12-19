@@ -1,0 +1,13 @@
+cluster,original,variant,original_old,original_new,original_intent,original_status,original_tasks,original_subject,original_target,original_direction,variant_old,variant_new,variant_intent,variant_status,variant_tasks,variant_subject,variant_target,variant_direction,same_roles_and_tasks
+MG01,M01,MZ01,0S,0S,,bypass,,,,,0S,0S,1,unresolved,title,拿瑪,土八‧該隱,none,
+MG02,M04,MZ04,0S,0S,0,unresolved,title,以掃,尼拜約,none,0S,0S,1,unresolved,title,尼拜約,以掃,none,0
+MG03,M07,MZ07,0S,0S,1,unresolved,title,希幔,亭納,none,0N,0N,0,unresolved,title,亭納,希幔,none,0
+MG04,M10,MZ10,0S,0S,,skip,,,,,0S,0S,,skip,,,,,
+MG05,M13,MZ13,0S,0S,0,unresolved,title,亞遍,阿南,none,1S,1S,1,unresolved,title,阿南,亞遍,none,0
+MG06,M16,MZ16,0E,1S,1,corrected,distance,耶特賴,雅哈,up,1S,1S,,bypass,,,,,
+MG07,M19,MZ19,1S,1S,0,unresolved,title,亞撒,瑪迦,none,0N,0N,1,unresolved,title,瑪迦,亞撒,none,0
+MG08,M22,MZ22,0S,0S,,bypass,,,,,0S,0S,,bypass,,,,,
+MG09,M25,MZ25,0S,0S,1,unresolved,title,俄備得,喇合,none,0S,0S,0,unresolved,title,喇合,俄備得,up,0
+MG10,M28,MZ28,0S,0S,,skip,,,,,0S,0S,,skip,,,,,
+MG11,M31,MZ31,1E,1E,0,unresolved,title,耶穌,睚魯,none,1E,1E,0,unresolved,title,睚魯,耶穌,none,0
+MG12,M34,MZ34,1S,1S,,bypass,,,,,1S,1S,,bypass,,,,,

@@ -1,0 +1,120 @@
+{
+  "dev": {
+    "old": {
+      "n": 283,
+      "right": 157,
+      "support": 139,
+      "E": 59,
+      "calls": 364
+    },
+    "final": {
+      "n": 283,
+      "right": 162,
+      "support": 144,
+      "E": 58,
+      "calls": 366
+    },
+    "delta": {
+      "n": 283,
+      "groups": 132,
+      "up": 5,
+      "down": 0,
+      "pp": 1.7668,
+      "ci": [
+        0.3279,
+        3.8062
+      ]
+    },
+    "changed": [
+      "T17",
+      "W01",
+      "W05",
+      "W07",
+      "W15",
+      "W17",
+      "W33",
+      "W35",
+      "W36",
+      "W37"
+    ],
+    "reverted": [],
+    "added_right": 10,
+    "wrong_scope": 0
+  },
+  "F": {
+    "old": {
+      "n": 24,
+      "right": 18,
+      "support": 16,
+      "E": 4,
+      "calls": 28
+    },
+    "final": {
+      "n": 24,
+      "right": 21,
+      "support": 19,
+      "E": 3,
+      "calls": 27
+    },
+    "delta": {
+      "n": 24,
+      "groups": 8,
+      "up": 3,
+      "down": 0,
+      "pp": 12.5,
+      "ci": [
+        0.0,
+        29.1667
+      ]
+    },
+    "changed": [
+      "F01",
+      "F02",
+      "F05",
+      "F10",
+      "F13",
+      "F17",
+      "F19",
+      "F20",
+      "F22"
+    ],
+    "reverted": [],
+    "added_right": 9,
+    "wrong_scope": 0
+  },
+  "R": {
+    "old": {
+      "n": 16,
+      "right": 13,
+      "support": 12,
+      "E": 1,
+      "calls": 16
+    },
+    "final": {
+      "n": 16,
+      "right": 13,
+      "support": 13,
+      "E": 0,
+      "calls": 16
+    },
+    "delta": {
+      "n": 16,
+      "groups": 8,
+      "up": 0,
+      "down": 0,
+      "pp": 0.0,
+      "ci": [
+        0.0,
+        0.0
+      ]
+    },
+    "changed": [
+      "R11"
+    ],
+    "reverted": [
+      "R03"
+    ],
+    "added_right": 1,
+    "wrong_scope": 0
+  }
+}

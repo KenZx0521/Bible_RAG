@@ -1,0 +1,93 @@
+--- a/backend/routers/query.py
++++ b/backend/routers/query.py
+@@ -218,21 +218,28 @@
+             stats["kin_calculation"] = calculation.to_stats()
+             if calculation.text:
+                 card = calculation
+-    # The option is independent of route labels. Keep specialized templates and
+-    # retrieval-only, semantic-only and direct verse lookup requests unchanged.
++    # R2 may check the requested chapter after retrieval. Never enable a graph walk on R1/R2.
++    chapter = None
++    refs = intent["verse_refs"]
++    if (req.use_kin_semantics and req.use_graph is True and stats.get("route_used") == "R2"
++            and len(refs) == 1 and not intent.get("rejected_refs")
++            and refs[0].verse_start is None and refs[0].chapter_end is None):
++        chapter = (refs[0].book_id, refs[0].chapter)
+     grounded = False
+     if ((req.use_local_kin or req.use_kin_witness or req.use_kin_semantics or req.use_grounded_answer)
+             and not req.retrieval_only and not req.semantic_only
+-            and stats.get("route_used") in graph_stage.ROUTES and results
++            and (chapter or stats.get("route_used") in graph_stage.ROUTES) and results
+             and (card is None or isinstance(card, KinCard))):
+         prepared = await grounding.prepare(
+             req.question, results, stats, card, context.active(),
+-            witness=req.use_kin_witness or req.use_kin_semantics, semantics=req.use_kin_semantics,
++            witness=req.use_kin_witness or req.use_kin_semantics,
++            semantics=req.use_kin_semantics, chapter=chapter,
+             allow_regnal=settings.rag_regnal_card if req.use_regnal_card is None else req.use_regnal_card,
+-            keyword=req.use_grounded_answer and _keyword_slot_on(req),
++            keyword=chapter is None and req.use_grounded_answer and _keyword_slot_on(req),
+             use_graph=req.use_graph is not False and stats.get("use_graph", True),
+         )
+-        grounded = req.use_grounded_answer or prepared.audit["method"] in ("local", "witness", "semantic")
++        grounded = ((req.use_grounded_answer and chapter is None)
++                    or prepared.audit["method"] in ("local", "witness", "semantic"))
+         if grounded:
+             results, card = prepared.sources, prepared.card
+             stats["grounding"] = prepared.audit
+--- a/backend/utils/grounding.py
++++ b/backend/utils/grounding.py
+@@ -82,23 +82,27 @@
+ 
+ 
+ async def prepare(question, sources, stats, card, active, *, keyword: bool, use_graph: bool,
+-                  witness: bool = False, semantics: bool = False, allow_regnal: bool = False) -> Prepared:
++                  witness: bool = False, semantics: bool = False, allow_regnal: bool = False,
++                  chapter: tuple[str, int] | None = None) -> Prepared:
+     """Retain successful proofs. Only additional evidence for generation uses the keyword index."""
+     audit = {"method": "generated", "added": []}
+     if card is not None and card.read_by == kin_calc.CALCULATED:
+         audit["method"] = "graph_or_list"
+     elif use_graph and "kin_card" in stats.get("graph_strategies", ()):
+-        local = kin_local.prove(question, sources, active.lexicon)
++        local = kin_local.prove(question, sources, active.lexicon) if chapter is None else None
+         if local:
+             card = local
+             stats["kin_calculation"] = local.to_stats()
+             audit["method"] = "local"
+         elif witness:
+-            verified = await kin_witness.prove(question, sources, active, allow_regnal=allow_regnal)
++            verified = None
++            if chapter is None:
++                verified = await kin_witness.prove(question, sources, active, allow_regnal=allow_regnal)
+             method = "witness"
+             if not verified and semantics:
+                 method = "semantic"
+-                verified = await kin_semantic.select(question, sources, active, allow_regnal=allow_regnal)
++                verified = await kin_semantic.select(question, sources, active,
++                                                     allow_regnal=allow_regnal and chapter is None, chapter=chapter)
+             if verified:
+                 kind, card = verified
+                 stats["kin_calculation"] = card.to_stats()
+--- a/backend/utils/kg/kin_semantic.py
++++ b/backend/utils/kg/kin_semantic.py
+@@ -322,7 +322,7 @@
+     return True
+ 
+ 
+-async def select(question, sources, active, *, allow_regnal):
++async def select(question, sources, active, *, allow_regnal, chapter=None):
+     q = question.strip()
+     if not _CUE.search(q) or _OTHER.search(q):
+         return None
+@@ -330,6 +330,10 @@
+     verses = {}
+     for source in sources:
+         for v in kin_read.verses_of(source):
++            if chapter is not None:
++                loc = ids.parse(v.unit)
++                if (loc.book_id, loc.chapter) != chapter:
++                    continue
+             if books and {verse_ref(v.unit).split()[0]} != set(books):
+                 continue
+             if verses.setdefault(v.unit, v.text) != v.text:

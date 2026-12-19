@@ -1,0 +1,415 @@
+{
+  "dev": {
+    "before": {
+      "n": 283,
+      "right": 162,
+      "support": 144,
+      "errors": 58,
+      "calls": 365
+    },
+    "chapter": {
+      "n": 283,
+      "right": 162,
+      "support": 144,
+      "errors": 58,
+      "calls": 366
+    },
+    "delta": {
+      "n": 283,
+      "groups": 132,
+      "up": 0,
+      "down": 0,
+      "pp": 0.0,
+      "ci": [
+        0.0,
+        0.0
+      ]
+    },
+    "changed": [
+      "W33"
+    ],
+    "gains": [],
+    "losses": [],
+    "regraded": []
+  },
+  "F": {
+    "before": {
+      "n": 24,
+      "right": 19,
+      "support": 17,
+      "errors": 4,
+      "calls": 27
+    },
+    "chapter": {
+      "n": 24,
+      "right": 21,
+      "support": 19,
+      "errors": 3,
+      "calls": 27
+    },
+    "delta": {
+      "n": 24,
+      "groups": 8,
+      "up": 2,
+      "down": 0,
+      "pp": 8.3333,
+      "ci": [
+        0.0,
+        20.8333
+      ]
+    },
+    "changed": [
+      "F02",
+      "F05",
+      "F17",
+      "F20"
+    ],
+    "gains": [
+      "F02",
+      "F05"
+    ],
+    "losses": [],
+    "regraded": []
+  },
+  "F/checked": {
+    "before": {
+      "n": 16,
+      "right": 13,
+      "support": 11,
+      "errors": 3,
+      "calls": 19
+    },
+    "chapter": {
+      "n": 16,
+      "right": 15,
+      "support": 13,
+      "errors": 2,
+      "calls": 19
+    },
+    "delta": {
+      "n": 16,
+      "groups": 8,
+      "up": 2,
+      "down": 0,
+      "pp": 12.5,
+      "ci": [
+        0.0,
+        31.25
+      ]
+    },
+    "changed": [
+      "F02",
+      "F05",
+      "F17",
+      "F20"
+    ],
+    "gains": [
+      "F02",
+      "F05"
+    ],
+    "losses": [],
+    "regraded": []
+  },
+  "F/neither": {
+    "before": {
+      "n": 8,
+      "right": 6,
+      "support": 6,
+      "errors": 1,
+      "calls": 8
+    },
+    "chapter": {
+      "n": 8,
+      "right": 6,
+      "support": 6,
+      "errors": 1,
+      "calls": 8
+    },
+    "delta": {
+      "n": 8,
+      "groups": 8,
+      "up": 0,
+      "down": 0,
+      "pp": 0.0,
+      "ci": [
+        0.0,
+        0.0
+      ]
+    },
+    "changed": [],
+    "gains": [],
+    "losses": [],
+    "regraded": []
+  },
+  "F/direct": {
+    "before": {
+      "n": 8,
+      "right": 7,
+      "support": 7,
+      "errors": 1,
+      "calls": 9
+    },
+    "chapter": {
+      "n": 8,
+      "right": 7,
+      "support": 7,
+      "errors": 1,
+      "calls": 9
+    },
+    "delta": {
+      "n": 8,
+      "groups": 8,
+      "up": 0,
+      "down": 0,
+      "pp": 0.0,
+      "ci": [
+        0.0,
+        0.0
+      ]
+    },
+    "changed": [],
+    "gains": [],
+    "losses": [],
+    "regraded": []
+  },
+  "F/paraphrase": {
+    "before": {
+      "n": 8,
+      "right": 6,
+      "support": 4,
+      "errors": 2,
+      "calls": 10
+    },
+    "chapter": {
+      "n": 8,
+      "right": 8,
+      "support": 6,
+      "errors": 1,
+      "calls": 10
+    },
+    "delta": {
+      "n": 8,
+      "groups": 8,
+      "up": 2,
+      "down": 0,
+      "pp": 25.0,
+      "ci": [
+        0.0,
+        62.5
+      ]
+    },
+    "changed": [
+      "F02",
+      "F05",
+      "F17",
+      "F20"
+    ],
+    "gains": [
+      "F02",
+      "F05"
+    ],
+    "losses": [],
+    "regraded": []
+  },
+  "F/control": {
+    "before": {
+      "n": 8,
+      "right": 6,
+      "support": 6,
+      "errors": 1,
+      "calls": 8
+    },
+    "chapter": {
+      "n": 8,
+      "right": 6,
+      "support": 6,
+      "errors": 1,
+      "calls": 8
+    },
+    "delta": {
+      "n": 8,
+      "groups": 8,
+      "up": 0,
+      "down": 0,
+      "pp": 0.0,
+      "ci": [
+        0.0,
+        0.0
+      ]
+    },
+    "changed": [],
+    "gains": [],
+    "losses": [],
+    "regraded": []
+  },
+  "R": {
+    "before": {
+      "n": 16,
+      "right": 13,
+      "support": 12,
+      "errors": 1,
+      "calls": 16
+    },
+    "chapter": {
+      "n": 16,
+      "right": 12,
+      "support": 12,
+      "errors": 0,
+      "calls": 16
+    },
+    "delta": {
+      "n": 16,
+      "groups": 8,
+      "up": 0,
+      "down": 1,
+      "pp": -6.25,
+      "ci": [
+        -18.75,
+        0.0
+      ]
+    },
+    "changed": [
+      "R03",
+      "R11"
+    ],
+    "gains": [],
+    "losses": [
+      "R03"
+    ],
+    "regraded": []
+  },
+  "R/checked": {
+    "before": {
+      "n": 8,
+      "right": 7,
+      "support": 6,
+      "errors": 1,
+      "calls": 8
+    },
+    "chapter": {
+      "n": 8,
+      "right": 6,
+      "support": 6,
+      "errors": 0,
+      "calls": 8
+    },
+    "delta": {
+      "n": 8,
+      "groups": 8,
+      "up": 0,
+      "down": 1,
+      "pp": -12.5,
+      "ci": [
+        -37.5,
+        0.0
+      ]
+    },
+    "changed": [
+      "R03",
+      "R11"
+    ],
+    "gains": [],
+    "losses": [
+      "R03"
+    ],
+    "regraded": []
+  },
+  "R/neither": {
+    "before": {
+      "n": 8,
+      "right": 6,
+      "support": 6,
+      "errors": 0,
+      "calls": 8
+    },
+    "chapter": {
+      "n": 8,
+      "right": 6,
+      "support": 6,
+      "errors": 0,
+      "calls": 8
+    },
+    "delta": {
+      "n": 8,
+      "groups": 8,
+      "up": 0,
+      "down": 0,
+      "pp": 0.0,
+      "ci": [
+        0.0,
+        0.0
+      ]
+    },
+    "changed": [],
+    "gains": [],
+    "losses": [],
+    "regraded": []
+  },
+  "R/direct": {
+    "before": {
+      "n": 8,
+      "right": 7,
+      "support": 6,
+      "errors": 1,
+      "calls": 8
+    },
+    "chapter": {
+      "n": 8,
+      "right": 6,
+      "support": 6,
+      "errors": 0,
+      "calls": 8
+    },
+    "delta": {
+      "n": 8,
+      "groups": 8,
+      "up": 0,
+      "down": 1,
+      "pp": -12.5,
+      "ci": [
+        -37.5,
+        0.0
+      ]
+    },
+    "changed": [
+      "R03",
+      "R11"
+    ],
+    "gains": [],
+    "losses": [
+      "R03"
+    ],
+    "regraded": []
+  },
+  "R/control": {
+    "before": {
+      "n": 8,
+      "right": 6,
+      "support": 6,
+      "errors": 0,
+      "calls": 8
+    },
+    "chapter": {
+      "n": 8,
+      "right": 6,
+      "support": 6,
+      "errors": 0,
+      "calls": 8
+    },
+    "delta": {
+      "n": 8,
+      "groups": 8,
+      "up": 0,
+      "down": 0,
+      "pp": 0.0,
+      "ci": [
+        0.0,
+        0.0
+      ]
+    },
+    "changed": [],
+    "gains": [],
+    "losses": [],
+    "regraded": []
+  }
+}

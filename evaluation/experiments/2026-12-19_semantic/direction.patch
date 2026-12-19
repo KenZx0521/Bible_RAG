@@ -1,0 +1,16 @@
+--- a/backend/utils/kg/kin_semantic.py
++++ b/backend/utils/kg/kin_semantic.py
+@@ -242,6 +242,13 @@
+                 if not _action_matches(q, predicate):
+                     continue
+                 kind = "event"
++            # X 的兒子 Y establishes Y's role. It does not identify X as the father or mother.
++            if (kind == "relation" and role not in _REVERSE
++                    and re.search(r"的(?:誰|[什甚]麼人|哪一位親屬)[？?]?$", q)
++                    and not re.search(rf"{re.escape(subject)}是{re.escape(relative)}的", q)
++                    and not re.search(rf"{re.escape(subject)}[，,]?從{re.escape(relative)}"
++                                      r"(?:這邊|這一方|的角度)(?:看|算|來看|來說)?[，,]?是[他她]的", q)):
++                continue
+             answer = f"{subject}是{relative}的{role}"
+             if role in _REVERSE:
+                 answer += f"，{relative}是{subject}的{_REVERSE[role]}"

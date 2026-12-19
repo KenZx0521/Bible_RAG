@@ -1,0 +1,104 @@
+{
+  "dev": {
+    "program": {
+      "right": 318,
+      "supported": 290,
+      "calls": 632,
+      "S": 406,
+      "E": 82,
+      "N": 15
+    },
+    "program_vs_base": {
+      "n": 503,
+      "groups": 224,
+      "up": 6,
+      "down": 0,
+      "pp": 1.1928,
+      "ci": [
+        0.2024,
+        2.3811
+      ]
+    },
+    "full_vs_program": {
+      "n": 503,
+      "groups": 224,
+      "up": 2,
+      "down": 0,
+      "pp": 0.3976,
+      "ci": [
+        0.0,
+        1.0163
+      ]
+    },
+    "changed": [
+      "H23",
+      "W06"
+    ]
+  },
+  "A": {
+    "program": {
+      "right": 30,
+      "supported": 29,
+      "calls": 41,
+      "S": 35,
+      "E": 1,
+      "N": 0
+    },
+    "program_vs_base": {
+      "n": 36,
+      "groups": 12,
+      "up": 0,
+      "down": 0,
+      "pp": 0.0,
+      "ci": [
+        0.0,
+        0.0
+      ]
+    },
+    "full_vs_program": {
+      "n": 36,
+      "groups": 12,
+      "up": 0,
+      "down": 0,
+      "pp": 0.0,
+      "ci": [
+        0.0,
+        0.0
+      ]
+    },
+    "changed": []
+  },
+  "D": {
+    "program": {
+      "right": 8,
+      "supported": 6,
+      "calls": 14,
+      "S": 10,
+      "E": 2,
+      "N": 0
+    },
+    "program_vs_base": {
+      "n": 12,
+      "groups": 6,
+      "up": 0,
+      "down": 0,
+      "pp": 0.0,
+      "ci": [
+        0.0,
+        0.0
+      ]
+    },
+    "full_vs_program": {
+      "n": 12,
+      "groups": 6,
+      "up": 0,
+      "down": 0,
+      "pp": 0.0,
+      "ci": [
+        0.0,
+        0.0
+      ]
+    },
+    "changed": []
+  }
+}

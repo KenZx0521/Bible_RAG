@@ -1,0 +1,1150 @@
+{
+  "dev": {
+    "all": {
+      "old": {
+        "right": 358,
+        "supported": 327,
+        "calls": 693,
+        "S": 451,
+        "E": 85,
+        "N": 15
+      },
+      "new": {
+        "right": 370,
+        "supported": 339,
+        "calls": 693,
+        "S": 453,
+        "E": 84,
+        "N": 14
+      },
+      "right": {
+        "n": 551,
+        "groups": 242,
+        "up": 12,
+        "down": 0,
+        "pp": 2.1779,
+        "ci": [
+          1.004,
+          3.5589
+        ]
+      },
+      "supported": {
+        "n": 551,
+        "groups": 242,
+        "up": 12,
+        "down": 0,
+        "pp": 2.1779,
+        "ci": [
+          1.004,
+          3.5589
+        ]
+      },
+      "changed": [
+        "A04",
+        "A16",
+        "A19",
+        "A21",
+        "A30",
+        "D01",
+        "D03",
+        "D06",
+        "D07",
+        "F11",
+        "J17",
+        "N20",
+        "R07"
+      ],
+      "incorrect": [],
+      "supported_gained": [
+        "A04",
+        "A16",
+        "A19",
+        "A21",
+        "A30",
+        "D01",
+        "D03",
+        "D06",
+        "D07",
+        "J17",
+        "N20",
+        "R07"
+      ],
+      "supported_lost": [],
+      "flow": {
+        "unresolved": 444,
+        "bypass": 91,
+        "kept": 2,
+        "corrected": 13,
+        "unchecked": 1
+      },
+      "baseline_errors": 193,
+      "untouched_errors": 181,
+      "altered_correct": 1,
+      "partial": 0,
+      "gained": [
+        "A04",
+        "A16",
+        "A19",
+        "A21",
+        "A30",
+        "D01",
+        "D03",
+        "D06",
+        "D07",
+        "J17",
+        "N20",
+        "R07"
+      ],
+      "lost": []
+    },
+    "A": {
+      "old": {
+        "right": 30,
+        "supported": 29,
+        "calls": 41,
+        "S": 35,
+        "E": 1,
+        "N": 0
+      },
+      "new": {
+        "right": 35,
+        "supported": 34,
+        "calls": 41,
+        "S": 35,
+        "E": 1,
+        "N": 0
+      },
+      "right": {
+        "n": 36,
+        "groups": 12,
+        "up": 5,
+        "down": 0,
+        "pp": 13.8889,
+        "ci": [
+          2.7778,
+          27.7778
+        ]
+      },
+      "supported": {
+        "n": 36,
+        "groups": 12,
+        "up": 5,
+        "down": 0,
+        "pp": 13.8889,
+        "ci": [
+          2.7778,
+          27.7778
+        ]
+      },
+      "changed": [
+        "A04",
+        "A16",
+        "A19",
+        "A21",
+        "A30"
+      ],
+      "incorrect": [],
+      "supported_gained": [
+        "A04",
+        "A16",
+        "A19",
+        "A21",
+        "A30"
+      ],
+      "supported_lost": [],
+      "flow": {
+        "unresolved": 26,
+        "corrected": 5,
+        "bypass": 5
+      },
+      "baseline_errors": 6,
+      "untouched_errors": 1,
+      "altered_correct": 0,
+      "partial": 0,
+      "gained": [
+        "A04",
+        "A16",
+        "A19",
+        "A21",
+        "A30"
+      ],
+      "lost": []
+    },
+    "B": {
+      "old": {
+        "right": 26,
+        "supported": 25,
+        "calls": 47,
+        "S": 31,
+        "E": 2,
+        "N": 3
+      },
+      "new": {
+        "right": 26,
+        "supported": 25,
+        "calls": 47,
+        "S": 31,
+        "E": 2,
+        "N": 3
+      },
+      "right": {
+        "n": 36,
+        "groups": 12,
+        "up": 0,
+        "down": 0,
+        "pp": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ]
+      },
+      "supported": {
+        "n": 36,
+        "groups": 12,
+        "up": 0,
+        "down": 0,
+        "pp": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ]
+      },
+      "changed": [],
+      "incorrect": [],
+      "supported_gained": [],
+      "supported_lost": [],
+      "flow": {
+        "unresolved": 30,
+        "bypass": 6
+      },
+      "baseline_errors": 10,
+      "untouched_errors": 10,
+      "altered_correct": 0,
+      "partial": 0,
+      "gained": [],
+      "lost": []
+    },
+    "D": {
+      "old": {
+        "right": 8,
+        "supported": 6,
+        "calls": 14,
+        "S": 10,
+        "E": 2,
+        "N": 0
+      },
+      "new": {
+        "right": 12,
+        "supported": 10,
+        "calls": 14,
+        "S": 10,
+        "E": 2,
+        "N": 0
+      },
+      "right": {
+        "n": 12,
+        "groups": 6,
+        "up": 4,
+        "down": 0,
+        "pp": 33.3333,
+        "ci": [
+          16.6667,
+          50.0
+        ]
+      },
+      "supported": {
+        "n": 12,
+        "groups": 6,
+        "up": 4,
+        "down": 0,
+        "pp": 33.3333,
+        "ci": [
+          16.6667,
+          50.0
+        ]
+      },
+      "changed": [
+        "D01",
+        "D03",
+        "D06",
+        "D07"
+      ],
+      "incorrect": [],
+      "supported_gained": [
+        "D01",
+        "D03",
+        "D06",
+        "D07"
+      ],
+      "supported_lost": [],
+      "flow": {
+        "corrected": 4,
+        "unresolved": 5,
+        "kept": 1,
+        "bypass": 2
+      },
+      "baseline_errors": 4,
+      "untouched_errors": 0,
+      "altered_correct": 0,
+      "partial": 0,
+      "gained": [
+        "D01",
+        "D03",
+        "D06",
+        "D07"
+      ],
+      "lost": []
+    },
+    "F": {
+      "old": {
+        "right": 22,
+        "supported": 20,
+        "calls": 26,
+        "S": 21,
+        "E": 2,
+        "N": 1
+      },
+      "new": {
+        "right": 22,
+        "supported": 20,
+        "calls": 26,
+        "S": 21,
+        "E": 2,
+        "N": 1
+      },
+      "right": {
+        "n": 24,
+        "groups": 8,
+        "up": 0,
+        "down": 0,
+        "pp": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ]
+      },
+      "supported": {
+        "n": 24,
+        "groups": 8,
+        "up": 0,
+        "down": 0,
+        "pp": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ]
+      },
+      "changed": [
+        "F11"
+      ],
+      "incorrect": [],
+      "supported_gained": [],
+      "supported_lost": [],
+      "flow": {
+        "bypass": 10,
+        "unresolved": 12,
+        "kept": 1,
+        "corrected": 1
+      },
+      "baseline_errors": 2,
+      "untouched_errors": 2,
+      "altered_correct": 1,
+      "partial": 0,
+      "gained": [],
+      "lost": []
+    },
+    "H": {
+      "old": {
+        "right": 34,
+        "supported": 30,
+        "calls": 42,
+        "S": 31,
+        "E": 4,
+        "N": 0
+      },
+      "new": {
+        "right": 34,
+        "supported": 30,
+        "calls": 42,
+        "S": 31,
+        "E": 4,
+        "N": 0
+      },
+      "right": {
+        "n": 35,
+        "groups": 15,
+        "up": 0,
+        "down": 0,
+        "pp": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ]
+      },
+      "supported": {
+        "n": 35,
+        "groups": 15,
+        "up": 0,
+        "down": 0,
+        "pp": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ]
+      },
+      "changed": [],
+      "incorrect": [],
+      "supported_gained": [],
+      "supported_lost": [],
+      "flow": {
+        "unresolved": 25,
+        "bypass": 10
+      },
+      "baseline_errors": 1,
+      "untouched_errors": 1,
+      "altered_correct": 0,
+      "partial": 0,
+      "gained": [],
+      "lost": []
+    },
+    "J": {
+      "old": {
+        "right": 15,
+        "supported": 14,
+        "calls": 19,
+        "S": 22,
+        "E": 2,
+        "N": 0
+      },
+      "new": {
+        "right": 16,
+        "supported": 15,
+        "calls": 19,
+        "S": 22,
+        "E": 2,
+        "N": 0
+      },
+      "right": {
+        "n": 24,
+        "groups": 8,
+        "up": 1,
+        "down": 0,
+        "pp": 4.1667,
+        "ci": [
+          0.0,
+          12.5
+        ]
+      },
+      "supported": {
+        "n": 24,
+        "groups": 8,
+        "up": 1,
+        "down": 0,
+        "pp": 4.1667,
+        "ci": [
+          0.0,
+          12.5
+        ]
+      },
+      "changed": [
+        "J17"
+      ],
+      "incorrect": [],
+      "supported_gained": [
+        "J17"
+      ],
+      "supported_lost": [],
+      "flow": {
+        "unresolved": 15,
+        "bypass": 8,
+        "corrected": 1
+      },
+      "baseline_errors": 9,
+      "untouched_errors": 8,
+      "altered_correct": 0,
+      "partial": 0,
+      "gained": [
+        "J17"
+      ],
+      "lost": []
+    },
+    "N": {
+      "old": {
+        "right": 23,
+        "supported": 21,
+        "calls": 58,
+        "S": 33,
+        "E": 8,
+        "N": 1
+      },
+      "new": {
+        "right": 24,
+        "supported": 22,
+        "calls": 58,
+        "S": 34,
+        "E": 7,
+        "N": 1
+      },
+      "right": {
+        "n": 42,
+        "groups": 24,
+        "up": 1,
+        "down": 0,
+        "pp": 2.381,
+        "ci": [
+          0.0,
+          7.5
+        ]
+      },
+      "supported": {
+        "n": 42,
+        "groups": 24,
+        "up": 1,
+        "down": 0,
+        "pp": 2.381,
+        "ci": [
+          0.0,
+          7.5
+        ]
+      },
+      "changed": [
+        "N20"
+      ],
+      "incorrect": [],
+      "supported_gained": [
+        "N20"
+      ],
+      "supported_lost": [],
+      "flow": {
+        "unresolved": 36,
+        "bypass": 4,
+        "corrected": 1,
+        "unchecked": 1
+      },
+      "baseline_errors": 19,
+      "untouched_errors": 18,
+      "altered_correct": 0,
+      "partial": 0,
+      "gained": [
+        "N20"
+      ],
+      "lost": []
+    },
+    "P": {
+      "old": {
+        "right": 32,
+        "supported": 31,
+        "calls": 35,
+        "S": 32,
+        "E": 2,
+        "N": 0
+      },
+      "new": {
+        "right": 32,
+        "supported": 31,
+        "calls": 35,
+        "S": 32,
+        "E": 2,
+        "N": 0
+      },
+      "right": {
+        "n": 34,
+        "groups": 15,
+        "up": 0,
+        "down": 0,
+        "pp": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ]
+      },
+      "supported": {
+        "n": 34,
+        "groups": 15,
+        "up": 0,
+        "down": 0,
+        "pp": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ]
+      },
+      "changed": [],
+      "incorrect": [],
+      "supported_gained": [],
+      "supported_lost": [],
+      "flow": {
+        "bypass": 12,
+        "unresolved": 22
+      },
+      "baseline_errors": 2,
+      "untouched_errors": 2,
+      "altered_correct": 0,
+      "partial": 0,
+      "gained": [],
+      "lost": []
+    },
+    "Q": {
+      "old": {
+        "right": 24,
+        "supported": 23,
+        "calls": 41,
+        "S": 28,
+        "E": 7,
+        "N": 1
+      },
+      "new": {
+        "right": 24,
+        "supported": 23,
+        "calls": 41,
+        "S": 28,
+        "E": 7,
+        "N": 1
+      },
+      "right": {
+        "n": 36,
+        "groups": 12,
+        "up": 0,
+        "down": 0,
+        "pp": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ]
+      },
+      "supported": {
+        "n": 36,
+        "groups": 12,
+        "up": 0,
+        "down": 0,
+        "pp": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ]
+      },
+      "changed": [],
+      "incorrect": [],
+      "supported_gained": [],
+      "supported_lost": [],
+      "flow": {
+        "unresolved": 31,
+        "bypass": 5
+      },
+      "baseline_errors": 12,
+      "untouched_errors": 12,
+      "altered_correct": 0,
+      "partial": 0,
+      "gained": [],
+      "lost": []
+    },
+    "R": {
+      "old": {
+        "right": 13,
+        "supported": 13,
+        "calls": 20,
+        "S": 15,
+        "E": 0,
+        "N": 1
+      },
+      "new": {
+        "right": 14,
+        "supported": 14,
+        "calls": 20,
+        "S": 16,
+        "E": 0,
+        "N": 0
+      },
+      "right": {
+        "n": 16,
+        "groups": 8,
+        "up": 1,
+        "down": 0,
+        "pp": 6.25,
+        "ci": [
+          0.0,
+          18.75
+        ]
+      },
+      "supported": {
+        "n": 16,
+        "groups": 8,
+        "up": 1,
+        "down": 0,
+        "pp": 6.25,
+        "ci": [
+          0.0,
+          18.75
+        ]
+      },
+      "changed": [
+        "R07"
+      ],
+      "incorrect": [],
+      "supported_gained": [
+        "R07"
+      ],
+      "supported_lost": [],
+      "flow": {
+        "unresolved": 14,
+        "corrected": 1,
+        "bypass": 1
+      },
+      "baseline_errors": 3,
+      "untouched_errors": 2,
+      "altered_correct": 0,
+      "partial": 0,
+      "gained": [
+        "R07"
+      ],
+      "lost": []
+    },
+    "S": {
+      "old": {
+        "right": 33,
+        "supported": 30,
+        "calls": 55,
+        "S": 39,
+        "E": 3,
+        "N": 0
+      },
+      "new": {
+        "right": 33,
+        "supported": 30,
+        "calls": 55,
+        "S": 39,
+        "E": 3,
+        "N": 0
+      },
+      "right": {
+        "n": 42,
+        "groups": 20,
+        "up": 0,
+        "down": 0,
+        "pp": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ]
+      },
+      "supported": {
+        "n": 42,
+        "groups": 20,
+        "up": 0,
+        "down": 0,
+        "pp": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ]
+      },
+      "changed": [],
+      "incorrect": [],
+      "supported_gained": [],
+      "supported_lost": [],
+      "flow": {
+        "unresolved": 36,
+        "bypass": 6
+      },
+      "baseline_errors": 9,
+      "untouched_errors": 9,
+      "altered_correct": 0,
+      "partial": 0,
+      "gained": [],
+      "lost": []
+    },
+    "T": {
+      "old": {
+        "right": 9,
+        "supported": 9,
+        "calls": 19,
+        "S": 17,
+        "E": 1,
+        "N": 0
+      },
+      "new": {
+        "right": 9,
+        "supported": 9,
+        "calls": 19,
+        "S": 17,
+        "E": 1,
+        "N": 0
+      },
+      "right": {
+        "n": 18,
+        "groups": 6,
+        "up": 0,
+        "down": 0,
+        "pp": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ]
+      },
+      "supported": {
+        "n": 18,
+        "groups": 6,
+        "up": 0,
+        "down": 0,
+        "pp": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ]
+      },
+      "changed": [],
+      "incorrect": [],
+      "supported_gained": [],
+      "supported_lost": [],
+      "flow": {
+        "unresolved": 14,
+        "bypass": 4
+      },
+      "baseline_errors": 9,
+      "untouched_errors": 9,
+      "altered_correct": 0,
+      "partial": 0,
+      "gained": [],
+      "lost": []
+    },
+    "V3": {
+      "old": {
+        "right": 50,
+        "supported": 40,
+        "calls": 217,
+        "S": 99,
+        "E": 47,
+        "N": 8
+      },
+      "new": {
+        "right": 50,
+        "supported": 40,
+        "calls": 217,
+        "S": 99,
+        "E": 47,
+        "N": 8
+      },
+      "right": {
+        "n": 154,
+        "groups": 77,
+        "up": 0,
+        "down": 0,
+        "pp": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ]
+      },
+      "supported": {
+        "n": 154,
+        "groups": 77,
+        "up": 0,
+        "down": 0,
+        "pp": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ]
+      },
+      "changed": [],
+      "incorrect": [],
+      "supported_gained": [],
+      "supported_lost": [],
+      "flow": {
+        "unresolved": 146,
+        "bypass": 8
+      },
+      "baseline_errors": 104,
+      "untouched_errors": 104,
+      "altered_correct": 0,
+      "partial": 0,
+      "gained": [],
+      "lost": []
+    },
+    "W": {
+      "old": {
+        "right": 39,
+        "supported": 36,
+        "calls": 59,
+        "S": 38,
+        "E": 4,
+        "N": 0
+      },
+      "new": {
+        "right": 39,
+        "supported": 36,
+        "calls": 59,
+        "S": 38,
+        "E": 4,
+        "N": 0
+      },
+      "right": {
+        "n": 42,
+        "groups": 19,
+        "up": 0,
+        "down": 0,
+        "pp": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ]
+      },
+      "supported": {
+        "n": 42,
+        "groups": 19,
+        "up": 0,
+        "down": 0,
+        "pp": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ]
+      },
+      "changed": [],
+      "incorrect": [],
+      "supported_gained": [],
+      "supported_lost": [],
+      "flow": {
+        "bypass": 10,
+        "unresolved": 32
+      },
+      "baseline_errors": 3,
+      "untouched_errors": 3,
+      "altered_correct": 0,
+      "partial": 0,
+      "gained": [],
+      "lost": []
+    }
+  },
+  "C": {
+    "all": {
+      "old": {
+        "right": 29,
+        "supported": 28,
+        "calls": 49,
+        "S": 32,
+        "E": 3,
+        "N": 1
+      },
+      "new": {
+        "right": 30,
+        "supported": 29,
+        "calls": 49,
+        "S": 32,
+        "E": 3,
+        "N": 1
+      },
+      "right": {
+        "n": 36,
+        "groups": 12,
+        "up": 1,
+        "down": 0,
+        "pp": 2.7778,
+        "ci": [
+          0.0,
+          8.3333
+        ]
+      },
+      "supported": {
+        "n": 36,
+        "groups": 12,
+        "up": 1,
+        "down": 0,
+        "pp": 2.7778,
+        "ci": [
+          0.0,
+          8.3333
+        ]
+      },
+      "changed": [
+        "C16"
+      ],
+      "incorrect": [],
+      "supported_gained": [
+        "C16"
+      ],
+      "supported_lost": [],
+      "flow": {
+        "unresolved": 33,
+        "corrected": 1,
+        "bypass": 2
+      },
+      "baseline_errors": 7,
+      "untouched_errors": 6,
+      "altered_correct": 0,
+      "partial": 0,
+      "gained": [
+        "C16"
+      ],
+      "lost": []
+    },
+    "control": {
+      "old": {
+        "right": 11,
+        "supported": 11,
+        "calls": 14,
+        "S": 11,
+        "E": 1,
+        "N": 0
+      },
+      "new": {
+        "right": 11,
+        "supported": 11,
+        "calls": 14,
+        "S": 11,
+        "E": 1,
+        "N": 0
+      },
+      "right": {
+        "n": 12,
+        "groups": 12,
+        "up": 0,
+        "down": 0,
+        "pp": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ]
+      },
+      "supported": {
+        "n": 12,
+        "groups": 12,
+        "up": 0,
+        "down": 0,
+        "pp": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ]
+      },
+      "changed": [],
+      "incorrect": [],
+      "supported_gained": [],
+      "supported_lost": [],
+      "flow": {
+        "unresolved": 12
+      },
+      "baseline_errors": 1,
+      "untouched_errors": 1,
+      "altered_correct": 0,
+      "partial": 0,
+      "gained": [],
+      "lost": []
+    },
+    "kin": {
+      "old": {
+        "right": 7,
+        "supported": 6,
+        "calls": 15,
+        "S": 9,
+        "E": 2,
+        "N": 1
+      },
+      "new": {
+        "right": 8,
+        "supported": 7,
+        "calls": 15,
+        "S": 9,
+        "E": 2,
+        "N": 1
+      },
+      "right": {
+        "n": 12,
+        "groups": 12,
+        "up": 1,
+        "down": 0,
+        "pp": 8.3333,
+        "ci": [
+          0.0,
+          25.0
+        ]
+      },
+      "supported": {
+        "n": 12,
+        "groups": 12,
+        "up": 1,
+        "down": 0,
+        "pp": 8.3333,
+        "ci": [
+          0.0,
+          25.0
+        ]
+      },
+      "changed": [
+        "C16"
+      ],
+      "incorrect": [],
+      "supported_gained": [
+        "C16"
+      ],
+      "supported_lost": [],
+      "flow": {
+        "unresolved": 10,
+        "corrected": 1,
+        "bypass": 1
+      },
+      "baseline_errors": 5,
+      "untouched_errors": 4,
+      "altered_correct": 0,
+      "partial": 0,
+      "gained": [
+        "C16"
+      ],
+      "lost": []
+    },
+    "multi": {
+      "old": {
+        "right": 11,
+        "supported": 11,
+        "calls": 20,
+        "S": 12,
+        "E": 0,
+        "N": 0
+      },
+      "new": {
+        "right": 11,
+        "supported": 11,
+        "calls": 20,
+        "S": 12,
+        "E": 0,
+        "N": 0
+      },
+      "right": {
+        "n": 12,
+        "groups": 12,
+        "up": 0,
+        "down": 0,
+        "pp": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ]
+      },
+      "supported": {
+        "n": 12,
+        "groups": 12,
+        "up": 0,
+        "down": 0,
+        "pp": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ]
+      },
+      "changed": [],
+      "incorrect": [],
+      "supported_gained": [],
+      "supported_lost": [],
+      "flow": {
+        "unresolved": 11,
+        "bypass": 1
+      },
+      "baseline_errors": 1,
+      "untouched_errors": 1,
+      "altered_correct": 0,
+      "partial": 0,
+      "gained": [],
+      "lost": []
+    }
+  }
+}

@@ -1,0 +1,57 @@
+--- a/backend/models/request.py
++++ b/backend/models/request.py
+@@ -24,6 +24,9 @@
+         description="覆寫 RAG_GRAPH_STRATEGIES，可選 event_registry、graph_walk、kin_card、kin_read、"
+                     "person_pair（R3 人物共現）。[] 表示都不跑，None 沿用 backend 設定",
+     )
++    use_semantic_plan: bool = Field(
++        default=False, description="啟用角色核對，必要時增加一次模型問句解析，由經文驗證再改答。",
++    )
+     use_answer_roles: bool = Field(
+         default=False, description="啟用逐項驗證並核對人物角色、關係方向和限定經文。",
+     )
+--- a/backend/models/response.py
++++ b/backend/models/response.py
+@@ -60,6 +60,7 @@
+     route_used: str = ""
+     r3_evidence_used: bool = False
+     kin_extraction: dict | None = None  # structured reader status, including abstentions
++    semantic_plan: dict | None = None
+     answer_roles: dict | None = None
+     answer_parts: dict | None = None
+     answer_verification: dict | None = None
+--- a/backend/routers/query.py
++++ b/backend/routers/query.py
+@@ -13,7 +13,7 @@
+ from models.request import QueryRequest
+ from models.response import AuxCard, QueryResponse, Source, IntentInfo, RetrievalStats
+ from serving import context
+-from utils import answer_parts, answer_roles, answer_verify, gen_card, graph_trace, grounding
++from utils import answer_parts, answer_roles, answer_verify, gen_card, graph_trace, grounding, semantic_plan
+ from utils.citations import fix_block_chapters
+ from utils.intent_classifier import classify_intent
+ from utils.kg import kin_calc, kin_card
+@@ -252,7 +252,8 @@
+         answer = await grounding.generate(req.question, results, _aux_block(card), stats["grounding"])
+     else:
+         answer = await _answer(req, results, card, r3_evidence=use_evidence or grounded)
+-    verify_parts = req.use_answer_parts or req.use_answer_roles
++    verify_roles = req.use_answer_roles or req.use_semantic_plan
++    verify_parts = req.use_answer_parts or verify_roles
+     if ((req.use_answer_verify or verify_parts) and not req.retrieval_only and answer and results
+             and "生成回答時發生錯誤" not in answer
+             and (card is None or isinstance(card, KinCard) and card.read_by != kin_calc.CALCULATED)):
+@@ -262,9 +263,12 @@
+                 "unchanged", "citation", "abstain", "rejected", "unavailable"):
+             answer, stats["answer_parts"] = answer_parts.check(
+                 req.question, answer, results, context.active().lexicon)
+-            if req.use_answer_roles and stats["answer_parts"]["status"] == "unresolved":
++            if verify_roles and stats["answer_parts"]["status"] == "unresolved":
+                 answer, stats["answer_roles"] = answer_roles.check(
+                     req.question, answer, results, context.active().lexicon)
++                if req.use_semantic_plan and stats["answer_roles"]["status"] in ("unbound", "unresolved"):
++                    answer, stats["semantic_plan"] = await semantic_plan.check(
++                        req.question, answer, results, context.active().lexicon)
+     return QueryResponse(
+         answer=answer,
+         sources=_sources(req, results, r3_evidence=use_evidence or grounded),

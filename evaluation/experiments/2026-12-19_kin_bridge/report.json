@@ -1,0 +1,979 @@
+{
+  "dev": {
+    "all": {
+      "old": {
+        "right": 283,
+        "supported": 256,
+        "calls": 598,
+        "S": 369,
+        "E": 84,
+        "N": 14
+      },
+      "new": {
+        "right": 290,
+        "supported": 263,
+        "calls": 585,
+        "S": 374,
+        "E": 80,
+        "N": 13
+      },
+      "right": {
+        "n": 467,
+        "groups": 212,
+        "up": 7,
+        "down": 0,
+        "pp": 1.4989,
+        "ci": [
+          0.4525,
+          2.6804
+        ]
+      },
+      "supported": {
+        "n": 467,
+        "groups": 212,
+        "up": 7,
+        "down": 0,
+        "pp": 1.4989,
+        "ci": [
+          0.4525,
+          2.6804
+        ]
+      },
+      "changed": [
+        "F07",
+        "J08",
+        "J19",
+        "N21",
+        "Q07",
+        "Q13",
+        "Q19",
+        "Q34"
+      ],
+      "direct": [
+        "F07",
+        "J04",
+        "J08",
+        "J10",
+        "J11",
+        "J19",
+        "J20",
+        "J22",
+        "N21",
+        "Q07",
+        "Q19",
+        "Q34"
+      ],
+      "bridge": [
+        "Q13"
+      ],
+      "old_attempts": 17,
+      "taken": [
+        "F07",
+        "J04",
+        "J08",
+        "J10",
+        "J11",
+        "J19",
+        "J20",
+        "J22",
+        "N21",
+        "Q07",
+        "Q13",
+        "Q19",
+        "Q34"
+      ],
+      "incorrect": [],
+      "out_of_scope": [],
+      "without_scope_label": [],
+      "flow": {
+        "scope": 327,
+        "prior_or_route": 93,
+        "scope_or_coverage": 8,
+        "disconnected": 7,
+        "unverified": 18,
+        "verified": 13,
+        "abstain": 1
+      },
+      "attempts": 14,
+      "gained": [
+        "F07",
+        "J08",
+        "J19",
+        "N21",
+        "Q07",
+        "Q13",
+        "Q19"
+      ],
+      "lost": []
+    },
+    "F": {
+      "old": {
+        "right": 21,
+        "supported": 19,
+        "calls": 30,
+        "S": 20,
+        "E": 3,
+        "N": 1
+      },
+      "new": {
+        "right": 22,
+        "supported": 20,
+        "calls": 26,
+        "S": 21,
+        "E": 2,
+        "N": 1
+      },
+      "right": {
+        "n": 24,
+        "groups": 8,
+        "up": 1,
+        "down": 0,
+        "pp": 4.1667,
+        "ci": [
+          0.0,
+          12.5
+        ]
+      },
+      "supported": {
+        "n": 24,
+        "groups": 8,
+        "up": 1,
+        "down": 0,
+        "pp": 4.1667,
+        "ci": [
+          0.0,
+          12.5
+        ]
+      },
+      "changed": [
+        "F07"
+      ],
+      "direct": [
+        "F07"
+      ],
+      "bridge": [],
+      "old_attempts": 3,
+      "taken": [
+        "F07"
+      ],
+      "incorrect": [],
+      "out_of_scope": [],
+      "without_scope_label": [],
+      "flow": {
+        "prior_or_route": 15,
+        "scope": 6,
+        "disconnected": 2,
+        "verified": 1
+      },
+      "attempts": 0,
+      "gained": [
+        "F07"
+      ],
+      "lost": []
+    },
+    "H": {
+      "old": {
+        "right": 33,
+        "supported": 29,
+        "calls": 42,
+        "S": 31,
+        "E": 4,
+        "N": 0
+      },
+      "new": {
+        "right": 33,
+        "supported": 29,
+        "calls": 41,
+        "S": 31,
+        "E": 4,
+        "N": 0
+      },
+      "right": {
+        "n": 35,
+        "groups": 15,
+        "up": 0,
+        "down": 0,
+        "pp": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ]
+      },
+      "supported": {
+        "n": 35,
+        "groups": 15,
+        "up": 0,
+        "down": 0,
+        "pp": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ]
+      },
+      "changed": [],
+      "direct": [],
+      "bridge": [],
+      "old_attempts": 1,
+      "taken": [],
+      "incorrect": [],
+      "out_of_scope": [],
+      "without_scope_label": [],
+      "flow": {
+        "scope": 25,
+        "prior_or_route": 9,
+        "unverified": 1
+      },
+      "attempts": 0,
+      "gained": [],
+      "lost": []
+    },
+    "J": {
+      "old": {
+        "right": 12,
+        "supported": 11,
+        "calls": 30,
+        "S": 19,
+        "E": 4,
+        "N": 1
+      },
+      "new": {
+        "right": 14,
+        "supported": 13,
+        "calls": 19,
+        "S": 21,
+        "E": 2,
+        "N": 1
+      },
+      "right": {
+        "n": 24,
+        "groups": 8,
+        "up": 2,
+        "down": 0,
+        "pp": 8.3333,
+        "ci": [
+          0.0,
+          20.8333
+        ]
+      },
+      "supported": {
+        "n": 24,
+        "groups": 8,
+        "up": 2,
+        "down": 0,
+        "pp": 8.3333,
+        "ci": [
+          0.0,
+          20.8333
+        ]
+      },
+      "changed": [
+        "J08",
+        "J19"
+      ],
+      "direct": [
+        "J04",
+        "J08",
+        "J10",
+        "J11",
+        "J19",
+        "J20",
+        "J22"
+      ],
+      "bridge": [],
+      "old_attempts": 10,
+      "taken": [
+        "J04",
+        "J08",
+        "J10",
+        "J11",
+        "J19",
+        "J20",
+        "J22"
+      ],
+      "incorrect": [],
+      "out_of_scope": [],
+      "without_scope_label": [],
+      "flow": {
+        "unverified": 4,
+        "scope": 9,
+        "verified": 7,
+        "prior_or_route": 3,
+        "scope_or_coverage": 1
+      },
+      "attempts": 1,
+      "gained": [
+        "J08",
+        "J19"
+      ],
+      "lost": []
+    },
+    "N": {
+      "old": {
+        "right": 22,
+        "supported": 20,
+        "calls": 58,
+        "S": 32,
+        "E": 9,
+        "N": 1
+      },
+      "new": {
+        "right": 23,
+        "supported": 21,
+        "calls": 57,
+        "S": 33,
+        "E": 8,
+        "N": 1
+      },
+      "right": {
+        "n": 42,
+        "groups": 24,
+        "up": 1,
+        "down": 0,
+        "pp": 2.381,
+        "ci": [
+          0.0,
+          7.5
+        ]
+      },
+      "supported": {
+        "n": 42,
+        "groups": 24,
+        "up": 1,
+        "down": 0,
+        "pp": 2.381,
+        "ci": [
+          0.0,
+          7.5
+        ]
+      },
+      "changed": [
+        "N21"
+      ],
+      "direct": [
+        "N21"
+      ],
+      "bridge": [],
+      "old_attempts": 1,
+      "taken": [
+        "N21"
+      ],
+      "incorrect": [],
+      "out_of_scope": [],
+      "without_scope_label": [],
+      "flow": {
+        "scope": 30,
+        "disconnected": 1,
+        "prior_or_route": 8,
+        "unverified": 2,
+        "verified": 1
+      },
+      "attempts": 2,
+      "gained": [
+        "N21"
+      ],
+      "lost": []
+    },
+    "P": {
+      "old": {
+        "right": 32,
+        "supported": 31,
+        "calls": 35,
+        "S": 32,
+        "E": 2,
+        "N": 0
+      },
+      "new": {
+        "right": 32,
+        "supported": 31,
+        "calls": 35,
+        "S": 32,
+        "E": 2,
+        "N": 0
+      },
+      "right": {
+        "n": 34,
+        "groups": 15,
+        "up": 0,
+        "down": 0,
+        "pp": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ]
+      },
+      "supported": {
+        "n": 34,
+        "groups": 15,
+        "up": 0,
+        "down": 0,
+        "pp": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ]
+      },
+      "changed": [],
+      "direct": [],
+      "bridge": [],
+      "old_attempts": 0,
+      "taken": [],
+      "incorrect": [],
+      "out_of_scope": [],
+      "without_scope_label": [],
+      "flow": {
+        "prior_or_route": 12,
+        "scope": 20,
+        "disconnected": 1,
+        "scope_or_coverage": 1
+      },
+      "attempts": 0,
+      "gained": [],
+      "lost": []
+    },
+    "Q": {
+      "old": {
+        "right": 20,
+        "supported": 19,
+        "calls": 43,
+        "S": 27,
+        "E": 7,
+        "N": 2
+      },
+      "new": {
+        "right": 23,
+        "supported": 22,
+        "calls": 41,
+        "S": 28,
+        "E": 7,
+        "N": 1
+      },
+      "right": {
+        "n": 36,
+        "groups": 12,
+        "up": 3,
+        "down": 0,
+        "pp": 8.3333,
+        "ci": [
+          0.0,
+          16.6667
+        ]
+      },
+      "supported": {
+        "n": 36,
+        "groups": 12,
+        "up": 3,
+        "down": 0,
+        "pp": 8.3333,
+        "ci": [
+          0.0,
+          16.6667
+        ]
+      },
+      "changed": [
+        "Q07",
+        "Q13",
+        "Q19",
+        "Q34"
+      ],
+      "direct": [
+        "Q07",
+        "Q19",
+        "Q34"
+      ],
+      "bridge": [
+        "Q13"
+      ],
+      "old_attempts": 2,
+      "taken": [
+        "Q07",
+        "Q13",
+        "Q19",
+        "Q34"
+      ],
+      "incorrect": [],
+      "out_of_scope": [],
+      "without_scope_label": [],
+      "flow": {
+        "unverified": 5,
+        "scope": 13,
+        "prior_or_route": 11,
+        "disconnected": 1,
+        "verified": 4,
+        "abstain": 1,
+        "scope_or_coverage": 1
+      },
+      "attempts": 5,
+      "gained": [
+        "Q07",
+        "Q13",
+        "Q19"
+      ],
+      "lost": []
+    },
+    "R": {
+      "old": {
+        "right": 13,
+        "supported": 13,
+        "calls": 16,
+        "S": 15,
+        "E": 0,
+        "N": 1
+      },
+      "new": {
+        "right": 13,
+        "supported": 13,
+        "calls": 20,
+        "S": 15,
+        "E": 0,
+        "N": 1
+      },
+      "right": {
+        "n": 16,
+        "groups": 8,
+        "up": 0,
+        "down": 0,
+        "pp": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ]
+      },
+      "supported": {
+        "n": 16,
+        "groups": 8,
+        "up": 0,
+        "down": 0,
+        "pp": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ]
+      },
+      "changed": [],
+      "direct": [],
+      "bridge": [],
+      "old_attempts": 0,
+      "taken": [],
+      "incorrect": [],
+      "out_of_scope": [],
+      "without_scope_label": [],
+      "flow": {
+        "scope": 11,
+        "unverified": 4,
+        "prior_or_route": 1
+      },
+      "attempts": 4,
+      "gained": [],
+      "lost": []
+    },
+    "S": {
+      "old": {
+        "right": 33,
+        "supported": 30,
+        "calls": 54,
+        "S": 39,
+        "E": 3,
+        "N": 0
+      },
+      "new": {
+        "right": 33,
+        "supported": 30,
+        "calls": 55,
+        "S": 39,
+        "E": 3,
+        "N": 0
+      },
+      "right": {
+        "n": 42,
+        "groups": 20,
+        "up": 0,
+        "down": 0,
+        "pp": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ]
+      },
+      "supported": {
+        "n": 42,
+        "groups": 20,
+        "up": 0,
+        "down": 0,
+        "pp": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ]
+      },
+      "changed": [],
+      "direct": [],
+      "bridge": [],
+      "old_attempts": 0,
+      "taken": [],
+      "incorrect": [],
+      "out_of_scope": [],
+      "without_scope_label": [],
+      "flow": {
+        "scope": 29,
+        "prior_or_route": 11,
+        "scope_or_coverage": 1,
+        "unverified": 1
+      },
+      "attempts": 1,
+      "gained": [],
+      "lost": []
+    },
+    "T": {
+      "old": {
+        "right": 9,
+        "supported": 9,
+        "calls": 19,
+        "S": 17,
+        "E": 1,
+        "N": 0
+      },
+      "new": {
+        "right": 9,
+        "supported": 9,
+        "calls": 19,
+        "S": 17,
+        "E": 1,
+        "N": 0
+      },
+      "right": {
+        "n": 18,
+        "groups": 6,
+        "up": 0,
+        "down": 0,
+        "pp": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ]
+      },
+      "supported": {
+        "n": 18,
+        "groups": 6,
+        "up": 0,
+        "down": 0,
+        "pp": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ]
+      },
+      "changed": [],
+      "direct": [],
+      "bridge": [],
+      "old_attempts": 0,
+      "taken": [],
+      "incorrect": [],
+      "out_of_scope": [],
+      "without_scope_label": [],
+      "flow": {
+        "scope": 14,
+        "prior_or_route": 4
+      },
+      "attempts": 0,
+      "gained": [],
+      "lost": []
+    },
+    "V3": {
+      "old": {
+        "right": 50,
+        "supported": 40,
+        "calls": 214,
+        "S": 99,
+        "E": 47,
+        "N": 8
+      },
+      "new": {
+        "right": 50,
+        "supported": 40,
+        "calls": 214,
+        "S": 99,
+        "E": 47,
+        "N": 8
+      },
+      "right": {
+        "n": 154,
+        "groups": 77,
+        "up": 0,
+        "down": 0,
+        "pp": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ]
+      },
+      "supported": {
+        "n": 154,
+        "groups": 77,
+        "up": 0,
+        "down": 0,
+        "pp": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ]
+      },
+      "changed": [],
+      "direct": [],
+      "bridge": [],
+      "old_attempts": 0,
+      "taken": [],
+      "incorrect": [],
+      "out_of_scope": [],
+      "without_scope_label": [],
+      "flow": {
+        "scope": 143,
+        "prior_or_route": 8,
+        "scope_or_coverage": 1,
+        "disconnected": 2
+      },
+      "attempts": 0,
+      "gained": [],
+      "lost": []
+    },
+    "W": {
+      "old": {
+        "right": 38,
+        "supported": 35,
+        "calls": 57,
+        "S": 38,
+        "E": 4,
+        "N": 0
+      },
+      "new": {
+        "right": 38,
+        "supported": 35,
+        "calls": 58,
+        "S": 38,
+        "E": 4,
+        "N": 0
+      },
+      "right": {
+        "n": 42,
+        "groups": 19,
+        "up": 0,
+        "down": 0,
+        "pp": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ]
+      },
+      "supported": {
+        "n": 42,
+        "groups": 19,
+        "up": 0,
+        "down": 0,
+        "pp": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ]
+      },
+      "changed": [],
+      "direct": [],
+      "bridge": [],
+      "old_attempts": 0,
+      "taken": [],
+      "incorrect": [],
+      "out_of_scope": [],
+      "without_scope_label": [],
+      "flow": {
+        "prior_or_route": 11,
+        "scope": 27,
+        "scope_or_coverage": 3,
+        "unverified": 1
+      },
+      "attempts": 1,
+      "gained": [],
+      "lost": []
+    }
+  },
+  "B": {
+    "all": {
+      "old": {
+        "right": 22,
+        "supported": 18,
+        "calls": 42,
+        "S": 26,
+        "E": 6,
+        "N": 4
+      },
+      "new": {
+        "right": 22,
+        "supported": 18,
+        "calls": 47,
+        "S": 26,
+        "E": 6,
+        "N": 4
+      },
+      "right": {
+        "n": 36,
+        "groups": 12,
+        "up": 0,
+        "down": 0,
+        "pp": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ]
+      },
+      "supported": {
+        "n": 36,
+        "groups": 12,
+        "up": 0,
+        "down": 0,
+        "pp": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ]
+      },
+      "changed": [],
+      "direct": [
+        "B35"
+      ],
+      "bridge": [],
+      "old_attempts": 2,
+      "taken": [
+        "B35"
+      ],
+      "incorrect": [],
+      "out_of_scope": [],
+      "without_scope_label": [],
+      "flow": {
+        "scope": 16,
+        "unverified": 8,
+        "disconnected": 2,
+        "prior_or_route": 6,
+        "scope_or_coverage": 3,
+        "verified": 1
+      },
+      "attempts": 7,
+      "gained": [],
+      "lost": []
+    },
+    "checked": {
+      "old": {
+        "right": 14,
+        "supported": 11,
+        "calls": 30,
+        "S": 16,
+        "E": 4,
+        "N": 4
+      },
+      "new": {
+        "right": 14,
+        "supported": 11,
+        "calls": 35,
+        "S": 16,
+        "E": 4,
+        "N": 4
+      },
+      "right": {
+        "n": 24,
+        "groups": 12,
+        "up": 0,
+        "down": 0,
+        "pp": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ]
+      },
+      "supported": {
+        "n": 24,
+        "groups": 12,
+        "up": 0,
+        "down": 0,
+        "pp": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ]
+      },
+      "changed": [],
+      "direct": [
+        "B35"
+      ],
+      "bridge": [],
+      "old_attempts": 2,
+      "taken": [
+        "B35"
+      ],
+      "incorrect": [],
+      "out_of_scope": [],
+      "without_scope_label": [],
+      "flow": {
+        "scope": 9,
+        "unverified": 8,
+        "disconnected": 2,
+        "scope_or_coverage": 3,
+        "prior_or_route": 1,
+        "verified": 1
+      },
+      "attempts": 7,
+      "gained": [],
+      "lost": []
+    },
+    "neither": {
+      "old": {
+        "right": 8,
+        "supported": 7,
+        "calls": 12,
+        "S": 10,
+        "E": 2,
+        "N": 0
+      },
+      "new": {
+        "right": 8,
+        "supported": 7,
+        "calls": 12,
+        "S": 10,
+        "E": 2,
+        "N": 0
+      },
+      "right": {
+        "n": 12,
+        "groups": 12,
+        "up": 0,
+        "down": 0,
+        "pp": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ]
+      },
+      "supported": {
+        "n": 12,
+        "groups": 12,
+        "up": 0,
+        "down": 0,
+        "pp": 0.0,
+        "ci": [
+          0.0,
+          0.0
+        ]
+      },
+      "changed": [],
+      "direct": [],
+      "bridge": [],
+      "old_attempts": 0,
+      "taken": [],
+      "incorrect": [],
+      "out_of_scope": [],
+      "without_scope_label": [],
+      "flow": {
+        "scope": 7,
+        "prior_or_route": 5
+      },
+      "attempts": 0,
+      "gained": [],
+      "lost": []
+    }
+  }
+}
