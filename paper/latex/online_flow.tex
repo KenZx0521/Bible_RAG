@@ -1,0 +1,36 @@
+\begin{figure*}[!t]
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm,font=\sffamily\footnotesize,
+ box/.style={draw=inkblue,fill=inkblue!4,rounded corners=2pt,
+   line width=.55pt,align=center,minimum height=12mm,inner sep=3pt,text width=3.7cm},
+ check/.style={box,draw=jade,fill=jade!5},
+ arrow/.style={-{Stealth[length=2mm]},line width=.7pt,draw=inkblue},
+ cue/.style={font=\sffamily\scriptsize,fill=white,inner sep=2pt}]
+\node[box] (route) at (0,0) {\textbf{Route the question $q$}\\Detect references and\\other query signals};
+\node[box] (pool) at (4.5,0) {\textbf{Gather candidates}\\Use lookup, dense search\\and eligible graph links};
+\node[box] (rank) at (9,0) {\textbf{Select the ranked core}\\Rerank, apply score fusion\\and test replacement};
+\node[box,fill=inkblue,text=white] (list) at (13.5,0) {\textbf{Initial sources $S(q)$}\\Include eligible additions\\and score retrieval (RQ1)};
+\draw[arrow] (route)--(pool);
+\draw[arrow] (pool)--(rank);
+\draw[arrow] (rank)--(list);
+\draw[densely dashed,inkblue!65] (-1.96,-1.04)--(15.47,-1.04);
+\node[cue,text=inkblue] at (6.75,-1.04) {Supplementary evidence below this line is excluded from retrieval scores};
+\node[check,text width=5.3cm] (evidence) at (12.7,-2.13)
+ {\textbf{Check evidence for supported tasks}\\Resolve entities and check directions\\Consult more sources as needed};
+\node[check,text width=4cm] (test) at (7,-2.13)
+ {\textbf{Can the program answer?}\\Supported question form and\\evidence for every field};
+\node[check,text width=4.4cm] (direct) at (.35,-2.13)
+ {\textbf{Programmatic answer}\\Return verified fields, reasoning\\and source references};
+\node[box,text width=6.2cm] (model) at (7,-3.87)
+ {\textbf{Language model answer}\\Use $q$, $S(q)$ and any available evidence card};
+\draw[arrow] (list.south)--(list.south |- evidence.north);
+\draw[arrow] (evidence)--(test);
+\draw[arrow] (test)--node[cue]{Yes}(direct);
+\draw[arrow] (test)--node[cue,right,xshift=2pt]{No or inapplicable}(model);
+\end{tikzpicture}
+\caption{Online decisions in the proposed architecture. RQ1 ends at the ordered list $S(q)$.
+RQ2 compares model answers with verified direct answers given the same cards.
+RQ3 varies the information and output method for seven matched episodes.
+The evaluation selected kinship questions by annotation. It did not test automatic task identification.}
+\label{fig:architecture}
+\end{figure*}

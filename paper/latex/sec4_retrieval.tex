@@ -1,154 +1,55 @@
-\begin{figure*}[!t]
-\centering
-\begin{tikzpicture}[
-  x=1cm,y=1cm,font=\sffamily\footnotesize,
-  box/.style={draw=inkblue,fill=inkblue!4,rounded corners=2pt,
-    line width=.55pt,align=center,minimum height=10mm,inner sep=3pt},
-  proof/.style={box,draw=jade,fill=jade!5},
-  arrow/.style={-{Stealth[length=2mm]},line width=.65pt,draw=inkblue},
-  cue/.style={font=\sffamily\scriptsize,fill=white,inner sep=1.5pt},
-  head/.style={anchor=west,font=\sffamily\bfseries\footnotesize,text=inkblue}]
-\node[head] at (-.05,0) {Signal-adaptive retrieval};
-\node[head] at (5.40,0) {Evidence and identity checks};
-\node[head] at (13.05,0) {Answer selection};
-\draw[inkblue!35] (5.08,.20)--(5.08,-5.25) (12.75,.20)--(12.75,-5.25);
-\node[box,text width=4.0cm] (query) at (2.23,-.86)
-  {\textbf{Route the question}\\References, books, names,\\event clues};
-\node[box,text width=4.0cm] (walk) at (2.23,-2.63)
-  {\textbf{Gather candidates}\\Verse and chapter lookup,\\dense search, name walk};
-\node[box,text width=4.0cm] (d) at (2.23,-4.47)
-  {\textbf{Rank fusion}\\Select the core, then append\\event and BM25 matches};
-\node[proof,text width=2.55cm] (read) at (7.03,-.86)
-  {Resolve people\\and collect evidence};
-\node[proof,text width=2.82cm] (card) at (10.80,-.86)
-  {Verified support for\\all requested fields?};
-\node[proof,text width=2.55cm] (try) at (7.03,-2.63)
-  {Check a local episode};
-\node[proof,text width=2.82cm] (role) at (10.80,-2.63)
-  {Unique supported\\role and path?};
-\node[box,text width=6.56cm,fill=white,dashed] (data) at (8.99,-4.47)
-  {Evidence for supplementary lookup\\Verses, name spans, person graph, regnal records};
-\node[proof,text width=3.89cm] (c) at (15.38,-.86)
-  {\textbf{Verified answer}\\Render relation and fields};
-\node[proof,text width=3.89cm] (e) at (15.38,-2.63)
-  {\textbf{Episode answer}\\Render role and kinship term};
-\node[box,text width=3.89cm] (g) at (15.38,-4.47)
-  {\textbf{Model generation}\\Initial sources and any card};
-\draw[arrow] (query)--(walk);
-\draw[arrow] (walk)--(d);
-\draw[arrow] (d.east) -- (4.79,-4.47) |- (read.west);
-\draw[arrow] (read)--node[cue]{Card} (card);
-\draw[arrow] (read)--node[cue]{No card} (try);
-\draw[arrow] (try)--(role);
-\draw[arrow] (card)--node[cue]{Yes} (c);
-\draw[arrow] (card.south)--++(0,-.37) -| (12.55,-3.52) -- (15.38,-3.52) -- (g.north);
-\draw[arrow,preaction={draw=white,line width=3.5pt,-}]
-  (role)--node[cue,pos=.62]{Yes} (e);
-\node[cue] at (11.57,-1.73) {Incomplete};
-\draw[inkblue,line width=.65pt] (role.south) |- (12.55,-3.52);
-\node[cue] at (11.18,-3.52) {No};
-\fill[inkblue] (12.55,-3.52) circle (1.25pt);
-\end{tikzpicture}
-\caption{Online retrieval and answering. The route determines
-which candidate sources enter rank fusion. The ordered passages
-support model generation and, for kinship questions, the two
-verification branches shown here. RQ1 examines passage selection,
-RQ2 the use of evidence cards and RQ3 the use of episode roles.}
-\label{fig:architecture}
-\end{figure*}
+\subsection{Routing and Search Parameters}
+\label{sec:routes}
+We form a lexicon from book titles, normalized names, event
+triggers and curated aliases. After masking book titles, the
+router takes the longest nonoverlapping matches and retains
+all associated targets. The original lexicon grouped many
+untyped names with places. The following rules apply in
+priority order.
 
-\subsection{Signal-Adaptive Retrieval and Rank Fusion}
-\label{sec:retrieval}
+\begin{itemize}
+\item \textbf{R1} looks up explicit verse references and their
+owning passages. Dense results fill the remaining positions.
+If lookup fails, the router uses R2.
+\item \textbf{R5} searches multiple named books separately,
+including when the question also specifies a chapter.
+\item \textbf{R2} combines chapter lookup and dense search
+for a single book. A chapter block can include up to three
+chapters.
+\item \textbf{R3}, \textbf{R4} and \textbf{R6} detect multiple
+people, event clues and names classified as places, respectively.
+The fallback applies when none of the signals match.
+\end{itemize}
+R1 and R2 bypass the walk. R3--R6 and fallback allow expansion
+and book-specific search. R3--R6 can also add passages from
+chapters represented in the pool. Appendix~\ref{app:rules}
+lists the priors and the later lexicon changes.
 
-The online pipeline (Fig.~\ref{fig:architecture}) maps a
-question $q$ to an ordered source list $S(q)$. Explicit verse
-references favor direct lookup. Narrative clues can trigger
-graph expansion from dense results. We measure retrieval on
-$S(q)$ before any supplementary lookup for answering.
-
-\subsubsection{Query signals and routing}
-We build the routing lexicon from book titles, normalized names,
-event triggers and curated aliases. Each entry stores its source
-and candidate targets. The router recognizes six signals for verse references, chapter
-references, multiple people, events, multiple books and places.
-It masks book names before searching for other names.
-It takes the longest non-overlapping matches and retains all
-associated targets. Explicit verse references receive direct
-lookup. Chapter requests can combine direct lookup with dense
-search and represent up to three chapters in one result. These
-two routes bypass graph expansion. Requests involving several
-books can trigger book-specific search, which takes precedence
-over a chapter-only lookup. Multi-book, person, event, place and
-fallback routes permit graph expansion. The lexicon used for
-RQ1--RQ3 grouped many untyped names with places. We used benchmark
-annotations to select the kinship subset for evaluation.
-
-In a subsequent revision, we preserved explicit name types and
-used two clues to identify additional person candidates. A name
-can occur at either end of a kinship statement or introduce
-direct speech in at least two verses. We exclude frequent forms
-often followed by markers of a nation, territory, tribe or title.
-Two distinct person targets activate the multi-person route (R3).
-An event trigger can still add its anchor passage. A target here
-identifies a name. Resolving which individual it denotes requires
-further evidence.
-
-\subsubsection{The Passage--Name Walk}
-
-Let $P_0$ contain the first ten distinct dense passages with weights
-$b_p=1/\mathrm{rank}(p)$, and let $Q$ be the set of names literally
-matched in the question. Write $p\sim n$ for a mention of name $n$ in
-passage $p$. With $\mathrm{df}_n$ the number of passages mentioning
-$n$, we use $d_n=\ln(2773/\max(1,\mathrm{df}_n))$.
-The first round assigns activation
-\begin{equation}
- a_n=d_n\left(\mathbf{1}[n\in Q]+
-              \sum_{p\in P_0:\,p\sim n} b_p\right).
-\end{equation}
-We exclude names occurring in more than 150 passages. The set $T$
-contains up to 30 remaining names with the largest activations.
-The score of passage
-$u$ after the first round is
-\begin{equation}
- s_1(u)=\sum_{n\in T:\,u\sim n}a_n d_n+
-       0.5\sum_{p\in P_0:\,p\parallel u}b_p ,
-\end{equation}
-where $\parallel$ links the parent pericopes of parallel accounts.
-The second round uses up to 20 top-scoring first-round passages
-as seeds, with weights normalized by the largest score. It repeats
-the name propagation with $Q$ empty and omits the parallel term.
-We retain up to ten passages ranked by $s_1+0.5s_2$. Both rounds
-operate on names. A parent or spouse edge cannot directly increase
-this score.
-
-\subsubsection{Rank Fusion and Conditional Replacement}
-\label{sec:fusionlayer}
-
-We merge walk candidates with the route's candidates, including
-dense search (configured depth 20). Each candidate records all
-strategies that found it. A newly proposed walk passage receives
-prior weight 0.5. Overlap preserves the higher applicable prior.
-The BGE-reranker-v2-m3 cross-encoder scores each query--candidate pair.
-For each reranked item $u$ we use
-\begin{equation}
- s_{\mathrm{fused}}(u)=(1-\alpha)s_{\mathrm{rr}}(u)+\alpha w(u),
- \qquad \alpha=0.3,
- \label{eq:fusion}
-\end{equation}
-where $w$ is the strategy prior. The walk's activation determines
-candidate admission. Its magnitude has no further term in
-(\ref{eq:fusion}). We use the same coefficient in every condition.
+\subsubsection{Walk and ranking}
+The dense search depth is 20. In (\ref{eq:names}) and
+(\ref{eq:walk}), $M=2{,}773$ and $P_0$ contains up to ten
+distinct passages. We drop names with $\mathrm{df}(n)>150$
+and retain at most 30 names per round. A parallel link
+connects passages in pericopes linked by a printed reference.
+We set $\lambda=\beta=0.5$, seed round two with at most 20
+passages and admit at most ten walk results. A new walk
+passage receives prior 0.5. For an existing passage or its
+first available chunk, we keep the higher prior. With
+BGE-reranker-v2-m3~\cite{reranker} and $\alpha=0.3$, the
+sigmoid score and prior carry weights 0.7 and 0.3 in
+(\ref{eq:fusion}).
 
 The ranked core has up to five positions with protections for requested
-books and chapters. The replacement rule requires a full list, an
-unprotected last position, and no existing result found solely by
+books and chapters. The replacement rule requires a full list, a
+fifth item other than a book anchor, chapter block or direct
+chapter result, and no existing result found solely by
 the walk. It chooses the walk-supported candidate with highest
 reranker score whose identifier and verses do not overlap those of
 the first four items. If no candidate qualifies, the list stays
 unchanged. This rule can both recover a missing step and displace
 unique evidence.
 
-The event and multi-book routes can append one registered event
+The event and multi-book routes (R4 and R5) can append one registered event
 anchor when the core is full and a trigger matches. A BM25 index over
 3,037 passage and chunk records uses character bigrams, retaining
 single-character runs, with $k_1=1.2$ and $b=0.75$. It appends
@@ -179,16 +80,28 @@ list $S(q)$ can therefore contain more than five items.
 \draw[edge,dashed,draw=jade] (wife) -- (v);
 \node[font=\sffamily\scriptsize\bfseries,text=inkblue] at (2.15,-1.22)
   {Eve is Irad's great-grandmother};
+\draw[inkblue!30] (-.8,-1.72)--(7.26,-1.72);
+\node[person] (j) at (0,-2.78) {Joram};
+\node[person] (z) at (3.225,-2.78) {Jezebel};
+\node[person,draw=jade,fill=jade!5] (b) at (6.45,-2.78) {Ethbaal};
+\draw[edge] (j)--(z);
+\draw[edge,draw=jade] (z)--(b);
+\node[link] at (1.61,-2.30) {mother\\2 Kings 9:22};
+\node[link,text=jade] at (4.84,-2.30) {father\\1 Kings 16:31};
+\node[font=\sffamily\scriptsize\bfseries,text=inkblue] at (3.225,-3.51)
+  {Ethbaal is Joram's maternal grandfather};
 \end{tikzpicture}
-\caption{Following the path from Irad. Each solid
-arrow points to the relative named above it. The initial sources included the
-Genesis~3 scene. The three Genesis~4 verses came from the subsequent
-evidence lookup. The dashed arrow marks an inferred identity.}
+\caption{Two episode paths. Solid arrows point to the named
+relative. For A11 (top), the initial sources contained the garden
+scene. Three Genesis~4 verses came from later lookup. The dashed
+arrow indicates the inferred identity. For B16 (bottom), the R6
+route and two-round policy with replacement hit two of three
+steps. The verifier looked up 1~Kings~16:31 after retrieval.}
 \label{fig:chain}
 \end{figure}
 
 \subsection{Evidence-Guided Answering}
-\label{sec:decision}
+\label{sec:kinrules}
 
 \subsubsection{Resolving people}
 The kinship procedure reads $q$ and $S(q)$. Rules
@@ -198,9 +111,8 @@ a second reading can propose a name from the retrieved text.
 The resolver checks names against mentions and verse locations.
 It can follow up to five edges for a pair of people. For a directed
 request such as finding a particular grandparent, the resolver
-checks each step for a unique eligible relative. A resulting
-\emph{card} records available evidence, which may include additional
-verses, role information and a derived relationship.
+checks each step for a unique eligible relative. The resolver records the
+available evidence and any derived term on the card.
 
 \subsubsection{Verifying an answer}
 A direct answer requires a supported query
@@ -225,15 +137,12 @@ Cain's son Enoch from the Enoch in Jared's line
 If no card is available after an eligible resolution failure, the
 system attempts to match a local episode. It checks the direction
 of the action, stated names, outcome and overlap of Chinese character
-bigrams with the retrieved scene. In the usual case the rule
-requires at least four shared bigrams. Birth and daughter patterns
-have additional or different thresholds. The scene itself must be
-present in $S(q)$. The procedure checks the complete verse text, with
-one exception for a complete birth clause after a sentence boundary.
-It rejects unsupported extra requests and searches simple directed
-paths of up to three edges in the episode. The rule must yield
-exactly one admissible match with a supported relationship code,
-available verses and no flagged identity conflict.
+bigrams with the retrieved scene. The scene itself must occur in $S(q)$.
+The procedure rejects unsupported additional requests and
+searches simple directed paths of up to three edges. Exactly one
+match must have a supported relationship code, available verses
+and no flagged identity conflict. Appendix~\ref{app:rules}
+specifies the overlap thresholds and exceptions.
 
 For example, starting at Joram, a step to his mother followed by
 a step to her father maps to \emph{maternal grandfather}. The

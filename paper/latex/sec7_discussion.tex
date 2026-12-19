@@ -3,16 +3,21 @@
 
 \subsection{Evidence Recovery and Answer Construction}
 
-The results support different uses of graph information at
-different stages. A name shared by several people can help the
-retriever find a useful passage. The same ambiguity can invalidate
-a family relationship. For retrieval, allowing two-round
-candidates to compete in the ranked pool recovered evidence on
-complex questions with little average change on general questions.
-Reserving the opportunity to replace a result incurred a measurable
-cost on the general collection. The literal policy also performed
-well, so additional propagation needs a justification beyond the
-presence of multiple reasoning steps in a question.
+A passage proposed by the walk may enter the ranked core
+through score fusion or replace the fifth item. The answering
+procedure can also consult a passage absent from the candidate
+pool. This later lookup leaves the retrieval score unchanged.
+For example, D1 recovered two steps for B16. Looking up
+1~Kings~16:31 during verification supplied the missing link. Even with the premises supplied, the model could
+still assign the wrong kinship term.
+
+The literal walk recovered more annotated steps than N with
+little change in general verse recall when replacement was off.
+The second round alone showed no clear incremental benefit.
+Most of the general-question loss arose from conditional
+replacement, and later additions offset some of that loss.
+The selected 16 cases illustrate why the difference in recall
+cannot be converted to an estimate of answer accuracy.
 
 The verifier corrected errors on questions that the resolver
 could already represent. The episode procedure extends coverage
@@ -29,7 +34,10 @@ can convey it, while withholding it tests composition.
 
 \subsection{Rule Coverage and Transfer}
 
-We designed episode rules with access to development errors,
+The card verifier covered 17/35 kinship questions. Episode
+matching covered 7/35, or 7/10 among questions without a card.
+The observed 17/17 and 7/7 correct answers are conditional on
+these decisions. We designed episode rules with access to development errors,
 including five recurring failures to identify people. Some rules
 describe a single family. On six additional birth narratives,
 five questions already had cards and the other lacked a qualifying
@@ -42,9 +50,12 @@ With the initial evidence held fixed, the rules accepted seven
 valid paraphrases and rejected seven negative controls, including
 a reversal of who greeted Jephthah. These examples informed rule
 design and serve as regression tests. On the other 119 complex
-questions outside the kinship subset, no episode rule fired.
-We checked activation only. The whole-answer scores apply to
-the kinship and genealogy sets.
+questions outside the kinship subset, neither the card
+verifier nor the episode branch took over. The initial check
+measured activation only. The later full run also scored the
+answers and citations (Table~\ref{tab:complete-answers}).
+Observing no false activations tells us little
+about the risk on unfamiliar question forms.
 
 \subsection{Threats to Validity}
 
@@ -61,7 +72,10 @@ unseen families from two runs over the same items. The small
 number of matched episodes also limits what can be inferred from
 the tie between Conclusion and Direct. Further tests should hold
 out families and episodes before designing rules and include
-ambiguous and unanswerable questions.
+ambiguous and unanswerable questions. Applying the architecture
+to another domain would require defining its evidence units,
+entity types, relation directions and verification rules. The
+cost of this adaptation and its effectiveness remain open.
 
 A single unblinded evaluator can favor a familiar explanation or
 miss a citation error. For instance, one generated answer named
@@ -69,12 +83,18 @@ Chilion correctly but cited Ruth~3:2 for a family detail given in
 Ruth~1:2. In the regeneration check, one answer correctly identified
 two brothers but added an unsupported detail about the child's
 mother. Penalizing that detail would reduce the second score from
-30/35 to 29/35. Blinded independent judgments for each requested
-field and each citation would make these distinctions measurable.
+30/35 to 29/35. The blinded reassessment changed several
+card grades. Both reviewers belonged to the same model family
+and could share errors. Independent human judgments for each
+requested field and citation remain desirable.
 
-The comparisons leave several effects unidentified. The primary
-retrieval comparisons hold the fusion weight and the lexical
-retrieval procedure fixed. The card comparison holds the resolver
+We held the router, reranker, score fusion weight and lexical
+retrieval rules fixed in the main retrieval comparisons.
+These comparisons cannot establish an independent gain from routing or score
+fusion. Our exploratory fusion comparison gave different
+directions for answer correctness and correctness with citation
+support. The fixed-resolver comparison of three graphs changed
+several kinds of evidence together on familiar families. The card comparison holds the resolver
 fixed, so it cannot measure the separate value of identity resolution. The
 episode prompts vary in length, and the answer policies use
 different numbers of model calls. A separate experiment with
@@ -82,48 +102,53 @@ matched context lengths and inference budgets would help distinguish
 the effects of structured evidence from additional computation.
 
 \subsection{Reproducibility}
+The study repository is available at
+\url{https://github.com/KenZx0521/Bible_RAG}.
+The primary experiments use commit \texttt{30a8cb6} and
+build \texttt{b20261103\_615c1ceb}. The follow-up
+on co-mention retrieval used commit \texttt{e311345}. We kept the same passages,
+vectors and graph and loaded
+the lexicon and dependent genealogy files from
+\texttt{b20261218\_cea0f690} in a separate process.
+The service experiments used this later build. Commit
+\texttt{db261b3} archives their scores and the final backend.
+The earlier candidates are identified by their respective
+experiment records.
 
-The \href{https://github.com/KenZx0521/Bible_RAG}{study repository}
-contains the construction code, registries, experiment definitions,
-per-question scores, episode paths and scripts for paired analysis.
-The code for the three main comparisons is available at commit
-\texttt{30a8cb6}. They use data build \texttt{b20261103\_615c1ceb}.
-Rebuilding it requires specifying the date \texttt{20261103}
-because the experiment checks the full identifier. In a local
-rebuild from the PDFs, all nine data layers and the vector
-attachments matched the archived files byte for byte.
-
-The \href{https://github.com/KenZx0521/Bible_RAG/tree/e311345/evaluation/experiments/2026-12-18_r3}{R3 follow-up}
-used the same passages, vectors and graph. We substituted
-the routing lexicon and dependent genealogy files from build
-\texttt{b20261218\_cea0f690} in a separate process. The archive
-separates initial answer grades from subsequent regression checks.
-
-The build also reads historical text exports for comparison,
-earlier identifiers for mapping and old embeddings for
-compatibility checks. These local inputs are required to
-reproduce the archived release. The general questions and
-their revised annotations are in the repository. The complex
-question file, additional files used for genealogy exclusions
-and model weights must be supplied separately.
-
-To reproduce the reported comparisons, we match records by question
-and verify that the two card policies give identical scores wherever
-the verifier declines to answer. We apply the same check outside
-the matched subset for all episode conditions. The retrieval
-analysis also checks the complete lists against the original scores
-before measuring their shorter prefixes. The full completions
-remain local, which limits independent review of the judgments.
+Three levels of reproduction require different inputs.
+The paired scores, source prefixes and recorded episode paths
+suffice to regenerate the quantitative result tables. With additional local inputs, the archived
+rebuild reproduced all nine data layers, vector attachments
+and the 767 retrieval records byte for byte. Regenerating
+question readings and model answers yielded different judgments
+on some questions despite identical initial sources. The full
+completions remain local, limiting independent regrading.
+Appendix~\ref{app:access} lists the files, versions and missing
+inputs for each level.
 
 \section{Conclusion}
 \label{sec:conclusion}
 
-Our signal-adaptive GraphRAG architecture uses names to retrieve
-passages and verse-supported identities to reason across them.
-With routing and rank fusion fixed, graph expansion improved
-complex-question step recall. Replacing the fifth result accounted
-for most of the loss in general-question verse recall. In the
-kinship case study, verification corrected four and six answers
-across two runs. On seven matched episodes, supplying the derived
-term and rendering it directly yielded the same accuracy. Tests on
-unseen stories should measure both rule coverage and correctness.
+We presented a GraphRAG architecture that separates evidence
+retrieval from task-specific answer verification. A name can
+guide retrieval before its referent is known. Verifying a
+relationship requires evidence for both endpoints and the
+direction of each link.
+
+On the Traditional Chinese RCUV development questions, expansion
+from query names recovered additional annotated steps. A second
+round showed no clear incremental benefit. Conditional replacement
+accounted for most of the decline in verse recall on general
+questions. With evidence cards fixed, verification and direct
+answering corrected four and six errors across two runs on 35
+kinship questions. On seven matched episodes the model conveyed
+every supplied conclusion correctly in both runs, matching
+direct output. Co-mention search produced no new fully correct
+answers among 19 changed inputs. On the full set of 154,
+the gain in correct answers remained uncertain and citation
+errors increased. Checking inverse kinship relations corrected
+two answers on a later fixed template but none on the primary
+panel of new questions. These findings concern one
+translation and a single unblinded evaluator for the main
+answer comparisons. The study leaves open how well these rules
+generalize to unseen families or other domains.

@@ -1,30 +1,15 @@
-\subsection{Knowledge Graph Construction and Quality Remediation}
+\subsection{Passage Links and Person Identities}
 \label{sec:kg}
 
 \subsubsection{From underlines to passage--name links}
-This edition underlines proper names. For each horizontal
-stroke we select glyphs with baselines less than 5~points
-above it and centers within its horizontal span, allowing
-1~point at either end. We record the offsets of the contiguous
-characters in the verse or footnote. We exclude separators
-and stop parsing if a stroke cannot be classified.
-
-We retain the full underlined string and exclude suffixes
-outside the underline. A curated registry corrects missing or
-spurious markings. We join adjacent strokes for four place
-names, including the Sea of Galilee. In headings, superscriptions
-and footnotes, we match the longest nonoverlapping names of
-at least two characters from this inventory, excluding book
-citations. The kinship rules separately recognize Jesus, whose
-name the edition leaves unmarked.
-
+We take the characters underlined in the source as the name
+span and correct missing or spurious marks using a registry.
 For each normalized name in the body, we count occurrences
 by verse and by passage. The start offset of a mention selects
 its passage, including at a split such as Acts~9:19.
 These passage--name links form the bipartite graph used
-for retrieval. Of 2,926 names, 751 link to one person, 363
-link to several and 1,812 have no person link. The last group
-includes places. All three groups can help locate a passage.
+for retrieval. All 2,926 names can help locate passages,
+including places and other names with no person link.
 
 We also link a pericope bearing a printed parallel reference
 to the pericopes covered by its target range. A separate
@@ -57,13 +42,13 @@ is stored in Neo4j. The answer resolver uses the final version.}
 \footnotesize
 \setlength{\tabcolsep}{3pt}
 \renewcommand{\arraystretch}{1.12}
-\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lrr@{}}
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lrrl@{}}
 \toprule
-Construction stage & People & Kinship edges \\
+Version & People & Edges & Change from preceding version \\
 \midrule
-Stored graph & 1,888 & 1,572 \\
-After alias and relation checks & 1,886 & 1,579 \\
-After additional family links & 1,890 & 1,586 \\
+Stored & 1,888 & 1,572 & Extracted relations in Neo4j \\
+Revised & 1,886 & 1,579 & Aliases and roles ($-2$, $+7$ net) \\
+Extended & 1,890 & 1,586 & Family links ($+4$, $+7$) \\
 \bottomrule
 \end{tabular*}
 \end{table}
@@ -78,6 +63,11 @@ establish a maternal line. We also check aliases against regnal
 and family records. Azariah and Uzziah can refer to the same
 king when the records and the names of his father and son
 agree. Succession alone cannot establish parentage.
+For example, we remove erroneous father links involving two
+kings named Jeroboam and reattach Nadab and Zechariah to
+their respective fathers (1~Kings~14:20, 15:25 and
+2~Kings~14:29, 15:8). The first seven-edge increase is a net
+change after mergers, removals and additions.
 
 Next we connect household records, birth statements and
 naming clauses across verses. For example, 1~Samuel~4:19--21
@@ -88,23 +78,10 @@ These inferences can be wrong if two households share a name.
 We keep the changes in memory and use them only for answering.
 The passage--name graph and retrieval scores remain unchanged.
 
-\subsection{Storage and Integrity Checks}
-
-We assemble the versioned text, structure, embedding and graph
-data into one release. Before loading, we check that the pieces
-of each section cover the source text exactly once, that every
-graph edge has endpoints of the declared types and that the
-parent graph is acyclic. The coverage check precedes chunk
-overlap. A failed required check stops the build.
-
-PostgreSQL stores the text, passage ranges and embedding
-records. Qdrant stores the vectors with point identifiers
-derived from the record identifiers. Neo4j stores the graph
-with 42,504 nodes and 95,573 edges. After loading, we compare
-record identifiers and text hashes across stores and verify
-the hashes of the nodes and edges read back from Neo4j.
-We re-encode 200 records sampled with a fixed seed from
-PostgreSQL and require cosine similarity of at least 0.99999
-with each corresponding Qdrant vector. These checks test
-whether the stores reproduce the release. They cannot detect
-a mistaken identity already present in the graph.
+An earlier structural check used the reference paths for
+the 35 kinship questions. The stored and revised graphs
+could connect 14 and 23 paths, respectively. Four questions
+had no applicable named path. This diagnostic used information
+unavailable to the resolver at inference time. It gives no
+independent estimate of answer accuracy for the three versions.
+Appendix~\ref{app:rules} details the changes.

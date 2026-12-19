@@ -1,42 +1,55 @@
 \section{Introduction}
 \label{sec:intro}
 
-\IEEEPARstart{A}{n} explicit reference to 2~Kings~9:30--35 calls
-for direct lookup. A reader might instead ask how the father of
-the woman thrown from a window at Jezreel was related to King
-Joram of Israel. The system must find the scene, identify Jezebel
-and connect her father Ethbaal (1~Kings~16:31) to her son Joram
-(2~Kings~9:22). The answer is \emph{maternal grandfather}.
+\IEEEPARstart{A}{nswering} a question across passages requires a
+system to find relevant evidence and decide whether the facts
+refer to the same entities. A shared name can locate a useful
+passage even when its referent is ambiguous. Asserting a
+relationship on that basis requires stronger evidence. An
+overall accuracy score obscures which decision failed.
 
 Retrieval-augmented generation (RAG)~\cite{lewis2020rag} supplies
-passages to a language model. In GraphRAG~\cite{edge2024graphrag,peng2026graphragsurvey},
-a graph can retrieve a missing passage, connect facts about a
-person or supply a conclusion. Overall accuracy conflates these
-contributions.
+passages to a language model. Building on
+GraphRAG~\cite{edge2024graphrag,peng2026graphragsurvey}, we propose
+an architecture that uses query signals to select search strategies.
+We distinguish admitting graph candidates from placing them in a
+ranked list of fixed capacity. For supported tasks, a verifier
+checks the requested fields before deciding whether the program
+can answer directly. Paired comparisons examine each decision in turn.
 
-We build a GraphRAG system from the printed structure of the
-Revised Chinese Union Version (RCUV). A name can locate a
-passage even when several people share it. We therefore index
-names for retrieval and resolve identities separately for
-kinship reasoning.
+The Traditional Chinese Revised Chinese Union Version
+(RCUV)~\cite{rcuv} provides stable verse addresses and narratives
+that refer to the same people across books. Of 2,926 indexed
+names, 751 link to one person, 363 to several and 1,812 to none.
+Thus 32.6\% of the 1,114 names linked to people have multiple
+candidates. Even correct identification can leave a relationship
+unresolved.
 
+Consider the question, “How was the father of the woman
+thrown from a window at Jezreel related to King Joram of
+Israel?” The scene identifies Jezebel (2~Kings~9:30--35).
+She was Joram's mother (2~Kings~9:22) and Ethbaal's daughter
+(1~Kings~16:31). Ethbaal was therefore Joram's \emph{maternal
+grandfather}. Calling him a paternal grandfather changes the
+parent through whom the two are related. Calling him a
+father-in-law introduces a marriage. Both answers can name
+all three people correctly.
+
+We study three questions on development data.
 \begin{itemize}
-\item \textbf{RQ1. Evidence retrieval.} How do candidate expansion,
-walk depth and replacement of the last ranked result affect
-evidence recall?
-\item \textbf{RQ2. Answer verification.} Given the same sources
-and resolved identities, how often does returning a verified
-answer correct or introduce an error?
-\item \textbf{RQ3. Role and relation composition.} Given the same
-verses, what does the model gain from role clues, intermediate
-relations or the derived term? Does direct rendering help further?
+\item \textbf{RQ1.} How do candidate expansion, walk depth and
+replacement affect evidence recall? We hold routing and
+reranking fixed and score retrieval before supplementary lookup.
+\item \textbf{RQ2.} With the same initial sources and evidence
+cards, how often does verified direct answering correct or
+introduce errors? This comparison holds identity resolution fixed.
+\item \textbf{RQ3.} How do intermediate relations and a supplied
+conclusion affect answers on matched episodes? We compare
+deriving a term, conveying it and returning it directly.
 \end{itemize}
 
-We pair conditions by question on development data and score
-retrieval before any supplementary lookup. A follow-up study
-tests whether identifying more multi-person questions changes
-the retrieved evidence or the resulting answers.
-
+% Queue the full-width flowchart for the start of the next page.
+\input{online_flow}
 \section{Related Work}
 \label{sec:related}
 
@@ -51,8 +64,8 @@ PageRank~\cite{gutierrez2025hipporag2}. Evaluations of when graphs
 help retrieval~\cite{xiang2025whengraphs} motivate a distinction
 between expanding the candidate pool and allocating space in the
 answer context. Even a useful new candidate can displace evidence
-needed for another part of a question. We test both decisions while
-holding the reranker and its fusion weights fixed.
+needed for another part of a question. RQ1 measures how each decision changes recall with the same
+reranker and score fusion weights.
 
 \subsection{Identity and Relations Across Passages}
 
@@ -62,15 +75,20 @@ address the problem of joining facts across mentions.
 Canonicalization~\cite{zhang2024edc} can unify different names for
 the same person, but a surface form may also refer to several
 individuals. Event-based methods~\cite{zhang2025entityevent,sun2025dygrag}
-associate entities with events and their context. Our question
-is whether a participant identified only by an action can serve as
-the endpoint of a directed kinship path. This requires checking
-the local role and the direction of each relation.
+associate entities with events and their context. In the RCUV, the name
+\shamai{} occurs in two genealogies. Resolving it requires
+selecting a family. Jephthah's unnamed daughter presents a
+different problem. Her action in a particular scene can identify
+a participant even in the absence of a personal name. In both
+cases the verifier must establish the endpoints of a directed path.
 
 \subsection{Interpreting Answer Gains}
 
 Graph incompleteness~\cite{zhou2025brink}, evidence position
 in long contexts~\cite{liu2024lost} and evaluation conditions~\cite{zeng2025unbiased}
-can affect accuracy. With initial sources fixed, we distinguish
-finding extra verses, deriving a relationship and expressing
-a conclusion already in the prompt.
+can affect accuracy. Extra text changes which facts are available.
+Intermediate relations reduce the number of facts the model
+must extract. A supplied conclusion changes the task to
+expressing an answer. RQ2 examines the decision to use a
+verified answer, and RQ3 compares the information available
+to the model on the same matched episodes.

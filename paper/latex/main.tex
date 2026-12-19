@@ -1,4 +1,5 @@
 % Compile with pdflatex until references stabilize.
+\pdfminorversion=7
 \documentclass[journal]{IEEEtran}
 
 \usepackage{cite}
@@ -6,7 +7,11 @@
 \usepackage{booktabs}
 \usepackage{algpseudocode}
 \newcounter{algorithm}
+\usepackage{graphicx}
 \usepackage{tikz}
+% Preserve the Chinese spelling in pdfLaTeX. Rebuild with
+% pango-view --no-display --font='Noto Serif CJK TC 30' --text=沙麥 --margin=0 --output=shamai.pdf
+\newcommand{\shamai}{\raisebox{-.14em}{\includegraphics[width=1.85em,trim=0 6 0 7,clip]{shamai.pdf}}}
 \usetikzlibrary{arrows.meta}
 \usepackage[hidelinks,pdfusetitle]{hyperref}
 
@@ -14,63 +19,74 @@
 \definecolor{jade}{HTML}{11665E}
 \input{measurements}
 
+\hypersetup{pdftitle={A GraphRAG Architecture for Evidence Retrieval and Answer Verification: A Case Study on the Traditional Chinese Bible},
+  pdfkeywords={GraphRAG, evidence retrieval, answer verification, multi-hop question answering}}
 \begin{document}
 
-\title{Signal-Adaptive GraphRAG for Traditional Chinese Bible Question
-Answering: End-to-End Architecture, Knowledge-Graph Quality Remediation,
-and Rank Fusion}
+\title{A GraphRAG Architecture for Evidence Retrieval\\
+and Answer Verification\\
+{\Large A Case Study on the Traditional Chinese Bible}}
 
 \author{Ko-Han~Chung, Yoke-Hou~Tan%
 \thanks{K.-H. Chung and Y.-H. Tan are with the Department of Intelligent
 Computing and Big Data, Chung Yuan Christian University, Taoyuan City,
 Taiwan (corresponding author: Y.-H. Tan).}}
 
-\markboth{Signal-Adaptive GraphRAG for Traditional Chinese Bible Question Answering}%
-{Chung and Tan: Signal-Adaptive GraphRAG for Traditional Chinese Bible QA}
+\markboth{GraphRAG for Evidence Retrieval and Answer Verification}%
+{Chung and Tan: GraphRAG for Evidence Retrieval and Answer Verification}
 
 \maketitle
 
 \begin{abstract}
-We present a signal-adaptive GraphRAG system for Traditional
-Chinese question answering over the 66 books of the Revised
-Chinese Union Version. Printed headings and underlined names
-link passages and graph nodes to the source verses. Query clues
-guide direct lookup, dense search and graph expansion. We fuse
-cross-encoder scores with strategy priors. The system retrieves
-by name and uses verse evidence and narrative roles to distinguish
-people. It answers directly when it can verify every requested
-field and otherwise passes the evidence to a language model.
-With routing and rank fusion fixed, adding a passage--name walk
-and conditional replacement of the fifth result raised mean
-step recall from 77.16\% to 80.09\% on 154 complex questions.
-Mean verse recall fell from 80.88\% to 80.10\% on 500 general
-questions. With initial retrieval fixed on 35 kinship questions,
-verification and direct answering increased correct counts from
-24 to 28 and from 20 to 26 in two runs. The full system, including
-episode matching and supplementary lookup, scored 33/35 and
-32/35. These comparisons use development data and a single
-unblinded AI evaluator for answer grading. In a follow-up,
-revising the name lexicon activated the multi-person route on
-169 of 767 questions without changing passage rankings. Adding
-co-mention search changed 19 source lists. Three answers improved
-to partial credit, and none gained full credit.
+A multi-hop question answering system can retrieve relevant
+passages yet combine their facts incorrectly. We present a
+GraphRAG architecture that separates evidence retrieval from
+task-specific answer verification. We study the Traditional
+Chinese text of the Revised Chinese Union Version of the Bible.
+Query signals guide retrieval, and shared names can bring new
+passages into consideration. For kinship questions, the system
+checks identities, relation directions and requested fields.
+It returns a programmatic answer when the checks succeed and
+uses a language model otherwise. On 154 complex development
+questions, expanding from names in the question without
+replacement raised mean step recall by 3.19 percentage points
+over retrieval without a name walk. Two rounds with conditional
+replacement gained 2.92 points over the same baseline, while
+verse recall fell by 0.78 points on 500 general questions.
+The second round alone showed no clear additional benefit.
+With initial sources and evidence cards fixed on 35 kinship
+questions, verification and direct answering corrected four
+errors in one run and six in the other. Including episode
+matching yielded 33/35 and 32/35 correct answers. Regenerating
+question interpretations and answers yielded 30/35 in each run.
+On seven matched episodes, the model conveyed every supplied
+conclusion correctly in both runs. In a separate run on all
+154 questions, two rounds with replacement yielded 68 correct
+answers against 63 without expansion. The paired 95\% interval
+for the gain included zero. A later inverse-relation check left
+all 36 answers on a new panel unchanged. These results concern one
+corpus. One unblinded AI evaluator graded the main answers.
 \end{abstract}
 
 \begin{IEEEkeywords}
-GraphRAG, knowledge graphs, question answering, rank fusion,
-retrieval-augmented generation, Traditional Chinese.
+GraphRAG, retrieval-augmented generation, evidence retrieval,
+answer verification, multi-hop question answering.
 \end{IEEEkeywords}
 
 \IEEEpeerreviewmaketitle
 
 \input{sec1_intro}
+\input{architecture}
+% The next three files describe the corpus and task implementation in IV.
 \input{sec2_preprocessing}
 \input{sec3_kg}
 \input{sec4_retrieval}
 \input{sec5_evaluation}
 \input{sec6_experiments}
+\input{supplementary_results}
 \input{sec7_discussion}
 
+\input{appendices}
 \input{refs}
 
 \end{document}

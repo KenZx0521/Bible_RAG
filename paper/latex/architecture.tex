@@ -1,0 +1,96 @@
+\section{Proposed GraphRAG Architecture}
+\label{sec:method}
+
+\subsection{Architecture Overview}
+A question $q$ enters a retriever with access to indexed
+passages, source locations and links between passages and
+names. The retriever returns an ordered list $S(q)$
+(Fig.~\ref{fig:architecture}). A separate answering procedure
+can consult task-specific relations and their sources. Keeping
+these stages separate lets us measure what the retriever found
+before any evidence was added to resolve the question.
+
+For example, a passage mentioning $X$ may be useful enough
+to enter the candidate pool. To answer how $X$ is related to
+$Y$, the verifier must also determine whether mentions of $X$
+in different passages refer to the same entity and which way
+the relationship runs.
+
+\subsection{Query Routing}
+The router maps observable signals in $q$ to a set of search
+strategies. A precise reference lets the system retrieve text
+directly and bypass graph expansion. A question that identifies
+its subject by a name or an event can require both dense search
+and expansion. The route controls which strategies may propose
+candidates and which requested sources receive priority. The
+router never reads the annotated reasoning steps.
+
+\subsection{Evidence Selection}
+\label{sec:retrieval}
+
+\subsubsection{Candidate expansion}
+Let $Q$ be the distinct names matched in $q$, and let $P_0$
+be the ordered dense seed passages. Map hits to their parent
+passages, keep the first occurrence of each and assign
+$b_p=1/\mathrm{rank}(p)$ after deduplication. In a corpus of
+$M$ passages, write $p\sim n$ if passage $p$ mentions name $n$,
+and let $\mathrm{df}(n)$ count such passages. With
+$d(n)=\ln(M/\max\{1,\mathrm{df}(n)\})$, the first round
+assigns each eligible name the activation
+\begin{equation}
+ a_n=d(n)\left(\mathbf{1}[n\in Q]+
+              \sum_{p\in P_0:\,p\sim n} b_p\right).
+ \label{eq:names}
+\end{equation}
+We filter out high-frequency names and keep the most active
+names in $T$. With optional links $p\parallel u$ between
+parallel accounts, the score of passage $u$ is
+\begin{equation}
+ s_1(u)=\sum_{n\in T:\,u\sim n}a_n d(n)+
+       \lambda\sum_{p\in P_0:\,p\parallel u}b_p .
+ \label{eq:walk}
+\end{equation}
+The two multiplications give a name contribution proportional
+to $d(n)^2$. The parallel term bypasses the name links.
+A second round seeds the same procedure with the highest
+positive first-round results, scaling their weights by the
+maximum score. It uses $Q=\varnothing$ and no parallel term.
+We admit candidates in descending order of $s_1+\beta s_2$,
+taking $s_2=0$ when the second round is disabled.
+
+\subsubsection{Score fusion and conditional replacement}
+\label{sec:fusionlayer}
+We merge candidates by identifier, retaining the contributing
+strategies. For a cross-encoder logit $z(q,u)$, sigmoid
+$\sigma$ and strategy prior $w(u)$, the ranking score is
+\begin{equation}
+ s_{\mathrm{fused}}(u)=(1-\alpha)\sigma(z(q,u))+\alpha w(u).
+ \label{eq:fusion}
+\end{equation}
+The walk score determines admission and drops out of
+(\ref{eq:fusion}). We form a ranked core of at most $k$ items,
+respecting any protected sources. Conditional replacement lets
+a walk candidate replace the last item in a full core
+if that item is eligible. A replacement can recover a missing fact or displace
+unique evidence. We then append any eligible event and lexical search
+results under the route's rules. This completes $S(q)$.
+Only this list contributes to retrieval scores.
+
+\subsection{Answer Verification}
+\label{sec:decision}
+A \emph{reading} is the model's interpretation of the question,
+including candidate entities, direction and requested fields.
+An evidence \emph{card} collects the available support for that
+interpretation. It may contain additional passages, structured
+relations and a derived conclusion. A card can be incomplete.
+
+For a supported question form, the verifier checks the
+identities, directed relations and evidence for each requested
+field. A successful check permits the program to render the
+answer and cite its sources. A task may also allow a local role
+to identify an endpoint when no card could be built. This
+alternative requires its own checks. If neither procedure
+succeeds, or the task is unsupported, a language model answers
+from $q$, $S(q)$ and any available card. The model can still
+make an unsupported claim. Section~\ref{sec:case} specifies
+the evidence units, parameters and rules used in this study.

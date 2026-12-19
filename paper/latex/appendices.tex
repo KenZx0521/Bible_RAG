@@ -1,0 +1,497 @@
+\appendices
+\section{Extraction, Chunking and Storage Checks}
+\label{app:data}
+
+\subsection{Source Alignment}
+We process one PDF for each of the 66 books of the Traditional
+Chinese RCUV (Shangdi edition). Some names extend beyond the
+page boundary. To retain their final characters, we disable page
+clipping in MuPDF and extract glyphs, coordinates and underline
+strokes. We separate verse text from headings, speaker labels,
+footnotes and parallel references. We remove spacing introduced
+by typesetting and record line breaks so that the renderer can
+distinguish lines of poetry from wrapped prose.
+
+An independent extraction with Poppler checks the printed text
+in both content order and page layout order. We compare character
+counts by book, locate each verse line in sequence and check the
+printed verse numbers against the inferred boundaries. All
+31,021 units passed the boundary check. We retain the printed
+text alongside a reading copy with 25 curated character
+corrections. Each substitution preserves the character offset
+used to locate a name or a heading.
+
+For each horizontal
+stroke we select glyphs with baselines less than 5~points
+above it and centers within its horizontal span, allowing
+1~point at either end. We record the offsets of the contiguous
+characters in the verse or footnote. We exclude separators
+and stop parsing if a stroke cannot be classified.
+
+We retain the full underlined string and exclude suffixes
+outside the underline. A curated registry corrects missing or
+spurious markings. We join adjacent strokes for four place
+names, including the Sea of Galilee. In headings, superscriptions
+and footnotes, we match the longest nonoverlapping names of
+at least two characters from this inventory, excluding book
+citations. The kinship rules separately recognize Jesus, whose
+name the edition leaves unmarked.
+
+\subsection{Chunking, Embedding and Metadata}
+
+We use BGE-M3 for tokenization and dense
+encoding. The header contains the book, chapter and heading
+when present. We append the verse label or range and then the
+text. We encode each complete verse unit once. For a unit
+split by a heading, we use the first passage's title and record
+both passage identifiers.
+
+We count the tokens of the formatted passage, excluding special
+tokens. A passage of at most 768 tokens stays intact. For each
+longer passage, a \emph{piece} is a verse unit or the part of it
+in the passage. We count a psalm superscription with the first
+piece of the chapter. Algorithm~\ref{alg:chunks} packs whole pieces
+toward a target of 512 tokens. We subtract the header length
+and reserve 20 tokens for the range and punctuation. The last
+piece of each chunk provides context for the next. If the
+remaining text is short, we extend the previous range to avoid
+duplicating the overlap within the merged chunk.
+
+\medskip
+\noindent\begin{minipage}{\columnwidth}
+\footnotesize
+\hrule\smallskip
+\refstepcounter{algorithm}\label{alg:chunks}%
+\textbf{Algorithm \thealgorithm.} Splitting one passage over 768 tokens
+\smallskip\hrule\smallskip
+\begin{algorithmic}[1]
+\Require Piece lengths $t_1,\ldots,t_m$ and header length $h$ in tokens
+\State $B\gets512-h-20$
+\State Reject if any $t_i>B$
+\State Start an empty list of ranges, $a\gets1$, $s\gets0$
+\For{$i=1,\ldots,m$}
+  \If{$s+t_i>B$}
+    \State Append $[a,i-1]$ to the list
+    \State $a\gets i-1$, \quad $s\gets t_{i-1}$
+  \EndIf
+  \State $s\gets s+t_i$
+\EndFor
+\If{the list is nonempty and $s<128$ and $m-a+1\leq3$}
+  \State Extend the last range through $m$
+\Else
+  \State Append $[a,m]$ to the list
+\EndIf
+\State Reject if any rendered chunk exceeds 768 tokens
+\State \Return the inclusive ranges
+\end{algorithmic}
+\smallskip\hrule
+\end{minipage}
+\medskip
+
+\subsection{Storage and Integrity Checks}
+
+We assemble the versioned text, structure, embedding and graph
+data into one release. Before loading, we check that the pieces
+of each section cover the source text exactly once, that every
+graph edge has endpoints of the declared types and that the
+parent graph is acyclic. The coverage check precedes chunk
+overlap. A failed required check stops the build.
+
+PostgreSQL stores the text, passage ranges and embedding
+records. Qdrant stores the vectors with point identifiers
+derived from the record identifiers. Neo4j stores the graph
+with 42,504 nodes and 95,573 edges. The nodes comprise 31,021 verse
+units, 2,773 passages, 2,610 pericopes, 2,926 names, 1,888
+people, 31 events, 66 books and 1,189 chapters. After loading, we compare
+record identifiers and text hashes across stores and verify
+the hashes of the nodes and edges read back from Neo4j.
+We re-encode 200 records sampled with a fixed seed from
+PostgreSQL and require cosine similarity of at least 0.99999
+with each corresponding Qdrant vector. The minimum in the
+local rebuild was 0.999999999996. These checks test
+whether the stores reproduce the release. They cannot detect
+a mistaken identity already present in the graph.
+
+\section{Case Rules and Inputs}
+\label{app:rules}
+
+\subsection{Routing and Strategy Priors}
+In a subsequent revision, we preserved explicit name types and
+used two clues to identify additional person candidates. A name
+can occur at either end of a kinship statement or introduce
+direct speech in at least two verses. We exclude frequent forms
+often followed by markers of a nation, territory, tribe or title.
+Two distinct person targets activate the multi-person route (R3).
+An event trigger can still add its anchor passage. A target here
+identifies a name. Resolving which individual it denotes requires
+further evidence.
+
+Table~\ref{tab:priors} gives the effective priors in the main
+retrieval code. The route-specific weight is a floor. For
+example, the 0.90 and 0.85 chapter floors in R2 and R5 leave
+the original 1.00 unchanged. The R5 supplement retains its
+initial 0.50 above the 0.40 floor. The 0.60 dense floor in R2
+and 0.65 in R3--R6 also preserve the higher verse-hit weight.
+
+\begin{table}[!t]
+\centering
+\caption{Strategy priors in the main study. Direct verse hits
+and owning passages lead on successful R1 lookups. Event and
+BM25 additions occur after score fusion.}
+\label{tab:priors}
+\footnotesize
+\setlength{\tabcolsep}{2pt}
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}llr@{}}
+\toprule
+Candidate source & Applicability & Prior \\
+\midrule
+Verse or owning passage & R1 & 1.00 \\
+Chapter result or block & R2, R5 & 1.00 \\
+Dense hit on verse & All routes & 0.70 \\
+Dense passage or chunk & All routes & 0.65 \\
+Book-specific priority hit & R3--R6, fallback & 0.90 \\
+Other book hits, verse or other & Multi-book & 0.65, 0.60 \\
+Chapter supplement & R3--R6 & 0.50 \\
+New walk candidate & R3--R6, fallback & 0.50 \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+The dense index maps verse hits to owning passages and
+retains chunk identifiers. Duplicate identifiers keep the
+higher weight and the first occurrence on a tie. Book-specific
+search requests ten hits for one book and
+$\max(3,\lfloor 10/m\rfloor)$ per book for $m>1$ books.
+For one book all new hits get priority. For several books
+only the first new hit per book does. Existing hits receive
+a strategy label without a weight increase. The chapter
+supplement adds at most three passages from the first three
+chapters represented in the pool.
+
+The walk breaks equal activations and passage scores by
+ascending identifier. The reranker truncates each pair at
+512 tokens. Stable sorting by decreasing sigmoid score and
+then by decreasing fused score preserves reranker order on
+fusion ties and pool order on double ties. Among eligible
+replacements, a tie in reranker score favors the first item
+in the pool.
+
+\subsection{Evidence for Changes to the Person Graph}
+The first revision merges the names Azariah and Uzziah
+(2~Kings~14:21, 15:30, 2~Chronicles~26:1 and
+1~Chronicles~3:12) and Eliakim and Jehoiakim
+(2~Kings~23:34 and 1~Chronicles~3:15). A shared parent must
+be corroborated by a shared child or explicit renaming.
+We reconcile local references to Jeroboam (1~Kings~11:26,
+14:2, 20), attach accession mentions and remove conflicting
+homonymous parent links before reconnecting the two royal
+lines described in Section~\ref{sec:kg}. Other rules use
+explicit mother, son, spouse and sibling statements, including
+1~Kings~11:26, Genesis~27:42, Esther~5:10 and
+1~Chronicles~2:15--17. The recorded operations include
+updates to evidence on existing edges.
+
+In the second revision we connect Phinehas and Ichabod
+(1~Samuel 4:19--21). Ruth 1:2, 5 and 4:10 link Elimelech to
+Mahlon and Chilion, and Mahlon to Ruth. We also link Elkanah
+to Hannah and Peninnah (1~Samuel 1:1--4, 19--20 and
+1~Chronicles 6:27) and Abinadab to Eleazar (1~Samuel 7:1 and
+2~Samuel 6:3). The four new people are Mahlon, Chilion,
+Peninnah and the local Eleazar. These seven additions are
+distinct from the preceding net increase.
+
+\subsection{Local Roles and Prompt Content}
+Episode matching requires no card and a prior failure to
+resolve a participant, intent, requested step or path. The
+matcher rejects unsupported subquestions and contradictory
+outcomes. Every stated person name it recognizes must occur
+in the supporting verses. It checks full scene verses in
+$S(q)$. For the earlier child's birth, a complete final clause
+after a sentence boundary can suffice. A partial clause fails.
+
+\begin{table}[!t]
+\centering
+\caption{Minimum overlap of distinct Chinese character bigrams
+between the question and retrieved scene. All matches also
+require the correct roles and a unique supported path.}
+\label{tab:rules}
+\footnotesize
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lp{6.45cm}@{}}
+\toprule
+Pattern & Additional test \\
+\midrule
+Usual & At least four shared bigrams across the scene. \\
+Wife & Apply the usual test and require overlap in every scene verse when the scene spans multiple verses. \\
+Birth & In the first verse, at least three after removing formulaic wording and the actor's name from the clues. \\
+Daughter & At least three per verse and four in the union. Quoted words in the question must occur in the second scene verse. \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+Table~\ref{tab:rules} specifies the lexical checks. For
+the seven matches, Verses supplied the supporting passages,
+Steps added the premises below and Conclusion included the
+target relationship in Table~\ref{tab:cases}. These English
+summaries describe the Chinese inputs.
+
+\begin{itemize}
+\item \textbf{A11.} The woman is Eve. Irad's father is Enoch,
+Enoch's father is Cain and Cain's mother is Eve.
+\item \textbf{A12.} Uriah's wife is Bathsheba. The first child
+died before the later birth. Both boys had David and Bathsheba
+as parents. The final term is withheld.
+\item \textbf{A13.} The priest taken from Micah is identified
+as Jonathan. Gershom is his father, Moses is Gershom's father
+and Aaron is Moses' older brother.
+\item \textbf{B01.} The woman is Eve. Seth is Enosh's father
+and Eve is Seth's mother.
+\item \textbf{B04.} Zebedee's two sons are James and John.
+The prompt leaves the woman's relation to John implicit.
+\item \textbf{B16.} The woman is Jezebel. She is Joram's
+mother and Ethbaal is her father.
+\item \textbf{B22.} The greeter is Jephthah's only daughter.
+The men who expelled him are his paternal half-brothers.
+\end{itemize}
+
+\section{Retrieval Subgroups and Answer Diagnostics}
+\label{app:diagnostics}
+
+\subsection{Question Types and Routes}
+Tables~\ref{tab:subgroups}--\ref{tab:routes} use the original
+routing decisions. The non-kinship analysis retains the 66
+original clusters represented after filtering, ten shared with
+kinship. We drew 10,000 paired cluster samples with seed
+20261217 and computed question-weighted percentile intervals.
+The comparisons are post hoc and unadjusted. R5's 4.13-point
+loss on general questions came from just two declines among
+35 questions. A route mean alone gives little basis for
+turning expansion off.
+
+\begin{table*}[!t]
+\centering
+\caption{Post hoc retrieval by question type. The first six rows use step recall on complex questions.
+The remaining rows use general verse recall. N, L0 and D1 are means (\%).
+Changes are independently rounded percentage points. Up/down counts questions for D1 versus N.
+The two collections use different units.}
+\label{tab:subgroups}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lrrrrrrrr@{}}
+\toprule
+Type or subset & $n$ & N & L0 & D1 & Expansion D0$-$N & Replacement D1$-$D0 & Total D1$-$N & Up/down \\
+\midrule
+\subgroupRows
+\bottomrule
+\end{tabular*}
+\end{table*}
+
+\begin{table}[!t]
+\centering
+\caption{Paired step recall changes on 119 non-kinship questions.
+For each pair A$-$B, the last four columns give complete hits
+under each policy and counts unique to each.}
+\label{tab:nonkin}
+\footnotesize
+\setlength{\tabcolsep}{2pt}
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lcrrrr@{}}
+\toprule
+A$-$B & Points [95\% interval] & A & B & A only & B only \\
+\midrule
+\nonkinRows
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\begin{table}[!t]
+\centering
+\caption{Original routes. Counts span 500 general, 154 complex
+and 113 earlier questions. D1$-$N measures general verse and
+complex step recall in points. Dashes denote empty groups.}
+\label{tab:routes}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\toprule
+& \multicolumn{3}{c}{Questions} & \multicolumn{2}{c}{D1$-$N} \\
+\cmidrule(lr){2-4}\cmidrule(l){5-6}
+Route & General & Complex & Earlier & Verses & Steps \\
+\midrule
+\routeRows
+\bottomrule
+\end{tabular*}
+\end{table}
+
+In an earlier post hoc simulation, policy H used L0 if
+literal names yielded candidates and A0 otherwise. Relative
+to D1, recall changed by $+0.92$ points on complex questions,
+$+0.76$ on general questions and $-1.77$ on earlier questions.
+These are retrieval scores only.
+
+\subsection{Accepted Cards and Grading Decisions}
+We inspected the archived inputs for all 17 accepted kinship
+cards (Table~\ref{tab:card-inputs}). Ten prompts were unchanged
+from the earlier resolver, including nine with derivations
+and A02 with only verses. The other seven changed and all
+contained derivations. An explicit term may cover only one
+participant or leave part of a question to be answered from
+the text. In A10, for example, the derivation names the
+grandmother. The quoted verse supplies her widowhood.
+The program checks both. A02 requires reconciling a royal
+record with a son statement and identifying the tribe.
+
+\begin{table*}[!t]
+\centering
+\caption{Inputs for the 17 kinship questions accepted by the verifier.
+An asterisk denotes a changed Card prompt. The middle columns distinguish the card's
+explicit derivation from the full request. The final column counts the program's cited verse
+positions, without assessing citation accuracy.}
+\label{tab:card-inputs}
+\footnotesize
+\renewcommand{\arraystretch}{1.1}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lllr@{}}
+\toprule
+ID & Explicit card derivation & Fields or qualifications checked for direct output & Cited \\
+\midrule
+A01* & Gershom and Eleazar are paternal cousins & Establish the same relation for both children & 7 \\
+A02 & None, two verses only & Identify the king's grandfather and his tribe & 3 \\
+A04 & Amasa and Solomon are cousins & Check both lines of descent & 4 \\
+A05 & Father's brother, age unknown & Preserve both possible age-specific terms & 3 \\
+A06* & Grandmother and her parent & Identify the king and establish the daughter relation & 4 \\
+A07 & Father's brother, age unresolved & Distinguish both men named Ram and check seniority & 4 \\
+A10 & Grandmother & Check widowhood as a separate field & 3 \\
+A15* & Father's brother & Link the child's birth and naming to the right household & 4 \\
+A18 & Paternal cousins & Confirm that Kenaz and Caleb are brothers & 2 \\
+A21* & Hannah is Joel's grandmother & Verify the relation for both judges & 5 \\
+A22 & Grandfather and grandchild & Disambiguate the two priests by their verses & 2 \\
+A24 & Great-grandmother & Reconcile royal aliases and check place of origin & 8 \\
+B12* & Brothers & Connect the two ark accounts to one household & 2 \\
+B13 & Grandmother and her parent & Infer her origin from the description of her father & 2 \\
+B14* & Father's wife & Distinguish the other wife from the birth mother & 7 \\
+B19 & Great-grandmother and her parent & Identify the grandfather's mother and her father & 4 \\
+B21* & Spouse's sibling & Identify the deceased husband and his brother & 4 \\
+\bottomrule
+\end{tabular*}
+\end{table*}
+
+The three errors corrected in both runs involved a missing
+grandfather or tribe or a wrong father (A02), treating the two
+Rams as cousins or one person (A07), and selecting the wrong
+mother or failing to confirm her father (B19). Only run one
+required correction on A24. The name and origin were right
+but the explanation made the woman her own mother. Run two
+also misplaced Moses by a generation (A01), asserted a younger
+paternal uncle without evidence (A05) and omitted widowhood
+(A10). For A05 either age remained possible. An answer that
+preserved that uncertainty received credit.
+
+\subsection{Regeneration and Grading Sensitivity}
+In the preceding resolver study only five of 88 repeated
+requests produced byte-identical answers. That observation
+does not identify a cause. In the later Hybrid check a new
+first reading and any necessary supplementary reading were
+shared across runs. The second run resent model answer requests
+and reused programmatic answers. A16 and B21 lost the original
+identity matches. A19 reached the output limit without a final
+answer in the second run. The archived grade counts this as
+zero. A14 retained credit for the correct sibling relationship
+despite an unsupported detail about the mother. Penalizing that
+detail would yield 29/35 for run two. That figure is a
+hypothetical reclassification. The recorded result is 30/35.
+
+\section{Materials and Reproduction Requirements}
+\label{app:access}
+
+\subsection{Score Tables}
+The script \path{december_tables.py} in \path{paper/tools}
+uses Python and NumPy. Its \texttt{--check} option compares
+the regenerated tables with \path{measurements.tex}. Compile
+\path{main.tex} in \path{paper/latex} with pdfLaTeX until
+references stabilize. The following list locates the source
+records under \path{evaluation/experiments}.
+
+\begingroup
+\raggedright
+
+\begin{itemize}
+\item In \path{2026-12-17_kg_ablation}, \path{scores.csv} pairs retrieval
+conditions by dataset and question ID. The \texttt{x} columns
+give recall. The \texttt{y} columns give complete coverage or
+reference-range coverage. Core and registry scores are in
+\path{paper/record/retrieval_prefixes.csv} from the repository root.
+\item In \path{2026-12-17_kin_events}, \path{baseline.csv} records the
+55 questions by ID, method and run.
+\path{role_paths.json} in that directory gives each matched
+scene, path, extra verses and prompt premises.
+\path{2026-12-17_kin_checked/scores.csv} includes prompt keys,
+output hashes and references. For unchanged requests, the
+earlier version's scores and judgments are in
+\path{2026-12-17_kin_evidence}. The graph edits are in
+\path{changes.json} there and \path{extra_links.json} in
+the verifier directory.
+\item \path{2026-12-18_r3} contains \path{retrieval_scores.csv},
+\path{answer_pairs.csv} and \path{generalization/pairs.tsv}.
+The retrieval CSV was added in commit \texttt{5579616}
+after the experiment at \texttt{e311345}.
+The later regression records are separate. The regeneration
+audit at \path{docs/records/2026-12-18_reproduction_answers.csv}
+from the repository root gives question IDs, answer hashes,
+completion status and grades.
+\item \path{2026-12-19_revision/scores.csv} contains the complete
+answer comparison, card and graph experiments and blinded
+reassessment. The directory includes audit records and
+\path{summary.json}. For the service panels, the table script
+reads the first comparison in each round's \path{results.csv}
+and matches the two methods by question ID.
+\path{2026-12-20_bidirectional/pairs.csv} records the paired
+directions. Its accompanying \path{freeze.json} identifies the
+code and inputs. The release and experiment index are in
+\path{docs/records/2026-12-20_r17.md} at the repository root.
+\end{itemize}
+\endgroup
+
+The table script checks matched IDs, unchanged scores outside
+the relevant branches and coverage of changed source lists.
+The seven episode rows use the same question IDs as the
+retrieval table. The archived \path{records.json} containing
+the full card inputs is local. Table~\ref{tab:card-inputs}
+summarizes its contents.
+
+\subsection{Rebuilding the Corpus}
+The 66 source files are under \path{bible_pdf}. The project
+identifies the body text as Traditional Chinese RCUV, Shangdi
+edition~\cite{rcuv}. The PDF colophons label it as an earlier
+Union Version. The edition reference identifies the translation. Reproducing
+page coordinates requires the original PDF layout. The colophon alone does not establish
+redistribution rights for the revised text. Readers should
+consult the Hong Kong Bible Society for the applicable terms.
+
+To reproduce the release identifier, set the build date to
+\texttt{20261103}. The required local inputs include
+66 Markdown exports, \path{canonical_full.jsonl}, the legacy
+output, earlier embeddings and the comparison manifests.
+The archived rebuild used Python 3.12.3, MuPDF 1.23.10, Poppler
+24.02.0 and an RTX PRO 6000. The encoder environment used
+PyTorch 2.11.0 and Transformers 5.3.0. Retrieval used PyTorch
+2.10.0 with CUDA 12.8. The model weights are separate downloads
+from \url{https://huggingface.co/BAAI/bge-m3} and the model
+repositories in~\cite{reranker,gemma4}. The retrieval run
+manifest records tokenizer and probe fingerprints.
+
+The repository includes 500 general questions in the
+file \path{ground_truth.v2.json}. The local \path{questions_v3.json} supplies
+the 154 complex questions. Reconstructing the earlier sets
+and genealogy exclusions also requires \path{questions_v5.json},
+\path{usable.json} and \path{api_arms.json}. The historical
+comparison files and these local question files are absent
+from the tracked release.
+
+\subsection{Generation and Independent Review}
+The main service configuration specifies vLLM nightly
+\texttt{8e2beaa3bff5} with the pinned Gemma snapshot.
+The archive does not establish the exact batch schedule,
+deterministic execution settings or hardware assignment for
+each generation request. It also lacks complete public
+readings and completions. A new completion requires a new
+judgment. A matching prompt hash alone cannot recover the
+original answer or validate its citations.
