@@ -10,6 +10,6 @@ if __name__ == "__main__":
     # Neo4j reads. Bind both before the question modules import that value.
     # The benchmark runners and their frozen configuration remain unchanged.
     if collect.settings.rag_env != "staging" or collect.settings.rag_build_id != "b20261218_cea0f690":
-        raise ValueError("Expected the r16 staging release")
+        raise ValueError("Expected staging build b20261218_cea0f690")
     collect.BUILD = collect.settings.rag_build_id
     runpy.run_module("ask_events", run_name="__main__")

@@ -2,7 +2,9 @@
 
 本文記錄線上服務。自 2026-12-17 起，論文以 [D1 檢索、親屬核對及事件推理](RESEARCH_ARCHITECTURE.md) 為主架構，實驗查詢入口和現行 API 分開執行。
 
-> **2026-12-18 更新**。prod 與 staging 均使用映像 r16 和 `b20261218_cea0f690`。部署驗證與回滾方式見 [r16 紀錄](records/2026-12-18_r16.md)。
+> **2026-12-20 更新**。prod 與 staging 均使用映像 r17 和 `b20261218_cea0f690`。部署驗證與回滾方式見 [r17 紀錄](records/2026-12-20_r17.md)。
+>
+> 後端提供 12 個預設關閉的請求選項，涵蓋經節補查、親屬路徑、生成後驗證與雙向稱謂查證。詳見[比較結果與限制](records/2026-12-20_experiments.md)。`use_bidirectional_kin` 在既有作答後按原有經節檢查方向，處理紀錄見 `retrieval_stats.bidirectional_kin`。
 > **數字來源**：store `/mnt/ollama-data/bible_rag_store/` 的層檔案與 release 逐檔計數，每個數字都標明出自哪個 build 或哪一層版本。R1 build 是 `b20261008_6daa4f31`；R2 build 是 `b20261008_e05d3e55`（2026-10-08 建置、載入並通過 verify）。
 > **相關文件**：操作手冊 [rebuild_pipeline.md](rebuild_pipeline.md)；現況與交接 [records/2026-10-08_rebuild_handoff.md](records/2026-10-08_rebuild_handoff.md)；設計書與稽核報告在 store 的 `reference/DESIGN.md`（v1.1）、`reference/REPORT.md`。
 
@@ -224,7 +226,7 @@ flowchart TD
   - 每個命中帶回該詞的全部目標，比對器不在其中做選擇。
 - 人物與地點依不同目標計數，型別由 K4 決定，backend 沒有自己的型別規則。
 - [新版 K4 詞表](../evaluation/experiments/2026-12-18_r3/README.md) 優先採用既有型別。缺少型別時，從經文的親屬關係與直接發言判斷人物候選，排除常用作國族或地名的名稱。證據不足時保留空型別。R6 接收尚未分流的 kg0 名稱，包含單人、地名與未分類名稱。只有特殊稱謂時沿用原規則。
-- r16 使用 `route@d785434cacc3`。前版 r15 及原論文基準用的 `route@c31c88e4681e` 把無型別名稱算作地名，事件附加槽只開給 R4、R5。
+- r16、r17 使用 `route@d785434cacc3`。前版 r15 及原論文基準用的 `route@c31c88e4681e` 把無型別名稱算作地名，事件附加槽只開給 R4、R5。
 - R1 build 用的是 legacy 凍結詞表，來源是舊 `entity_dicts.py` 等檔案的凍結結果。
 
 ### 6.2 路由與候選組合
@@ -363,13 +365,13 @@ Kay 2026-10-08 決定：**P5 取消**，KG 只到 L0 與 L1。舊的身分層與
 - 實體 9,124 個、MENTIONS、37 型語意邊、CROSS_REFERENCES 250,418 條（多數是 TSK 串珠），以及實體向量（`bible_entities`）。
 - 稽核（REPORT G37、G50）指出：沒有身分層；語意邊的精確率約 0.25。
 
-**正式服務自 2026-12-18 起使用 r16 和 `b20261218_cea0f690`**
+**正式服務自 2026-12-20 起使用 r17 和 `b20261218_cea0f690`**
 - 服務端透過 Neo4j 走圖與查親屬（§7.1），`/api/v1/entity` 仍回 410（D-08）。
 - 舊的 Neo4j 容器、volume 與 compose 服務已在 R1 上線後刪除（2026-10-08）；現在的 Neo4j 是 2026-11-02 新建的，只存 `ragdata kg-project` 的投影。
 
 ### 7.1 圖譜線（2026-11-03 上 staging，2026-11-11 上 prod）
 
-目前 prod 與 staging 使用 r16 配合 `b20261218_cea0f690`。沿用前版 `graph@46c0eefacbf2`，Neo4j 投影含 42,504 個節點及 95,573 條邊，其中 Person 1,888 個、PARENT_OF 1,494 條。r13 加入關鍵字留一格，r14 加入問句引用解析，r15 加入親屬題讀題，r16 修正多人物分流。下方走圖量測使用 r12，r15 的讀題結果見 §7.2。
+目前 prod 與 staging 使用 r17 配合 `b20261218_cea0f690`。沿用前版 `graph@46c0eefacbf2`，Neo4j 投影含 42,504 個節點及 95,573 條邊，其中 Person 1,888 個、PARENT_OF 1,494 條。r13 加入關鍵字留一格，r14 加入問句引用解析，r15 加入親屬題讀題，r16 修正多人物分流，r17 加入選用的證據與答案核對。下方走圖量測使用 r12，r15 的讀題結果見 §7.2。
 
 R3–R6 與 fallback 在排序之前執行已啟用的圖譜策略。`use_graph=false`、`semantic_only`、R1、R2、不帶圖譜的 build 都送 0 條 Cypher。Neo4j 不可用時照常回答，`retrieval_stats` 記下 `skip_reason`。
 
@@ -479,11 +481,11 @@ flowchart TB
 | 改程式 | 映像內含程式，改 `backend/` 後要重建映像。只 restart 會跑舊映像 |
 | 建置快取 | `uv sync` 掛主機 `~/.cache/uv-bible-rag-backend`（`BACKEND_UV_CACHE_DIR`），uv 釘 0.12.0；主機頻寬約 50 KB/s，沒有快取建不起來 |
 | 三套環境 | `backend/`（容器）、`scripts/`（ragdata 的執行環境）、`evaluation/` 各有 pyproject.toml |
-| staging | `docker-compose.staging.yml` 的 `backend-stg`：:8002，映像由 `STG_IMAGE` 指定（預設 r9），restart `"no"`，握手不符就停在 exited |
+| staging | `docker-compose.staging.yml` 的 `backend-stg`：:8002，映像由 `STG_IMAGE` 指定（預設 r17），restart `"no"`，握手不符就停在 exited |
 
-2026-12-18 起使用以下容器。
+2026-12-20 起使用以下容器。
 
-- prod 位於 :8000，映像為 `bible_rag-backend:r16`，服務 `b20261218_cea0f690`。保留 `bible_rag_backend_r15_pin` 供回滾。
+- prod 位於 :8000，映像為 `bible_rag-backend:r17`，服務 `b20261218_cea0f690`。保留 `bible_rag_backend_r16_pin` 供回滾。
 - staging（`backend-stg`，:8002）目前是同一配對，要驗下一個 build 時再換。
 
 legacy 的容器、映像、`public` 舊表、舊 Qdrant collection 與 Neo4j 已在 R1 上線、20 題 smoke 通過後刪除（Kay 的決定）。要回到 legacy 只能從 `/mnt/ollama-data/bible_rag_bak/20261007/` 還原。
@@ -539,14 +541,14 @@ E0b 修正了 embedder 查詢端與 reranker 的 tokenizer。500 題配對比較
 
 ## 11. 版本現況
 
-| 版本 | 內容 | 狀態（2026-12-18） |
+| 版本 | 內容 | 狀態（2026-12-20） |
 |---|---|---|
 | legacy（`legacy-20261004`） | 舊轉換器語料、`public` schema、`bible_embeddings*`、`bible_entities`、Neo4j | 2026-10-08 R1 上線後刪除；備份在 bak/20261007 |
 | R1 `b20261008_6daa4f31` | 全部資料從 PDF 重建；路由詞表是 legacy 凍結版；事件註冊表是機械轉換版（33 事件）；sparse 退役；embedder 查詢端與 reranker 的 tokenizer 已修正；不讀 Neo4j | 2026-10-08 22:40 至 2026-10-09 上 prod，現為 R2 的回滾配對（保留 build 與映像）；評估見下，C2 經 Kay 依揭露值接受 |
 | R2 `b20261008_e05d3e55` | 事件註冊表修正版（31 事件）；路由詞表改為 PDF 版加查詢別名（契約 v2）；其餘五層與 R1 相同 | 2026-10-09 至 2026-10-19 上 prod（映像 r2）；評估見下，G-HELDOUT 經 Kay 簽核；prod 20 題 smoke 20/20 |
 | `b20261021_dfa1e3e3` | R2 各層加 relations 層（王朝年表卡、GEN 卡），中間版本見 [rebuild_pipeline.md §6](rebuild_pipeline.md) | 2026-10-21 至 2026-11-11 上 prod（映像 r5 到 r9） |
 | `b20261103_615c1ceb` | 上一版各層加 graph 層（節點 42,504、邊 95,573），其餘各層相同 | 2026-11-11 起映像 r14，2026-12-09 起映像 r15。r15 為正式環境回滾配對 |
-| `b20261218_cea0f690` | 更新路由詞表及依賴該詞表的 relations 層，圖譜沿用前版 | **prod 與 staging** 自 2026-12-18 起搭配 r16 |
+| `b20261218_cea0f690` | 更新路由詞表及依賴該詞表的 relations 層，圖譜沿用前版 | **prod 與 staging** 自 2026-12-18 起搭配 r16，2026-12-20 換為 r17 |
 
 R1 評估結果（2026-10-08，store `reports/r1eval/`）：
 

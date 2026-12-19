@@ -6,7 +6,7 @@
 
 ## 論文主架構
 
-[2026-12-18 論文 PDF](paper/latex/main.pdf) ｜ [LaTeX 原稿](paper/latex/main.tex) ｜ [實驗表格重算程式](paper/tools/december_tables.py)
+[2026-12-20 論文 PDF](paper/latex/main.pdf) ｜ [LaTeX 原稿](paper/latex/main.tex) ｜ [實驗表格重算程式](paper/tools/december_tables.py)
 
 目前以 [D1 檢索、親屬核對與事件角色推理](docs/RESEARCH_ARCHITECTURE.md) 作為主要實驗架構。關係有明確依據時由程式逐步作答，其餘問題交由模型生成。2026-12-17 的 35 題親屬開發集兩輪分別答對 33、32 題。另測的 6 題出生敘事兩版均為 4/6。
 
@@ -20,7 +20,9 @@ bash evaluation/research.sh ask '何弗尼是以迦博的甚麼人？'
 
 論文另收錄 [R3 多人物追蹤實驗](evaluation/experiments/2026-12-18_r3/README.md)。修正詞表讓 767 題中的 169 題進入 R3，單換詞表時檢索排序不變。[家譜題](evaluation/experiments/2026-12-18_r3/generalization/improvements.md)的原始評分與修正後回歸測試分開記錄。
 
-下列功能與部署說明對應[現行線上服務](docs/ARCHITECTURE.md)。互動查詢使用 r16 staging，原始三項實驗的資料版本為 `b20261103_615c1ceb`。
+[補充實驗與十一輪後端評估](docs/records/2026-12-20_experiments.md)列出 154 題完整作答、引用審查與各輪新題。D1 答對 68 題，無名稱走圖答對 63 題，正確率差的配對區間包含零。雙向核對在 36 題自然問句與對照上均未改答。[r17 部署與驗證](docs/records/2026-12-20_r17.md)保留現行預設，實驗功能可逐次啟用。
+
+下列功能與部署說明對應[現行線上服務](docs/ARCHITECTURE.md)。互動查詢使用 r17 staging，原始三項實驗的資料版本為 `b20261103_615c1ceb`。
 
 ## Features
 
@@ -32,7 +34,7 @@ bash evaluation/research.sh ask '何弗尼是以迦博的甚麼人？'
 
   backend 啟動時與這三處做嚴格握手，不符就不服務。
 - **節位模型**：合併節、缺號槽（「本譯本此節從缺」加註腳）、詩篇篇題、標題與註腳都是一級資料。
-- **信號驅動路由**涵蓋 R1–R6 和 fallback。正式環境及 staging 使用 r16 與 `b20261218_cea0f690`，新版詞表從經文親屬關係和發言紀錄辨識人物，沿用原有書名、事件和查詢別名。逐節證據與共現檢索預設關閉。
+- **信號驅動路由**涵蓋 R1–R6 和 fallback。正式環境及 staging 使用 r17 與 `b20261218_cea0f690`，新版詞表從經文親屬關係和發言紀錄辨識人物，沿用原有書名、事件和查詢別名。逐節證據與共現檢索預設關閉。
 - **檢索**：BGE-M3 dense 檢索，bge-reranker-v2-m3 重排，排序融合 α=0.3，加 chapter 與 book_anchor 兩種 pin。
 - **知識圖譜**：R3–R6 與 fallback 透過 Neo4j 走圖，滿額時第 k 名讓給走圖段落；親屬題另有親屬卡。
 - **事件註冊表附加槽**：R3、R4、R5 的問題命中事件觸發詞時，在完整的 top-k 之後最多附加 1 段人工整理的事件錨點。

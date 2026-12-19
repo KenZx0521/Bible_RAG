@@ -5,7 +5,7 @@
 #   docker compose -f docker-compose.yml -f docker-compose.staging.yml \
 #     up -d --no-deps --no-build --wait --wait-timeout 300 backend-stg
 #
-# STG_IMAGE picks the tag (default bible_rag-backend:r16).
+# STG_IMAGE picks the tag (default bible_rag-backend:r17).
 # Tags before r9 also need STG_LLM_PROVIDER=ollama, see below.
 # pull_policy never: the image must already be local (host link ~50 KB/s).
 
@@ -21,7 +21,7 @@ services:
   # other policy would reload the models after every back-off. After a host
   # reboot, run the `up` command above again.
   backend-stg:
-    image: ${STG_IMAGE:-bible_rag-backend:r16}
+    image: ${STG_IMAGE:-bible_rag-backend:r17}
     pull_policy: never
     profiles: ["stg"]
     container_name: bible_rag_backend_stg
