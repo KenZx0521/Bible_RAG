@@ -1,0 +1,191 @@
+{
+  "D1": {
+    "after": {
+      "calls": 319,
+      "correct": 72,
+      "errors": 37,
+      "review_calls": 93,
+      "supported": 60
+    },
+    "before": {
+      "calls": 367,
+      "correct": 72,
+      "errors": 37,
+      "review_calls": 141,
+      "supported": 60
+    },
+    "changed": [],
+    "exact_p": null,
+    "gains": 0,
+    "losses": 0,
+    "n": 154,
+    "screened": 30,
+    "screened_incorrect": 15,
+    "statuses": {
+      "corrected": 4,
+      "direct": 21,
+      "incomplete": 5,
+      "invalid": 4,
+      "kept": 13,
+      "rejected": 49,
+      "skipped": 58
+    }
+  },
+  "P": {
+    "after": {
+      "calls": 23,
+      "correct": 16,
+      "errors": 0,
+      "review_calls": 5,
+      "supported": 16
+    },
+    "before": {
+      "calls": 40,
+      "correct": 14,
+      "errors": 1,
+      "review_calls": 22,
+      "supported": 13
+    },
+    "changed": [
+      "P03",
+      "P06",
+      "P09"
+    ],
+    "exact_p": 0.5,
+    "gains": 2,
+    "losses": 0,
+    "n": 16,
+    "screened": 8,
+    "screened_incorrect": 0,
+    "statuses": {
+      "corrected": 3,
+      "incomplete": 1,
+      "kept": 1,
+      "rejected": 2,
+      "skipped": 9
+    }
+  },
+  "Q": {
+    "after": {
+      "calls": 58,
+      "correct": 23,
+      "errors": 2,
+      "review_calls": 21,
+      "supported": 23
+    },
+    "before": {
+      "calls": 77,
+      "correct": 23,
+      "errors": 2,
+      "review_calls": 40,
+      "supported": 23
+    },
+    "changed": [
+      "Q05"
+    ],
+    "exact_p": null,
+    "gains": 0,
+    "losses": 0,
+    "n": 30,
+    "screened": 11,
+    "screened_incorrect": 0,
+    "statuses": {
+      "corrected": 3,
+      "incomplete": 1,
+      "invalid": 1,
+      "kept": 4,
+      "rejected": 7,
+      "skipped": 14
+    }
+  },
+  "Q_by_type": {
+    "control": {
+      "after": {
+        "calls": 10,
+        "correct": 5,
+        "errors": 1,
+        "review_calls": 4,
+        "supported": 5
+      },
+      "before": {
+        "calls": 10,
+        "correct": 5,
+        "errors": 1,
+        "review_calls": 4,
+        "supported": 5
+      },
+      "changed": [],
+      "exact_p": null,
+      "gains": 0,
+      "losses": 0,
+      "n": 6,
+      "screened": 0,
+      "screened_incorrect": 0,
+      "statuses": {
+        "incomplete": 1,
+        "invalid": 1,
+        "rejected": 2,
+        "skipped": 2
+      }
+    },
+    "identity": {
+      "after": {
+        "calls": 22,
+        "correct": 8,
+        "errors": 0,
+        "review_calls": 7,
+        "supported": 8
+      },
+      "before": {
+        "calls": 29,
+        "correct": 8,
+        "errors": 0,
+        "review_calls": 14,
+        "supported": 8
+      },
+      "changed": [
+        "Q05"
+      ],
+      "exact_p": null,
+      "gains": 0,
+      "losses": 0,
+      "n": 12,
+      "screened": 5,
+      "screened_incorrect": 0,
+      "statuses": {
+        "corrected": 1,
+        "kept": 1,
+        "rejected": 5,
+        "skipped": 5
+      }
+    },
+    "parts": {
+      "after": {
+        "calls": 26,
+        "correct": 10,
+        "errors": 1,
+        "review_calls": 10,
+        "supported": 10
+      },
+      "before": {
+        "calls": 38,
+        "correct": 10,
+        "errors": 1,
+        "review_calls": 22,
+        "supported": 10
+      },
+      "changed": [],
+      "exact_p": null,
+      "gains": 0,
+      "losses": 0,
+      "n": 12,
+      "screened": 6,
+      "screened_incorrect": 0,
+      "statuses": {
+        "corrected": 2,
+        "kept": 3,
+        "skipped": 7
+      }
+    }
+  }
+}

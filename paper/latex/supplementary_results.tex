@@ -47,6 +47,36 @@ about Peter and Andrew but named only Peter. Requiring citation
 support gave a D1 gain of $+2.60$ points $[-3.47,9.02]$.
 The number of responses with citation errors rose from 27 to 39.
 
+\begin{table}[!t]
+\centering
+\caption{Post hoc analysis of the same 154 questions. Correct
+counts whole answers. The last two columns give D1 correct
+answers with citation support and D1 errors among questions
+with every annotated step hit.}
+\label{tab:answer-types}
+\footnotesize
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lrrrrrr@{}}
+\toprule
+ & & \multicolumn{3}{c}{Correct} & \multicolumn{2}{c}{D1} \\
+\cmidrule(lr){3-5}\cmidrule(l){6-7}
+Type & $n$ & N & L0 & D1 & 1S & Errors/hits \\
+\midrule
+\answerTypeRows
+\bottomrule
+\end{tabular*}
+\end{table}
+
+Even when D1 hit every annotated step, 36 of 84 answers
+were incorrect (Table~\ref{tab:answer-types}). Disambiguation
+and temporal reasoning accounted for 29 of these errors.
+One answer listed details of Philip the tetrarch and Philip the
+disciple without deciding whether they were the same person.
+Another gave the two periods of Absalom's absence from the
+king's presence (three and two years) but omitted the requested
+total. A hit requires only one verse per step, so this analysis
+cannot attribute every such error to the reader. On multi-hop
+questions, 20 of 25 errors occurred with at least one step missing.
+
 D1 answered 30/35 kinship and 38/119 other questions correctly.
 The program answered 21 of the kinship items directly, all
 correctly, and took over none of the other 119. On a separate
@@ -98,7 +128,7 @@ the fusion weight from 0 to 0.3 raised the count from 62 to
 to 56. These are exploratory comparisons.
 
 \subsubsection{Successive backend experiments}
-We tested eleven revisions of the service on the later data
+We first tested eleven revisions of the service on the later data
 build. This pipeline used its own retrieval and answer
 policies. The research run in Table~\ref{tab:complete-answers}
 therefore cannot serve as its baseline. Each row of
@@ -107,7 +137,7 @@ contemporary baseline on the first new panel for that round.
 The panels were purposefully sampled and could inform later
 development. We keep their scores separate. AI reviewers
 checked the outputs against the same translation. For the
-final revision we reused grades for identical answers and
+eleventh revision we reused grades for identical answers and
 anonymized changed pairs for review.
 
 A separate check of the research pipeline illustrates why the
@@ -148,7 +178,7 @@ child's identity without establishing the requested parent's
 role. Restoring the original answer after seeing that error
 counts as a regression check.
 
-The last revision checked both directions of kinship against
+The eleventh revision checked both directions of kinship against
 verse evidence. Asking how A should address B requires B's
 role relative to A. Asking who A is to B reverses the traversal.
 The checker builds a local graph from retrieved verses and
@@ -179,3 +209,98 @@ changed, with no observed loss and no additional model calls.
 The small number of interventions leaves the error rate of
 future rewrites uncertain. The service keeps these revisions
 optional.
+
+\subsubsection{Post hoc checks of identity and answer completeness}
+\label{sec:field-review}
+We replayed the D1 drafts from Table~\ref{tab:complete-answers}
+without changing retrieval. The 21 direct answers bypassed review.
+For identity comparisons the checker binds each mention to a
+name, a distinguishing phrase and a retrieved verse. For other
+compound questions it separates requests and checks the answer
+and citation for each. The model proposes a revision and can
+review its fields in a second call. Program checks can establish
+explicit parent links or add verified durations. An unresolved
+field leaves the draft unchanged.
+
+The identity branch corrected three answers in 29 additional
+model calls. The other compound questions required 112 additional
+calls for one correction, the sum of Absalom's two absences.
+With both branches enabled, the number of correct answers rose
+from 68 to 72 and 1S from 56 to 60. Answers with a citation
+error fell from 39 to 37. Logical model calls rose from 226 to
+367. Six proposals failed schema
+validation. We reused grades for unchanged answers. A single
+unblinded AI review accepted \emph{one of the twelve} for Philip's
+role among the disciples. Requiring the word \emph{apostle} would
+reduce the two revised counts to 71 and 59. These development
+errors informed the design of the checks.
+
+On a separate service comparison we held the passages and
+initial drafts fixed for 16 new questions (six identity, six
+other compound and four controls). We counted an identity
+answer only if it stated whether the people were the same.
+All answers remained unchanged, with 14 correct and 13 correct
+with citation support. Logical model calls rose from 18 to 40.
+These purposefully selected questions share some passages and
+people with earlier tests. The replay gains therefore provide
+no estimate of improvement on unseen families.
+
+\subsubsection{Selective review and the stopping decision}
+\label{sec:selective-review}
+We made one further revision using errors from the preceding
+16 questions. It can state an identity decision when the draft
+quotes an explicit alias or separate qualified entries in a
+roster. For questions restricted to one chapter, it can repair
+an adjacent chapter number if nearby words match only the
+retrieved verse with the same number in the requested chapter.
+The screen counts distinct draft segments sharing at least
+two consecutive characters with the verse cited after each.
+It can skip a model review when that count reaches the number
+of parsed requests. Uncertainty markers, a missing identity
+decision or a request for a total can prevent skipping.
+
+\begin{table}[!t]
+\centering
+\caption{First and selective (Sel.) review of identical drafts.
+Calls include the initial workflow and cache hits.
+Only the last row uses new questions.}
+\label{tab:selective-review}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lrrrrrrr@{}}
+\toprule
+ & & \multicolumn{2}{c}{Correct} & \multicolumn{2}{c}{1S} & \multicolumn{2}{c}{Calls} \\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(lr){7-8}
+Set & $n$ & First & Sel. & First & Sel. & First & Sel. \\
+\midrule
+\reviewRows
+\bottomrule
+\end{tabular*}
+\end{table}
+
+Table~\ref{tab:selective-review} separates the research replay
+from two service panels. The D1 answers remained identical.
+The screen skipped review on 30 items, saving 48 calls. Fifteen
+of those answers were wrong under both policies. On the earlier
+service panel, the revision made two identity judgments
+explicit (Luke~6:16 and Acts~13:1) and corrected a reference
+from Acts~19:25 to Acts~18:25. These cases informed its design.
+
+Before generating answers to 30 new questions, we fixed the
+rules, questions, reference answers and a practical criterion
+for continuing development. We required at least two incorrect
+answers to become correct with support in distinct passage
+contexts, with no losses in correctness or 1S and no harmful
+control edits. One unblinded AI evaluator checked the paired
+outputs. Both versions answered 8/12 identity questions, 10/12
+other compound questions and 5/6 controls correctly. The only
+changed answer restated an alias already explicit in the draft
+(Colossians~4:11). No pair changed correctness or 1S, so there
+were no discordant pairs for a paired significance test.
+Disallowing any background beyond the verse specified in two
+controls lowers both scores to 21/30. The stopping decision
+is unchanged.
+
+Review calls fell from 40 to 21 on the new panel, reducing
+total calls by 24.7\%. Latency and monetary cost were unmeasured.
+We stopped adding rules and kept the checks optional.

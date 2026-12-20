@@ -14,10 +14,14 @@ case "${1:-summary}" in
         exec python3 "$D/baseline.py" ;;
     ask)
         shift
-        source "$D/local.sh"
+        if [[ " $* " == *" --evidence-review "* || " $* " == *" --selective-review "* ]]; then
+            source evaluation/experiments/2026-12-19_grounding/env.sh
+        else
+            source "$D/local.sh"
+        fi
         export RAG_BUILD_ID=b20261218_cea0f690
         exec backend/.venv/bin/python evaluation/research_ask.py "$@" ;;
     *)
-        echo 'Usage: bash evaluation/research.sh [summary | check | ask [--evidence-only] QUESTION ...]' >&2
+        echo 'Usage: bash evaluation/research.sh [summary | check | ask [--evidence-only | --evidence-review | --selective-review] QUESTION ...]' >&2
         exit 2 ;;
 esac

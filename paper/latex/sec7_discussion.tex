@@ -57,6 +57,43 @@ answers and citations (Table~\ref{tab:complete-answers}).
 Observing no false activations tells us little
 about the risk on unfamiliar question forms.
 
+\subsection{Limits of Identity and Subquestion Review}
+\label{sec:review-limits}
+
+We inspected the model inputs for the seven errors on the new
+panel in Table~\ref{tab:selective-review}. Six questions reached
+the reviewer. All reference verses selected for those questions
+were in its inputs. On the seventh, a single-question control,
+the generator had 2~Kings~8:29. It named Jezreel correctly
+but made Ahaziah the son of Joram of Israel. The verse calls
+him the son of Joram of Judah. These observations
+locate failures after retrieval on these items. They cannot
+establish how often more context would help elsewhere.
+
+Four errors concerned identity. The checker rejected a valid
+proposal linking John and Mark in Acts~12:12 because both
+names shared one identifying phrase. In Acts~10:32 the model
+merged a guest called Simon with his host of the same name.
+It also failed to distinguish the speaker from the addressee
+in Acts~8:20. For the two kings named Joram in 2~Kings~8:16,
+the reviewer accepted a draft listing the two fathers without
+an explicit decision.
+
+Two further errors concerned completeness. A proposal gave
+the required seven days in Genesis~29:28. The same model,
+acting as reviewer, marked the draft correct even though it
+said the duration was unspecified. In Ruth~4:17 the revised
+answer called Obed Jesse's father and left the reader to infer
+that he was David's grandfather. A citation can support the
+premise while the requested conclusion is missing.
+
+These errors limit our claims for local rules and a single
+model used for both generation and review. Word overlap
+failed to identify incorrect drafts that also survived full
+review. A tie on 30 purposefully selected questions with
+overlapping families cannot establish equivalence or an upper
+bound on accuracy.
+
 \subsection{Threats to Validity}
 
 The R3 follow-up illustrates two further limits. Activating a
@@ -148,7 +185,9 @@ answers among 19 changed inputs. On the full set of 154,
 the gain in correct answers remained uncertain and citation
 errors increased. Checking inverse kinship relations corrected
 two answers on a later fixed template but none on the primary
-panel of new questions. These findings concern one
-translation and a single unblinded evaluator for the main
-answer comparisons. The study leaves open how well these rules
-generalize to unseen families or other domains.
+panel of new questions. Identity and subquestion checks
+raised development accuracy from 68/154 to 72/154 in a
+separate D1 replay. Selective review reduced model calls from 77 to 58
+on a new service panel, with both policies correct on 23/30.
+Whether the accuracy gains transfer to unseen families
+remains open.

@@ -1,0 +1,8 @@
+qid,kind,stage,reference_text_present,status,draft_verdict,request_sha
+Q01,identity,proposal,act.12.12,rejected,,5df1c8a277d2917317c9c53ec5539c8b569494828aaf2d8482a8280e356360c3
+Q07,identity,proposal,act.10.32,rejected,,ea61aae4034772d720f942fddfe31dda488692f72f09d9512470045743bab832
+Q08,identity,proposal,2ki.8.16 2ki.8.17,kept,correct,9cfcf21c663f705508d39425b32b1bbed098f5b1694c3bf8f78d4ec89b132e23
+Q12,identity,proposal,act.8.9 act.8.18 act.8.20,rejected,,4ecf04d2b6a5ae54f45d3602f980fc74b07b1c6463373688c1026d402b3b708c
+Q17,parts,proposal,gen.29.20 gen.29.23 gen.29.27 gen.29.28 gen.29.30,kept,correct,1bf5c23bfd5c9dfa76bda91f445a953f6adab589911033ef94eb5488817faa28
+Q18,parts,proposal,rut.4.13 rut.4.17,corrected,missing,d9d32650bb9cb121353b5ea78490583298a6f554a6500b7ea3563ebb93799e91
+Q30,control,generation,2ki.8.29,skipped,,4e83a2f5f5a7fcb629ccd174da8ebb7a02170b705413d95aebf05688ca3c43bf

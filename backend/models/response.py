@@ -60,6 +60,7 @@ class RetrievalStats(BaseModel):
     route_used: str = ""
     r3_evidence_used: bool = False
     kin_extraction: dict | None = None  # structured reader status, including abstentions
+    evidence_review: dict | None = None
     bidirectional_kin: dict | None = None
     semantic_plan: dict | None = None
     answer_roles: dict | None = None

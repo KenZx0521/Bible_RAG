@@ -1,0 +1,109 @@
+{
+  "D1": {
+    "after": {
+      "correct": 72,
+      "error": 37,
+      "missing": 10,
+      "supported": 60
+    },
+    "before": {
+      "correct": 68,
+      "error": 39,
+      "missing": 10,
+      "supported": 56
+    },
+    "calls": 226,
+    "extra": 141,
+    "gains": 4,
+    "losses": 0,
+    "n": 154,
+    "statuses": {
+      "corrected": 4,
+      "direct": 21,
+      "incomplete": 7,
+      "invalid": 6,
+      "kept": 29,
+      "rejected": 59,
+      "skipped": 28
+    }
+  },
+  "entity": {
+    "after": {
+      "correct": 71,
+      "error": 37,
+      "missing": 10,
+      "supported": 59
+    },
+    "before": {
+      "correct": 68,
+      "error": 39,
+      "missing": 10,
+      "supported": 56
+    },
+    "calls": 226,
+    "extra": 29,
+    "gains": 3,
+    "losses": 0,
+    "n": 154,
+    "statuses": {
+      "corrected": 3,
+      "incomplete": 1,
+      "invalid": 3,
+      "kept": 2,
+      "off": 130,
+      "rejected": 15
+    }
+  },
+  "panel": {
+    "after": {
+      "correct": 14,
+      "error": 1,
+      "missing": 0,
+      "supported": 13
+    },
+    "before": {
+      "correct": 14,
+      "error": 1,
+      "missing": 0,
+      "supported": 13
+    },
+    "calls": 18,
+    "extra": 22,
+    "gains": 0,
+    "losses": 0,
+    "n": 16,
+    "statuses": {
+      "incomplete": 1,
+      "kept": 7,
+      "rejected": 7,
+      "skipped": 1
+    }
+  },
+  "parts": {
+    "after": {
+      "correct": 69,
+      "error": 39,
+      "missing": 10,
+      "supported": 57
+    },
+    "before": {
+      "correct": 68,
+      "error": 39,
+      "missing": 10,
+      "supported": 56
+    },
+    "calls": 226,
+    "extra": 112,
+    "gains": 1,
+    "losses": 0,
+    "n": 154,
+    "statuses": {
+      "corrected": 1,
+      "incomplete": 6,
+      "invalid": 3,
+      "kept": 27,
+      "off": 73,
+      "rejected": 44
+    }
+  }
+}

@@ -13,7 +13,7 @@ from config import settings
 from models.request import QueryRequest
 from models.response import AuxCard, QueryResponse, Source, IntentInfo, RetrievalStats
 from serving import context
-from utils import answer_parts, answer_roles, answer_verify, gen_card, graph_trace, grounding, semantic_plan
+from utils import answer_parts, answer_roles, answer_verify, evidence_review, gen_card, graph_trace, grounding, semantic_plan
 from utils.citations import fix_block_chapters
 from utils.intent_classifier import classify_intent
 from utils.kg import bidirectional, kin_calc, kin_card
@@ -274,6 +274,14 @@ async def rag_query(req: QueryRequest):
             and (card is None or isinstance(card, KinCard))):
         answer, stats["bidirectional_kin"] = bidirectional.check(
             req.question, answer, results, context.active().lexicon)
+    if ((req.use_entity_resolution or req.use_subquestion_check)
+            and not req.retrieval_only and not req.semantic_only
+            and results and answer and "生成回答時發生錯誤" not in answer
+            and (card is None or isinstance(card, KinCard) and card.read_by != kin_calc.CALCULATED)):
+        answer, stats["evidence_review"] = await evidence_review.check(
+            req.question, answer, results, context.active().lexicon,
+            entities=req.use_entity_resolution, subquestions=req.use_subquestion_check,
+            selective=req.use_selective_review)
     return QueryResponse(
         answer=answer,
         sources=_sources(req, results, r3_evidence=use_evidence or grounded),

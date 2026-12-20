@@ -1,0 +1,7 @@
+--- a/backend/utils/selective_review.py
++++ b/backend/utils/selective_review.py
+@@ -18,2 +18,2 @@
+-        if location := re.fullmatch(r"(\d+):(\d+)", ref):
+-            labels[book, location[1], location[2]] = unit
++        if re.fullmatch(r"\d+:\d+", ref):
++            labels[book, *ref.split(":")] = unit

@@ -234,13 +234,29 @@ def aligned_grades(records, arms, n):
     return [list(group.values()) for group in grades.values()]
 
 
-def complete_answers():
+def complete_answers(retrieval):
     path = RUNS / "2026-12-19_revision" / "scores.csv"
     arms = ("N", "L0", "D1")
-    scores = aligned_grades((r for r in rows(path) if r["run"] == "v3"), arms, 154)
-    for arm, group in zip(arms, scores, strict=True):
-        yield [arm, sum(g[0] == "1" for g in group), group.count("1S"),
+    records = [r for r in rows(path) if r["run"] == "v3"]
+    scores = aligned_grades(records, arms, 154)
+    totals = [[arm, sum(g[0] == "1" for g in group), group.count("1S"),
                *(sum(g[1] == c for g in group) for c in "SEN")]
+              for arm, group in zip(arms, scores, strict=True)]
+    questions = {r["qid"]: r for r in retrieval if r["dataset"] == "v3"}
+    for row in records:
+        if row["all_hit"] != questions[row["qid"]][row["arm"] + "_y"]:
+            raise ValueError(f"Inconsistent retrieval coverage for {row['qid']}")
+    by_type = []
+    for category, label in (("消歧", "Disambiguation"), ("時序", "Temporal"),
+                            ("多跳", "Multi-hop"), ("親屬", "Kinship"), (None, r"\midrule All")):
+        subset = [r for r in records if category is None or questions[r["qid"]]["category"] == category]
+        d1 = [r for r in subset if r["arm"] == "D1"]
+        hits = [r for r in d1 if r["all_hit"] == "1"]
+        by_type.append([label, len(d1),
+                        *(sum(int(r["right"]) for r in subset if r["arm"] == arm) for arm in arms),
+                        sum(r["right"] + r["cite"] == "1S" for r in d1),
+                        f"{sum(r['right'] == '0' for r in hits)}/{len(hits)}"])
+    return totals, by_type
 
 
 def service_panels():
@@ -267,6 +283,18 @@ def service_panels():
         scores = aligned_grades(subset, arms, n)
         yield [panel, label, n, *(sum(g[0] == "1" for g in group) for group in scores),
                *(group.count("1S") for group in scores)]
+
+
+def review_rows():
+    # Replay and service panels have different prompts and cannot be pooled.
+    folder = RUNS / "2026-12-20_selective_review"
+    report = runpy.run_path(str(folder / "scores.py"))["check"]()
+    if report != json.loads((folder / "summary.json").read_text()):
+        raise ValueError("Selective review summary differs from paired grades")
+    for group, label in (("D1", "D1"), ("P", "Earlier"), ("Q", "Fresh")):
+        data = report[group]
+        yield [label, data["n"], *(data[arm][metric] for metric in ("correct", "supported", "calls")
+                                    for arm in ("before", "after"))]
 
 
 def render():
@@ -366,8 +394,11 @@ def render():
     data.append(macro("multiPersonRows", multi_person_rows(retrieval)))
     data.append(macro("transitionRows", transitions()))
     data.append(macro("familyRows", family_rows()))
-    data.append(macro("completeAnswerRows", complete_answers()))
+    totals, by_type = complete_answers(retrieval)
+    data.append(macro("completeAnswerRows", totals))
+    data.append(macro("answerTypeRows", by_type))
     data.append(macro("servicePanelRows", service_panels()))
+    data.append(macro("reviewRows", review_rows()))
     return "\n".join(data)
 
 

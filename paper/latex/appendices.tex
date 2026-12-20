@@ -447,6 +447,18 @@ and matches the two methods by question ID.
 directions. Its accompanying \path{freeze.json} identifies the
 code and inputs. The release and experiment index are in
 \path{docs/records/2026-12-20_r17.md} at the repository root.
+\item \path{2026-12-20_evidence_review/results.csv} pairs the
+later draft checks by question. The accompanying
+\path{review.tsv} records the decisions for changed answers
+and the 16 service questions. Run \path{review_scores.py}
+to verify the summary without the original model outputs.
+\item \path{2026-12-20_selective_review/results.csv} pairs the
+two review policies. The same directory contains the stopping
+criterion in \path{plan.md}, the 30 questions and references
+in \path{panel.json}, and grading decisions in \path{review.tsv}.
+The file \path{errors.csv} identifies the reference texts
+found in each failed item's model input. Run \path{scores.py} to check the counts in
+Table~\ref{tab:selective-review}.
 \end{itemize}
 \endgroup
 

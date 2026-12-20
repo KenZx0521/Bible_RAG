@@ -24,6 +24,15 @@ class QueryRequest(BaseModel):
         description="覆寫 RAG_GRAPH_STRATEGIES，可選 event_registry、graph_walk、kin_card、kin_read、"
                     "person_pair（R3 人物共現）。[] 表示都不跑，None 沿用 backend 設定",
     )
+    use_subquestion_check: bool = Field(
+        default=False, description="逐一核對多個子問及所引經節，最多增加兩次結構化模型請求。",
+    )
+    use_entity_resolution: bool = Field(
+        default=False, description="分開核對同名人物和所屬經節，必要時以結構化讀題核對身分。",
+    )
+    use_selective_review: bool = Field(
+        default=False, description="配合消歧或多子問核對，優先使用局部經節，減少額外模型請求。",
+    )
     use_bidirectional_kin: bool = Field(
         default=False, description="依已取回經文雙向核對具名親屬稱謂，不另呼叫模型。",
     )

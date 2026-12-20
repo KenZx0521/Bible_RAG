@@ -1,0 +1,121 @@
+--- a/backend/models/request.py
++++ b/backend/models/request.py
+@@ -30,9 +30,6 @@
+     use_entity_resolution: bool = Field(
+         default=False, description="分開核對同名人物和所屬經節，必要時以結構化讀題核對身分。",
+     )
+-    use_selective_review: bool = Field(
+-        default=False, description="配合消歧或多子問核對，優先使用局部經節，減少額外模型請求。",
+-    )
+     use_bidirectional_kin: bool = Field(
+         default=False, description="依已取回經文雙向核對具名親屬稱謂，不另呼叫模型。",
+     )
+--- a/backend/routers/query.py
++++ b/backend/routers/query.py
+@@ -280,8 +280,7 @@
+             and (card is None or isinstance(card, KinCard) and card.read_by != kin_calc.CALCULATED)):
+         answer, stats["evidence_review"] = await evidence_review.check(
+             req.question, answer, results, context.active().lexicon,
+-            entities=req.use_entity_resolution, subquestions=req.use_subquestion_check,
+-            selective=req.use_selective_review)
++            entities=req.use_entity_resolution, subquestions=req.use_subquestion_check)
+     return QueryResponse(
+         answer=answer,
+         sources=_sources(req, results, r3_evidence=use_evidence or grounded),
+--- a/backend/utils/evidence_review.py
++++ b/backend/utils/evidence_review.py
+@@ -10,7 +10,7 @@
+ 
+ from ragcommon._reflex import cn_value
+ from config import settings
+-from utils import answer_parts, llm, selective_review
++from utils import answer_parts, llm
+ from utils.kg import kin_paths
+ from utils.kg.kin_card import verse_ref
+ 
+@@ -278,7 +278,7 @@
+     return False
+ 
+ 
+-async def check(question, draft, sources, lexicon, *, entities, subquestions, selective=False):
++async def check(question, draft, sources, lexicon, *, entities, subquestions):
+     audit = dict(status="skipped", draft_sha=hashlib.sha256(draft.encode()).hexdigest(),
+                  units=[], calls=0)
+     compare = bool(_COMPARE.search(question))
+@@ -302,19 +302,6 @@
+         return text, audit
+     if not 1 <= len(questions) <= 6 or sum(map(len, verses.values())) > 9000 or len(draft) > 6000:
+         return draft, audit
+-    if selective and compare:
+-        if proof := selective_review.identity(questions, draft, verses):
+-            text, unit = proof
+-            audit.update(status="corrected", units=[unit], method="local_identity")
+-            return text, audit
+-    if selective and multiple and not compare:
+-        if repair := selective_review.repair_chapter(question, draft, verses):
+-            text, fixed = repair
+-            audit.update(status="corrected", units=fixed, method="chapter")
+-            return text, audit
+-    if selective and selective_review.can_skip(questions, draft, verses, compare):
+-        audit.update(method="citation_screen", questions=questions)
+-        return draft, audit
+     audit.update(method="identity" if compare else "parts", questions=questions, calls=1, status="rejected")
+     units = {verse_ref(u): u for u in sorted(verses, key=kin_paths._key)}
+     lines = {i: verses[u] for i, u in units.items()}
+--- a/evaluation/research.sh
++++ b/evaluation/research.sh
+@@ -14,7 +14,7 @@
+         exec python3 "$D/baseline.py" ;;
+     ask)
+         shift
+-        if [[ " $* " == *" --evidence-review "* || " $* " == *" --selective-review "* ]]; then
++        if [[ " $* " == *" --evidence-review "* ]]; then
+             source evaluation/experiments/2026-12-19_grounding/env.sh
+         else
+             source "$D/local.sh"
+@@ -22,6 +22,6 @@
+         export RAG_BUILD_ID=b20261218_cea0f690
+         exec backend/.venv/bin/python evaluation/research_ask.py "$@" ;;
+     *)
+-        echo 'Usage: bash evaluation/research.sh [summary | check | ask [--evidence-only | --evidence-review | --selective-review] QUESTION ...]' >&2
++        echo 'Usage: bash evaluation/research.sh [summary | check | ask [--evidence-only | --evidence-review] QUESTION ...]' >&2
+         exit 2 ;;
+ esac
+--- a/evaluation/research_ask.py
++++ b/evaluation/research_ask.py
+@@ -11,7 +11,7 @@
+ import collect
+ 
+ 
+-async def reviewed(questions, selective=False):
++async def reviewed(questions):
+     # Import the frozen components only after binding the staging build.
+     from ask_events import Episodes, inputs, session
+     from run_revision import Session, answer
+@@ -30,8 +30,7 @@
+                     if row["method"] == "generated" and draft:
+                         sources = [retrieved["sources"][key] for key in row["sources"]]
+                         response, audit = await evidence_review.check(
+-                            q, draft, sources, context.active().lexicon, entities=True, subquestions=True,
+-                            selective=selective)
++                            q, draft, sources, context.active().lexicon, entities=True, subquestions=True)
+                     print(json.dumps(dict(question=q, method=row["method"], passages=row["sources"],
+                                           draft=draft, answer=response, evidence_review=audit),
+                                      ensure_ascii=False), flush=True)
+@@ -44,13 +43,10 @@
+     if collect.settings.rag_env != "staging" or collect.settings.rag_build_id != "b20261218_cea0f690":
+         raise ValueError("Expected staging build b20261218_cea0f690")
+     collect.BUILD = collect.settings.rag_build_id
+-    if {"--evidence-review", "--selective-review"}.intersection(sys.argv[1:]):
++    if "--evidence-review" in sys.argv[1:]:
+         parser = argparse.ArgumentParser(description="D1 with optional evidence review")
+-        mode = parser.add_mutually_exclusive_group(required=True)
+-        mode.add_argument("--evidence-review", action="store_true")
+-        mode.add_argument("--selective-review", action="store_true")
++        parser.add_argument("--evidence-review", action="store_true")
+         parser.add_argument("questions", nargs="+")
+-        args = parser.parse_args()
+-        asyncio.run(reviewed(args.questions, selective=args.selective_review))
++        asyncio.run(reviewed(parser.parse_args().questions))
+     else:
+         runpy.run_module("ask_events", run_name="__main__")
