@@ -2,7 +2,7 @@
 
 ## 目前的論文實驗
 
-[2026-12-20 實驗總結](../docs/records/2026-12-20_experiments.md)列出完整作答、盲評與十一輪後端比較。[r17](../docs/records/2026-12-20_r17.md) 的新增請求選項均預設關閉。
+[2026-12-20 實驗總結](../docs/records/2026-12-20_experiments.md)列出完整作答、盲評與十一輪後端比較。[r18](../docs/records/2026-12-20_r18.md) 的新增請求選項均預設關閉。
 
 主方案是 [D1 檢索、親屬核對及事件推理](../docs/RESEARCH_ARCHITECTURE.md)。從專案根目錄執行 `bash evaluation/research.sh summary` 可重算[跨版本逐題表](experiments/2026-12-17_kin_events/baseline.csv)，`bash evaluation/research.sh check` 另核對各階段分數。單題查詢及重新生成見[實驗說明](experiments/2026-12-17_kin_events/README.md)。
 
@@ -109,7 +109,7 @@ uv run python run_eval.py --no-graph
 uv run python run_eval.py --semantic
 ```
 
-> **2026-12-20 更新**。prod（`:8000`，評估預設）與 staging（`:8002`）均為 r17 和 `b20261218_cea0f690`。主架構在 R3–R6 與 fallback 透過 Neo4j 走圖,另有親屬卡、親屬題讀題(r15 起)、事件附加槽(一跳查表)、王朝與 GEN 兩張計算卡,以及關鍵字留一格。`--no-graph` 關圖譜側,但不關留一格(留一格與 `use_graph` 無關,`--semantic` 預設不加)。500 題(r12)上主架構對 `--semantic` 的差距全來自 R1/R2 的路由與查表,不能寫成圖譜增益。讀圖譜臂數字前先看 `graph_usage` 的實際走圖題數。
+> **2026-12-20 更新**。prod（`:8000`，評估預設）與 staging（`:8002`）均為 r18 和 `b20261218_cea0f690`。主架構在 R3–R6 與 fallback 透過 Neo4j 走圖,另有親屬卡、親屬題讀題(r15 起)、事件附加槽(一跳查表)、王朝與 GEN 兩張計算卡,以及關鍵字留一格。`--no-graph` 關圖譜側,但不關留一格(留一格與 `use_graph` 無關,`--semantic` 預設不加)。500 題(r12)上主架構對 `--semantic` 的差距全來自 R1/R2 的路由與查表,不能寫成圖譜增益。讀圖譜臂數字前先看 `graph_usage` 的實際走圖題數。
 > `--ids-file`、`--graph-strategies` 收的是子集或變體,必須帶 `--results-dir`,否則會蓋掉該臂的完整結果。
 > `--graph` 旗標已移除(2026-11-02)。主架構的請求內容和舊 `--graph` 相同,只是輸出改到 `results/`、臂標記改為 `main`;`results_graph/` 留作舊存檔,要讀它用 `--results-dir results_graph`。
 

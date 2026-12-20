@@ -35,7 +35,7 @@
 
 ## 實作與重算
 
-後端查詢在原有 `use_entity_resolution` 或 `use_subquestion_check` 開啟時才採用 `use_selective_review`。全部預設關閉。研究流程使用 `bash evaluation/research.sh ask --selective-review '問題'` 同時開啟兩項核對及選擇性處理。程式未部署到既有服務。
+後端查詢在原有 `use_entity_resolution` 或 `use_subquestion_check` 開啟時才採用 `use_selective_review`。全部預設關閉。研究流程使用 `bash evaluation/research.sh ask --selective-review '問題'` 同時開啟兩項核對及選擇性處理。[r18](../../../docs/records/2026-12-20_r18.md) 已部署至預備與正式環境。
 
 [實作](../../../backend/utils/selective_review.py)會查找題目與初稿都能對應到的明確別名或具限定語的名單分項。章號修正限於指定單章、相差一章、同節號及附近至少五個連續漢字只匹配該節的情形。另以不同答句和引文間的兩字重疊數量，配合不確定字樣、身分與加總條件，決定是否省略模型核對。無法由這些條件保證語意或子問完整。
 

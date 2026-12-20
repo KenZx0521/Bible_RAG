@@ -12,11 +12,16 @@
 bash evaluation/research.sh summary
 bash evaluation/research.sh check
 bash evaluation/research.sh ask '在園中被蛇引誘、摘下樹上的果子來吃、又給她丈夫吃的那個女人，是以拿的甚麼人？'
+bash evaluation/research.sh ask --evidence-review '《歷代志上》第六章說到一位負責歌唱的希幔。按他的家譜，撒母耳是他的哪位長輩？'
 ```
 
-`summary` 核對已記錄的程式指紋並按題號重建基準表，再顯示兩輪分數。`check` 另重算歷次親屬實驗的判讀與配對統計。`ask` 在獨立程序讀取 r17 的 staging 資料及本機模型，支援一次多題和 `--evidence-only`。詳見[研究環境](../evaluation/experiments/2026-12-17_kin_events/README.md)與 [r17 部署紀錄](records/2026-12-20_r17.md)。
+`summary` 核對已記錄的程式指紋並按題號重建基準表，再顯示兩輪分數。`check` 另重算歷次親屬實驗的判讀與配對統計。`ask` 在獨立程序讀取 r18 的 staging 資料及本機模型，支援一次多題和 `--evidence-only`。詳見[研究環境](../evaluation/experiments/2026-12-17_kin_events/README.md)與 [r18 部署紀錄](records/2026-12-20_r18.md)。
 
 [補充研究與十一輪後端實驗](records/2026-12-20_experiments.md)分開記錄完整 154 題、盲評、各輪首次新題與開發集。研究版 D1 與後端使用不同的作答流程。互動查詢沿用研究版，後端的實驗開關由 API 按次傳入。
+
+[實體消歧與多子問驗收](../evaluation/experiments/2026-12-20_evidence_review/README.md)使用完整補測的 D1 初稿做事後分析。互動模式以 `--evidence-review` 取得當次的 `draft`、`answer` 與 `evidence_review`。後端可按次指定 `use_entity_resolution`、`use_subquestion_check`，兩者預設關閉。這些選項自 r18 起可用。
+
+[選擇性核對與停止判準](../evaluation/experiments/2026-12-20_selective_review/README.md)保留上輪 D1 的 72/154。另編的 30 題在兩種核對設定下均答對 23 題，總模型呼叫由 77 降為 58。現階段暫停在同一題庫增補規則。互動模式可用 `--selective-review`，後端則配合任一核對選項加上 `use_selective_review=true`。此選項預設關閉。
 
 [多人物路由追蹤實驗](../evaluation/experiments/2026-12-18_r3/README.md)另列 767 題的路由變化、19 題生成輸入改變的配對評分，以及 19 組家庭的 68 題初評與回歸結果。論文原三項實驗保留 `30a8cb6` 的程式和 `b20261103_615c1ceb` 的資料版本。
 
